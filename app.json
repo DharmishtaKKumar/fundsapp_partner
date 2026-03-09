@@ -1,0 +1,16 @@
+{
+  "name": "fundsapp partner",
+  "displayName": "fundsapp partner partner",
+  "expo": {
+    "plugins": [
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "project": "fundsapp partner partner",
+          "organization": "evoqins-wa"
+        }
+      ]
+    ]
+  }
+}

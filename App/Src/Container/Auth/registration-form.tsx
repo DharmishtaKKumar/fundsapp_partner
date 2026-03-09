@@ -1,0 +1,260 @@
+/* File : registration-form.tsx
+ * Description : registration form screen
+ * Author URI : https://evoqins.com
+ * Version : v1.0
+ */
+import React, { useState, useEffect, useContext } from 'react';
+import { View, Text, ImageBackground, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+
+import { Styles } from '../../../Theme';
+import { COLORS, CONSTANTS } from '../../../Theme';
+import Images from '../../../Assets/Images';
+import Icon from '../../../Assets/icon';
+import { CustomTextInput } from '../../Components/TextInputs';
+import { PrimaryButton } from '../../Components/Buttons';
+import { AboutRegistrationModal } from '../../Components/Modals';
+import { myEdges } from '../../../Helper/type-models';
+import { Statusbar } from '../../Components/StatusBar';
+import { AuthContext } from '../../../Navigator/router';
+
+const RegistrationForm: React.FC = () => {
+  const navigation = useNavigation();
+  const [focusId, setFocusId] = useState<string>('');
+  const [arnNumber, setArnNumber] = useState('');
+  const [euin, setEuin] = useState('');
+  const [gstNumber, setGstNumber] = useState('');
+  const [partnerName, setPartnerName] = useState('');
+  const [code, setCode] = useState('');
+  const [emailId, setEmailId] = useState('');
+  const [arnError, setArnError] = useState('');
+  const [euinError, setEuinError] = useState('');
+  const [gstError, setGstError] = useState('');
+  const [partnerNameError, setPartnerNameError] = useState('');
+  const [codeError, setCodeError] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [showAboutModal, setShowAboutModal] = useState(false);
+
+  const _onBlurAnimation = () => setFocusId('');
+  const _onFocusAnimation = (val: string) => setFocusId(val);
+  const { signIn } = useContext(AuthContext);
+
+  const isFormValid =
+    arnNumber.trim().length >= 1 &&
+    euin.trim().length >= 1 &&
+    gstNumber.trim().length >= 1 &&
+    partnerName.trim().length >= 1 &&
+    code.trim().length >= 1 &&
+    emailId.trim().length >= 1;
+
+  const requiredMsg = 'At least one character is required';
+
+  useEffect(() => setArnError(''), [arnNumber]);
+  useEffect(() => setEuinError(''), [euin]);
+  useEffect(() => setGstError(''), [gstNumber]);
+  useEffect(() => setPartnerNameError(''), [partnerName]);
+  useEffect(() => setCodeError(''), [code]);
+  useEffect(() => setEmailError(''), [emailId]);
+
+  const _validate = (): boolean => {
+    let valid = true;
+    if (arnNumber.trim().length < 1) {
+      setArnError(requiredMsg);
+      valid = false;
+    }
+    if (euin.trim().length < 1) {
+      setEuinError(requiredMsg);
+      valid = false;
+    }
+    if (gstNumber.trim().length < 1) {
+      setGstError(requiredMsg);
+      valid = false;
+    }
+    if (partnerName.trim().length < 1) {
+      setPartnerNameError(requiredMsg);
+      valid = false;
+    }
+    if (code.trim().length < 1) {
+      setCodeError(requiredMsg);
+      valid = false;
+    }
+    if (emailId.trim().length < 1) {
+      setEmailError(requiredMsg);
+      valid = false;
+    }
+    return valid;
+  };
+
+  const _handleContinue = () => {
+    if (!_validate()) return;
+    // setShowAboutModal(true);
+    signIn();
+  };
+
+  const inputProps = {
+    type: 0 as const,
+    isMandatory: true,
+    prefix: null,
+    suffix: null,
+    editable: true,
+    focusId,
+    secureTextEntry: false as const,
+    returnKeyType: 'done' as const,
+    keyboardType: 'default' as const,
+    autoCapitalize: 'none' as const,
+    autoFocus: false,
+    onBlur: _onBlurAnimation,
+    autoCompleteType: 'off',
+  };
+
+  return (
+    <SafeAreaView style={[Styles.flexOne]} edges={myEdges}>
+      <Statusbar type={1} />
+      <View style={[Styles.flexOne]}>
+        <ImageBackground
+          source={Images.background_gradient}
+          style={[Styles.fullWidth, Styles.fullHeight]}
+        >
+          <View style={[Styles.flexOne, Styles.paddingTop20, Styles.paddingHorizontal16]}>
+            <View style={[Styles.rowCenter, Styles.spaceBetween]}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => navigation.goBack()}
+                hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+                style={[Styles.marginRight12]}
+              >
+                <Icon name="arrow-left" size={CONSTANTS.Width24} color={COLORS.BLACK} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => setShowAboutModal(true)}
+                hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+              >
+                <Icon name="about_us" size={CONSTANTS.Width24} color={COLORS.BLACK} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              style={[Styles.flexOne]}
+              keyboardShouldPersistTaps="always"
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={[Styles.flexGrowOne]}
+              overScrollMode="never"
+            >
+              <View style={[Styles.paddingTop25]}>
+                <Text
+                  style={[
+                    Styles.fontSize24,
+                    Styles.lineHeight32,
+                    Styles.rubikSemibold,
+                    Styles.letterSpacing,
+                    Styles.colorCynder,
+                  ]}
+                >
+                  Registration Form
+                </Text>
+              </View>
+
+              <View style={[Styles.paddingTop25]}>
+                <CustomTextInput
+                  id="arn"
+                  {...inputProps}
+                  label="ARN number"
+                  value={arnNumber}
+                  error={arnError}
+                  placeHolder="ARN number"
+                  maxLength={50}
+                  onChangeText={setArnNumber}
+                  onFocus={() => _onFocusAnimation('arn')}
+                />
+              </View>
+              <View style={[Styles.paddingTop16]}>
+                <CustomTextInput
+                  id="euin"
+                  {...inputProps}
+                  label="EUIN"
+                  value={euin}
+                  error={euinError}
+                  placeHolder="EUIN"
+                  maxLength={50}
+                  onChangeText={setEuin}
+                  onFocus={() => _onFocusAnimation('euin')}
+                />
+              </View>
+              <View style={[Styles.paddingTop16]}>
+                <CustomTextInput
+                  id="gst"
+                  {...inputProps}
+                  label="GST Number"
+                  value={gstNumber}
+                  error={gstError}
+                  placeHolder="GST Number"
+                  maxLength={50}
+                  onChangeText={setGstNumber}
+                  onFocus={() => _onFocusAnimation('gst')}
+                />
+              </View>
+              <View style={[Styles.paddingTop16]}>
+                <CustomTextInput
+                  id="partnerName"
+                  {...inputProps}
+                  label="Partner name"
+                  value={partnerName}
+                  error={partnerNameError}
+                  placeHolder="Partner name"
+                  maxLength={100}
+                  onChangeText={setPartnerName}
+                  onFocus={() => _onFocusAnimation('partnerName')}
+                />
+              </View>
+              <View style={[Styles.paddingTop16]}>
+                <CustomTextInput
+                  id="code"
+                  {...inputProps}
+                  label="Code"
+                  value={code}
+                  error={codeError}
+                  placeHolder="Code"
+                  maxLength={50}
+                  onChangeText={setCode}
+                  onFocus={() => _onFocusAnimation('code')}
+                />
+              </View>
+              <View style={[Styles.paddingTop16]}>
+                <CustomTextInput
+                  id="emailId"
+                  {...inputProps}
+                  label="Email ID"
+                  value={emailId}
+                  error={emailError}
+                  placeHolder="Email ID"
+                  maxLength={100}
+                  keyboardType="email-address"
+                  onChangeText={setEmailId}
+                  onFocus={() => _onFocusAnimation('emailId')}
+                />
+              </View>
+            </ScrollView>
+
+            <View style={[Styles.marginBottom24, Styles.marginTop16, Styles.paddingBottom16]}>
+              <PrimaryButton
+                loading={false}
+                type={2}
+                disabled={!isFormValid}
+                onPress={_handleContinue}
+                label="Continue"
+              />
+            </View>
+          </View>
+        </ImageBackground>
+      </View>
+      <AboutRegistrationModal
+        show={showAboutModal}
+        onClose={() => setShowAboutModal(false)}
+      />
+    </SafeAreaView>
+  );
+};
+
+export default RegistrationForm;
