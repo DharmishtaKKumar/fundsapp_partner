@@ -99,7 +99,6 @@ const Unlock: React.FC = () => {
     signIn();
   }
 
-  
   async function _verifyPIN() {
     const refreshToken = await EncryptedStorage.getItem('@REFRESH_TOKEN');
 

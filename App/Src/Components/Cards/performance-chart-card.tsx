@@ -41,9 +41,7 @@ type PerformanceChartCardProps = {
 const CHART_WIDTH = scaleWidth(280);
 const BAR_WIDTH = 28;
 
-export default function PerformanceChartCard(
-  props: PerformanceChartCardProps
-): React.JSX.Element {
+export default function PerformanceChartCard(props: PerformanceChartCardProps): React.JSX.Element {
   const { title, summarySegments, data = DEFAULT_BAR_DATA } = props;
 
   return (
@@ -133,12 +131,7 @@ export default function PerformanceChartCard(
           ]}
         >
           <Text
-            style={[
-              Styles.rubicLight,
-              Styles.fontSize12,
-              Styles.lineHeight16,
-              Styles.colorCynder,
-            ]}
+            style={[Styles.rubicLight, Styles.fontSize12, Styles.lineHeight16, Styles.colorCynder]}
           >
             {summarySegments.map((seg, i) =>
               seg.bold ? (
@@ -155,7 +148,7 @@ export default function PerformanceChartCard(
                 </Text>
               ) : (
                 <Text key={i}>{seg.text}</Text>
-              )
+              ),
             )}
           </Text>
         </View>

@@ -4,7 +4,7 @@
  * Integrations :
  * Version : v1.1
  */
-import React, { useRef, useState, useEffect, useContext } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { View, Text, ImageBackground, ScrollView, TouchableOpacity, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,14 +23,14 @@ import { Service } from '../../../Service';
 import Toast from 'react-native-toast-message';
 import { Store } from '../../../Store';
 import EncryptedStorage from 'react-native-encrypted-storage';
-import { AuthContext } from '../../../Navigator/router';
+// import { AuthContext } from '../../../Navigator/router';
 
 const SetPin: React.FC = (props) => {
   const rnBiometrics = new ReactNativeBiometrics();
 
   //const { signIn } = useContext<AuthContextProps>(AuthContext);
   const navigation = useNavigation();
-  const { signIn } = useContext(AuthContext);
+  // const { signIn } = useContext(AuthContext);
 
   // reference declarations
   const pinInputRef = useRef<TextInput>(null);
@@ -115,7 +115,6 @@ const SetPin: React.FC = (props) => {
       // navigation.navigate('riskProfile');
       // setApiLoading(false);
       _mockSignIn();
-
     } else {
       setApiLoading(false);
     }

@@ -13,4 +13,12 @@ import PerformanceChartCard from './performance-chart-card';
 import LineChartSummaryCard from './line-chart-summary-card';
 import ClientCard from './client-card';
 
-export { FundCard, PortfolioInvested, SwpCard, DashboardCard, PerformanceChartCard, LineChartSummaryCard, ClientCard };
+export {
+  FundCard,
+  PortfolioInvested,
+  SwpCard,
+  DashboardCard,
+  PerformanceChartCard,
+  LineChartSummaryCard,
+  ClientCard,
+};

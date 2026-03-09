@@ -28,9 +28,7 @@ type LineChartSummaryCardProps = {
   data: LineChartDataItem[];
 };
 
-export default function LineChartSummaryCard(
-  props: LineChartSummaryCardProps
-): React.JSX.Element {
+export default function LineChartSummaryCard(props: LineChartSummaryCardProps): React.JSX.Element {
   const { title, summarySegments, data } = props;
 
   return (
@@ -79,12 +77,7 @@ export default function LineChartSummaryCard(
           ]}
         >
           <Text
-            style={[
-              Styles.rubicLight,
-              Styles.fontSize12,
-              Styles.lineHeight16,
-              Styles.colorCynder,
-            ]}
+            style={[Styles.rubicLight, Styles.fontSize12, Styles.lineHeight16, Styles.colorCynder]}
           >
             {summarySegments.map((seg, i) =>
               seg.bold ? (
@@ -101,7 +94,7 @@ export default function LineChartSummaryCard(
                 </Text>
               ) : (
                 <Text key={i}>{seg.text}</Text>
-              )
+              ),
             )}
           </Text>
         </View>

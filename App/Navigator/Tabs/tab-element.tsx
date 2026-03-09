@@ -19,7 +19,7 @@ const ICONS = ['home', 'colored-mf', 'colored-goal', 'colored-portfolio', 'mf-lo
 const UNSELECTED_ICONS = ['un-selected-home', 'mf', 'more', 'portfolio', 'mf-loan'];
 
 // labels data
-const LABELS = ['Home', 'Clients', 'Goals', 'Portfolio', 'MF Loan'];
+const LABELS = ['Home', 'Clients', 'Products', 'Tools', 'Reports'];
 
 // Define tab element props data object
 type TabElementProps = {

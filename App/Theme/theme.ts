@@ -906,6 +906,9 @@ export default StyleSheet.create({
   paddingBottom32: {
     paddingBottom: CONSTANTS.Width32,
   },
+  paddingBottom50: {
+    paddingBottom: CONSTANTS.Width60,
+  },
   paddingBottom100: {
     paddingBottom: CONSTANTS.Width100,
   },

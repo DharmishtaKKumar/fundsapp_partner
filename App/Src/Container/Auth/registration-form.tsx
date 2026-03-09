@@ -249,10 +249,7 @@ const RegistrationForm: React.FC = () => {
           </View>
         </ImageBackground>
       </View>
-      <AboutRegistrationModal
-        show={showAboutModal}
-        onClose={() => setShowAboutModal(false)}
-      />
+      <AboutRegistrationModal show={showAboutModal} onClose={() => setShowAboutModal(false)} />
     </SafeAreaView>
   );
 };

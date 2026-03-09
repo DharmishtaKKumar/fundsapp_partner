@@ -87,6 +87,7 @@ const Images = {
   home_carousel: require('./home_carousel.png'),
   new_house: require('./new_house.png'),
   ai_center: require('./ai_center.png'),
+  investing: require('./investing.png'),
 };
 
 export default Images;

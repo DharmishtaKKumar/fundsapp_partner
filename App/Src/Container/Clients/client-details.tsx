@@ -108,7 +108,14 @@ const DEFAULT_PROFILE = {
 // Mock address, bank & nominee (keyed by client id)
 const MOCK_ADDRESS: Record<
   number,
-  { citizenship: string; addressLine1: string; addressLine2: string; city: string; state: string; pincode: string }
+  {
+    citizenship: string;
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    state: string;
+    pincode: string;
+  }
 > = {
   1: {
     citizenship: 'India',
@@ -138,7 +145,13 @@ const MOCK_ADDRESS: Record<
 
 const MOCK_BANK: Record<
   number,
-  { accountNumber: string; accountType: string; bankName: string; ifscCode: string; jointAccount: string }
+  {
+    accountNumber: string;
+    accountType: string;
+    bankName: string;
+    ifscCode: string;
+    jointAccount: string;
+  }
 > = {
   1: {
     accountNumber: '21********9',
@@ -167,8 +180,18 @@ const MOCK_NOMINEE: Record<
   number,
   { nomineeName: string; relationship: string; allocation: string; dob: string }
 > = {
-  1: { nomineeName: 'Ramesh Kumar', relationship: 'Spouse', allocation: '100%', dob: '15 Jan 1990' },
-  2: { nomineeName: 'Priya Sharma', relationship: 'Mother', allocation: '100%', dob: '22 Mar 1965' },
+  1: {
+    nomineeName: 'Ramesh Kumar',
+    relationship: 'Spouse',
+    allocation: '100%',
+    dob: '15 Jan 1990',
+  },
+  2: {
+    nomineeName: 'Priya Sharma',
+    relationship: 'Mother',
+    allocation: '100%',
+    dob: '22 Mar 1965',
+  },
   3: { nomineeName: 'Vikram Singh', relationship: 'Father', allocation: '50%', dob: '10 Aug 1970' },
 };
 
@@ -278,7 +301,9 @@ function ClientDetails(): React.JSX.Element {
 
   const [activeTab, setActiveTab] = useState('profile');
 
-  const profile = client ? MOCK_PROFILE[client.id] ?? { ...DEFAULT_PROFILE, joinedOn: '—' } : DEFAULT_PROFILE;
+  const profile = client
+    ? MOCK_PROFILE[client.id] ?? { ...DEFAULT_PROFILE, joinedOn: '—' }
+    : DEFAULT_PROFILE;
   const address = client ? MOCK_ADDRESS[client.id] ?? DEFAULT_ADDRESS : DEFAULT_ADDRESS;
   const bank = client ? MOCK_BANK[client.id] ?? DEFAULT_BANK : DEFAULT_BANK;
   const nominee = client ? MOCK_NOMINEE[client.id] ?? DEFAULT_NOMINEE : DEFAULT_NOMINEE;
@@ -299,14 +324,16 @@ function ClientDetails(): React.JSX.Element {
   const _handleSipFund = (id: number) => navigation.navigate('fund-details', { id });
 
   // Same as order-list.tsx - OrderInfo for order card rows
-  const OrderInfo = (data: {
-    title: string;
-    value: string;
-    status?: boolean;
-    end?: boolean;
-  }) => (
+  const OrderInfo = (data: { title: string; value: string; status?: boolean; end?: boolean }) => (
     <View style={[Styles.paddingTop12]}>
-      <Text style={[Styles.fontSize12, Styles.lineHeight16, Styles.rubikRegular, Styles.colorIronSideGrey]}>
+      <Text
+        style={[
+          Styles.fontSize12,
+          Styles.lineHeight16,
+          Styles.rubikRegular,
+          Styles.colorIronSideGrey,
+        ]}
+      >
         {data.title}
       </Text>
       <Text
@@ -319,8 +346,8 @@ function ClientDetails(): React.JSX.Element {
             ? data.value === 'Success'
               ? Styles.colorSeaGreen
               : data.value === 'In-Progress'
-                ? Styles.colorOrangeLight
-                : Styles.colorLavaRed
+              ? Styles.colorOrangeLight
+              : Styles.colorLavaRed
             : Styles.colorCynder,
         ]}
       >
@@ -405,11 +432,7 @@ function ClientDetails(): React.JSX.Element {
                         ]}
                       >
                         <Text
-                          style={[
-                            Styles.rubicRegualr,
-                            Styles.fontSize12,
-                            Styles.colorChineseBlack,
-                          ]}
+                          style={[Styles.rubicRegualr, Styles.fontSize12, Styles.colorChineseBlack]}
                         >
                           {tab.label}
                         </Text>
@@ -440,9 +463,18 @@ function ClientDetails(): React.JSX.Element {
                       { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
                     ]}
                   >
-                    <DetailPairRow left={{ label: 'Name', value: client.name }} right={{ label: 'Email', value: profile.email }} />
-                    <DetailPairRow left={{ label: 'Phone number', value: profile.phone }} right={{ label: 'PAN', value: profile.pan }} />
-                    <DetailPairRow left={{ label: 'Gender', value: profile.gender }} right={{ label: 'Marital status', value: profile.maritalStatus }} />
+                    <DetailPairRow
+                      left={{ label: 'Name', value: client.name }}
+                      right={{ label: 'Email', value: profile.email }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Phone number', value: profile.phone }}
+                      right={{ label: 'PAN', value: profile.pan }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Gender', value: profile.gender }}
+                      right={{ label: 'Marital status', value: profile.maritalStatus }}
+                    />
                   </View>
 
                   <Text
@@ -463,8 +495,14 @@ function ClientDetails(): React.JSX.Element {
                       { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
                     ]}
                   >
-                    <DetailPairRow left={{ label: 'Citizenship', value: profile.citizenship }} right={{ label: 'Source of income', value: profile.sourceOfIncome }} />
-                    <DetailPairRow left={{ label: 'Annual income', value: profile.annualIncome }} right={{ label: 'Occupation', value: profile.occupation }} />
+                    <DetailPairRow
+                      left={{ label: 'Citizenship', value: profile.citizenship }}
+                      right={{ label: 'Source of income', value: profile.sourceOfIncome }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Annual income', value: profile.annualIncome }}
+                      right={{ label: 'Occupation', value: profile.occupation }}
+                    />
                   </View>
 
                   {/* Address details */}
@@ -486,9 +524,18 @@ function ClientDetails(): React.JSX.Element {
                       { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
                     ]}
                   >
-                    <DetailPairRow left={{ label: 'Citizenship', value: address.citizenship }} right={{ label: 'Address line 1', value: address.addressLine1 }} />
-                    <DetailPairRow left={{ label: 'Address line 2', value: address.addressLine2 }} right={{ label: 'City', value: address.city }} />
-                    <DetailPairRow left={{ label: 'State', value: address.state }} right={{ label: 'Pincode', value: address.pincode }} />
+                    <DetailPairRow
+                      left={{ label: 'Citizenship', value: address.citizenship }}
+                      right={{ label: 'Address line 1', value: address.addressLine1 }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Address line 2', value: address.addressLine2 }}
+                      right={{ label: 'City', value: address.city }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'State', value: address.state }}
+                      right={{ label: 'Pincode', value: address.pincode }}
+                    />
                   </View>
 
                   {/* Bank details */}
@@ -510,9 +557,18 @@ function ClientDetails(): React.JSX.Element {
                       { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
                     ]}
                   >
-                    <DetailPairRow left={{ label: 'Account number', value: bank.accountNumber }} right={{ label: 'Account type', value: bank.accountType }} />
-                    <DetailPairRow left={{ label: 'Bank name', value: bank.bankName }} right={{ label: 'IFSC code', value: bank.ifscCode }} />
-                    <DetailPairRow left={{ label: 'Joint account', value: bank.jointAccount }} right={{ label: '', value: '' }} />
+                    <DetailPairRow
+                      left={{ label: 'Account number', value: bank.accountNumber }}
+                      right={{ label: 'Account type', value: bank.accountType }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Bank name', value: bank.bankName }}
+                      right={{ label: 'IFSC code', value: bank.ifscCode }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Joint account', value: bank.jointAccount }}
+                      right={{ label: '', value: '' }}
+                    />
                   </View>
 
                   {/* Nominee details */}
@@ -535,8 +591,14 @@ function ClientDetails(): React.JSX.Element {
                       { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
                     ]}
                   >
-                    <DetailPairRow left={{ label: 'Nominee name', value: nominee.nomineeName }} right={{ label: 'Allocation', value: nominee.allocation }} />
-                    <DetailPairRow left={{ label: 'Relationship', value: nominee.relationship }} right={{ label: 'DOB', value: nominee.dob }} />
+                    <DetailPairRow
+                      left={{ label: 'Nominee name', value: nominee.nomineeName }}
+                      right={{ label: 'Allocation', value: nominee.allocation }}
+                    />
+                    <DetailPairRow
+                      left={{ label: 'Relationship', value: nominee.relationship }}
+                      right={{ label: 'DOB', value: nominee.dob }}
+                    />
                   </View>
                 </>
               )}
@@ -611,7 +673,12 @@ function ClientDetails(): React.JSX.Element {
                             activeOpacity={CONSTANTS.activeOpacity}
                             onPress={_handleOrderDetail}
                           >
-                            <Icon name="arrow-left" size={CONSTANTS.Width16} color={COLORS.PRIMARY_COLOR} style={[Styles.transForm180]} />
+                            <Icon
+                              name="arrow-left"
+                              size={CONSTANTS.Width16}
+                              color={COLORS.PRIMARY_COLOR}
+                              style={[Styles.transForm180]}
+                            />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -620,8 +687,17 @@ function ClientDetails(): React.JSX.Element {
                         <OrderInfo title="Amount" value={item.amount} end={true} />
                       </View>
                       <View style={[Styles.spaceBetween, Styles.row]}>
-                        <OrderInfo title="Payment status" status={true} value={item.payment_status} />
-                        <OrderInfo title="Order status" status={true} value={item.order_status} end={true} />
+                        <OrderInfo
+                          title="Payment status"
+                          status={true}
+                          value={item.payment_status}
+                        />
+                        <OrderInfo
+                          title="Order status"
+                          status={true}
+                          value={item.order_status}
+                          end={true}
+                        />
                       </View>
                     </View>
                   ))}
@@ -649,119 +725,121 @@ function ClientDetails(): React.JSX.Element {
                         imageStyle={[Styles.borderRadius16]}
                       >
                         {/* Top: icon + fund name, status pill */}
-                      <View style={[Styles.row, Styles.alignItemsFlexStart]}>
-                        <View
-                          style={[
-                            Styles.heightWidth40,
-                            Styles.borderRadius8,
-                            Styles.center,
-                            { backgroundColor: '#1E3A52' },
-                          ]}
-                        >
-                          <Image
-                            source={item.image}
-                            resizeMode="contain"
-                            style={[Styles.heightWidth24]}
-                          />
-                        </View>
-                        <View style={[Styles.flexOne, Styles.marginLeft12]}>
-                          <Text
-                            style={[
-                              Styles.rubikMedium,
-                              Styles.fontSize14,
-                              Styles.lineHeight20,
-                              Styles.colorCynder,
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {item.name}
-                          </Text>
+                        <View style={[Styles.row, Styles.alignItemsFlexStart]}>
                           <View
                             style={[
-                              Styles.marginTop6,
-                              Styles.paddingVertical4,
-                              Styles.paddingHorizontal10,
-                              Styles.borderRadius100,
-                              { backgroundColor: '#4CAF50', alignSelf: 'flex-start' },
+                              Styles.heightWidth40,
+                              Styles.borderRadius8,
+                              Styles.center,
+                              { backgroundColor: '#1E3A52' },
                             ]}
                           >
+                            <Image
+                              source={item.image}
+                              resizeMode="contain"
+                              style={[Styles.heightWidth24]}
+                            />
+                          </View>
+                          <View style={[Styles.flexOne, Styles.marginLeft12]}>
                             <Text
                               style={[
                                 Styles.rubikMedium,
-                                Styles.fontSize10,
-                                Styles.lineHeight12,
-                                { color: '#FFFFFF' },
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                              ]}
+                              numberOfLines={2}
+                            >
+                              {item.name}
+                            </Text>
+                            <View
+                              style={[
+                                Styles.marginTop6,
+                                Styles.paddingVertical4,
+                                Styles.paddingHorizontal10,
+                                Styles.borderRadius100,
+                                { backgroundColor: '#4CAF50', alignSelf: 'flex-start' },
                               ]}
                             >
-                              {item.status}
+                              <Text
+                                style={[
+                                  Styles.rubikMedium,
+                                  Styles.fontSize10,
+                                  Styles.lineHeight12,
+                                  { color: '#FFFFFF' },
+                                ]}
+                              >
+                                {item.status}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                        {/* Bottom: SIP amount | Next SIP date */}
+                        <View
+                          style={[
+                            Styles.row,
+                            Styles.spaceBetween,
+                            Styles.marginTop16,
+                            Styles.paddingTop12,
+                            { borderTopWidth: 1, borderTopColor: '#EEEEEE' },
+                          ]}
+                        >
+                          <View>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              SIP amount
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                                Styles.marginTop4,
+                              ]}
+                            >
+                              {item.sipAmount}
+                            </Text>
+                          </View>
+                          <View style={[Styles.alignItemsFlexEnd]}>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              Next SIP date
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                                Styles.marginTop4,
+                              ]}
+                            >
+                              {item.nextSipDate}
                             </Text>
                           </View>
                         </View>
-                      </View>
-                      {/* Bottom: SIP amount | Next SIP date */}
-                      <View
-                        style={[
-                          Styles.row,
-                          Styles.spaceBetween,
-                          Styles.marginTop16,
-                          Styles.paddingTop12,
-                          { borderTopWidth: 1, borderTopColor: '#EEEEEE' },
-                        ]}
-                      >
-                        <View>
-                          <Text
-                            style={[
-                              Styles.rubikRegular,
-                              Styles.fontSize12,
-                              Styles.lineHeight16,
-                              Styles.colorIronSideGrey,
-                            ]}
-                          >
-                            SIP amount
-                          </Text>
-                          <Text
-                            style={[
-                              Styles.rubikMedium,
-                              Styles.fontSize14,
-                              Styles.lineHeight20,
-                              Styles.colorCynder,
-                              Styles.marginTop4,
-                            ]}
-                          >
-                            {item.sipAmount}
-                          </Text>
-                        </View>
-                        <View style={[Styles.alignItemsFlexEnd]}>
-                          <Text
-                            style={[
-                              Styles.rubikRegular,
-                              Styles.fontSize12,
-                              Styles.lineHeight16,
-                              Styles.colorIronSideGrey,
-                            ]}
-                          >
-                            Next SIP date
-                          </Text>
-                          <Text
-                            style={[
-                              Styles.rubikMedium,
-                              Styles.fontSize14,
-                              Styles.lineHeight20,
-                              Styles.colorCynder,
-                              Styles.marginTop4,
-                            ]}
-                          >
-                            {item.nextSipDate}
-                          </Text>
-                        </View>
-                      </View>
                       </ImageBackground>
                     </TouchableOpacity>
                   ))}
                 </View>
               )}
               {activeTab === 'Risk profile' && (
-                <View style={[Styles.flexOne, Styles.center, Styles.marginTop40, Styles.marginBottom40]}>
+                <View
+                  style={[Styles.flexOne, Styles.center, Styles.marginTop40, Styles.marginBottom40]}
+                >
                   <Text style={[Styles.rubikRegular, Styles.fontSize14, Styles.colorIronSideGrey]}>
                     No risk profile data available
                   </Text>
@@ -795,18 +873,34 @@ function DetailPairRow({
       ]}
     >
       <View style={[Styles.flexOne]}>
-        <Text style={[Styles.rubikRegular, Styles.fontSize12, Styles.colorIronSideGrey]}>{left.label}</Text>
+        <Text style={[Styles.rubikRegular, Styles.fontSize12, Styles.colorIronSideGrey]}>
+          {left.label}
+        </Text>
         <Text
-          style={[Styles.rubikMedium, Styles.fontSize14, Styles.lineHeight20, Styles.colorCynder, Styles.marginTop4]}
+          style={[
+            Styles.rubikMedium,
+            Styles.fontSize14,
+            Styles.lineHeight20,
+            Styles.colorCynder,
+            Styles.marginTop4,
+          ]}
           numberOfLines={1}
         >
           {left.value}
         </Text>
       </View>
       <View style={[Styles.flexOne, Styles.alignItemsFlexEnd]}>
-        <Text style={[Styles.rubikRegular, Styles.fontSize12, Styles.colorIronSideGrey]}>{right.label}</Text>
+        <Text style={[Styles.rubikRegular, Styles.fontSize12, Styles.colorIronSideGrey]}>
+          {right.label}
+        </Text>
         <Text
-          style={[Styles.rubikMedium, Styles.fontSize14, Styles.lineHeight20, Styles.colorCynder, Styles.marginTop4]}
+          style={[
+            Styles.rubikMedium,
+            Styles.fontSize14,
+            Styles.lineHeight20,
+            Styles.colorCynder,
+            Styles.marginTop4,
+          ]}
           numberOfLines={1}
         >
           {right.value}

@@ -52,11 +52,11 @@ const ForgotPin: React.FC = () => {
 
     if (is_valid == true) {
       // _getOtp();
-       navigation.navigate('verify-otp', {
-          phone: phone,
-          data: 'RESET_PIN',
-          countryCode: countryCode ?? '',
-        });
+      navigation.navigate('verify-otp', {
+        phone: phone,
+        data: 'RESET_PIN',
+        countryCode: countryCode ?? '',
+      });
     } else {
       setApiLoading(false);
     }

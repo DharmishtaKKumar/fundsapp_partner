@@ -53,24 +53,110 @@ const Tabs: React.FC<CustomTabProp> = (props: CustomTabProp) => {
     }
   };
 
+  const getTabStyles = (type: number, isSelected: boolean) => {
+    switch (type) {
+      case 1:
+        return {
+          container: [],
+          tab: [Styles.marginRight12],
+          text: [
+            Styles.flexWrap,
+            Styles.fontSize14,
+            Styles.lineHeight20,
+            Styles.rubikRegular,
+            isSelected ? Styles.colorPrimary : Styles.colorCynder,
+          ],
+        };
+
+      case 2:
+        return {
+          container: [
+            Styles.backgroundColorWhiteOpacity60,
+            Styles.borderWidth2,
+            Styles.borderRadius8,
+            Styles.borderColorWhite,
+          ],
+          tab: [
+            Styles.paddingVertical8,
+            Styles.marginVertical4,
+            Styles.marginHorizontal4,
+            Styles.center,
+            Styles.width156,
+            Styles.borderRadius4,
+            isSelected && [
+              Styles.backgroundColorLightLavendar,
+              Styles.borderWidth1,
+              Styles.borderColorPrimary,
+            ],
+          ],
+          text: [
+            Styles.flexWrap,
+            Styles.fontSize14,
+            Styles.lineHeight16,
+            Styles.rubikRegular,
+            Styles.colorCynder,
+          ],
+        };
+
+      case 3:
+        return {
+          container: [
+            Styles.backgroundColorLightishLavendarBlue,
+            Styles.borderWidth1,
+            Styles.borderColorLightLavendarBlue,
+            Styles.borderRadius12,
+          ],
+          tab: [
+            Styles.paddingVertical8,
+            Styles.marginVertical4,
+            Styles.marginHorizontal4,
+            Styles.center,
+            Styles.borderRadius8,
+            Styles.width156,
+            isSelected && Styles.backgroundColorPureWhite,
+          ],
+          text: [
+            Styles.flexWrap,
+            Styles.fontSize14,
+            Styles.lineHeight16,
+            Styles.rubikRegular,
+            isSelected ? Styles.colorPrimary : Styles.colorCynder,
+          ],
+        };
+
+      case 4:
+        return {
+          container: [],
+          tab: [
+            isSelected
+              ? Styles.backgroundColorLightLavendar_OPACITY30
+              : Styles.backgroundColorWhiteOpacity43,
+            Styles.marginRight8,
+            Styles.paddingVertical8,
+            Styles.paddingHorizontal18,
+            Styles.center,
+            Styles.borderRadius32,
+            Styles.borderWidth2,
+            isSelected ? Styles.borderColorPrimary : Styles.borderColorWhite,
+          ],
+          text: [
+            Styles.flexWrap,
+            Styles.fontSize14,
+            Styles.lineHeight24,
+            Styles.rubikRegular,
+            Styles.colorChineseBlack,
+          ],
+        };
+
+      default:
+        return { container: [], tab: [], text: [] };
+    }
+  };
+
+  const { container } = getTabStyles(props.type, false);
+
   return (
-    <View
-      style={[
-        props.type != 1 && [
-          Styles.backgroundColorLightishLavendarBlue,
-          Styles.borderWidth1,
-          Styles.borderColorLightLavendarBlue,
-          Styles.borderRadius12,
-        ],
-        props.type == 2 && [
-          Styles.backgroundColorWhiteOpacity60,
-          Styles.borderWidth2,
-          Styles.borderColorLightLavendarBlue,
-          Styles.borderRadius8,
-          Styles.borderColorWhite,
-        ],
-      ]}
-    >
+    <View style={container}>
       <FlatList
         data={data ?? []}
         ref={flatListRef}
@@ -92,6 +178,7 @@ const Tabs: React.FC<CustomTabProp> = (props: CustomTabProp) => {
         contentContainerStyle={[]}
         renderItem={({ item, index }) => {
           const isSelected = selectedId === item.id;
+          const { tab, text } = getTabStyles(props.type, isSelected);
           return (
             <>
               <TouchableOpacity
@@ -99,40 +186,10 @@ const Tabs: React.FC<CustomTabProp> = (props: CustomTabProp) => {
                 activeOpacity={CONSTANTS.activeOpacity}
                 onPress={() => handleTabPress(item.id, index)}
                 disabled={props.isDisable}
-                style={[
-                  props.type != 1
-                    ? [
-                        Styles.paddingVertical8,
-                        Styles.marginVertical4,
-                        Styles.marginHorizontal4,
-                        Styles.center,
-                        Styles.borderRadius8,
-                        Styles.width156,
-                      ]
-                    : Styles.marginRight12,
-                  props.type == 2 && [Styles.borderRadius4],
-                  props.type != 1 && isSelected && Styles.backgroundColorPureWhite,
-                  props.type == 2 &&
-                    isSelected && [
-                      Styles.backgroundColorLightLavendar,
-                      Styles.borderWidth1,
-                      Styles.borderColorPrimary,
-                    ],
-                ]}
+                style={tab}
               >
                 <View>
-                  <Text
-                    style={[
-                      Styles.flexWrap,
-                      Styles.fontSize14,
-                      props.type == 1 ? Styles.lineHeight20 : Styles.lineHeight16,
-                      Styles.rubikRegular,
-                      isSelected ? Styles.colorPrimary : Styles.colorCynder,
-                      props.type == 2 && Styles.colorCynder,
-                    ]}
-                  >
-                    {item.name}
-                  </Text>
+                  <Text style={text}>{item.name}</Text>
                   {props.type == 1 && isSelected && (
                     <View
                       style={[

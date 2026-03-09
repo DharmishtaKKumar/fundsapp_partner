@@ -24,14 +24,14 @@ import {
 import { COLORS, CONSTANTS, Styles } from '../Theme';
 import TabElement from './Tabs/tab-element';
 import { BlurView } from '@sbaiahmed1/react-native-blur';
-import * as Sentry from '@sentry/react-native';
+// import * as Sentry from '@sentry/react-native';
 
 import { createIconSetFromIcoMoon } from 'react-native-vector-icons';
 import icoMoonConfig from '../Assets/Icomoon/selection.json';
 import { Store } from '../Store';
 import { Home } from '../Src/Container/Home';
 import { RiskProfile, RiskProfileLanding, RiskProfileList } from '../Src/Container/RiskProfile';
-import { Goals, GoalDetail, GoalSummary, BasketDetails, SetSip } from '../Src/Container/Goals';
+import { GoalDetail, GoalSummary, BasketDetails, SetSip } from '../Src/Container/Goals';
 import { FundDetail, SearchFund } from '../Src/Container/Funds';
 import { Clients, ClientDetails } from '../Src/Container/Clients';
 import {
@@ -97,6 +97,7 @@ import { CreateMandate } from '../Src/Components/Other';
 import FundFilters from '../Src/Container/Others/fund-filters';
 import { scaleWidth } from '../Helper/responsive';
 import ForgotPin from '../Src/Container/Auth/forgot-pin';
+import { Products } from '../Src/Container/Products';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -276,8 +277,8 @@ function Tabs() {
         })}
       />
       <Tab.Screen
-        name="goals"
-        component={Goals}
+        name="products"
+        component={Products}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={2} isFocused={focused} />,
         })}

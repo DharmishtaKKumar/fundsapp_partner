@@ -63,8 +63,7 @@ const Signup: React.FC = () => {
 
   const _handlePrimaryButton = () => {
     //setApiLoading(true);
-    const is_valid =
-      loginType === 'mobile' ? _validatePhone() : _validatePan();
+    const is_valid = loginType === 'mobile' ? _validatePhone() : _validatePan();
     console.log('is_valid:', is_valid);
 
     if (is_valid == true) {
@@ -229,13 +228,7 @@ const Signup: React.FC = () => {
               </View>
 
               <View style={[Styles.paddingTop12]}>
-                <Text
-                  style={[
-                    Styles.fontSize12,
-                    Styles.rubikRegular,
-                    Styles.colorIronSideGrey
-                  ]}
-                >
+                <Text style={[Styles.fontSize12, Styles.rubikRegular, Styles.colorIronSideGrey]}>
                   {'Login to continue with your \nonboarding process.'}
                 </Text>
               </View>
@@ -263,9 +256,7 @@ const Signup: React.FC = () => {
                     style={[
                       Styles.fontSize14,
                       Styles.rubikMedium,
-                      loginType === 'mobile'
-                        ? Styles.colorPureWhite
-                        : Styles.colorCynder,
+                      loginType === 'mobile' ? Styles.colorPureWhite : Styles.colorCynder,
                     ]}
                   >
                     Mobile number
@@ -292,9 +283,7 @@ const Signup: React.FC = () => {
                     style={[
                       Styles.fontSize14,
                       Styles.rubikMedium,
-                      loginType === 'pan'
-                        ? Styles.colorPureWhite
-                        : Styles.colorCynder,
+                      loginType === 'pan' ? Styles.colorPureWhite : Styles.colorCynder,
                     ]}
                   >
                     PAN
@@ -337,7 +326,14 @@ const Signup: React.FC = () => {
                     keyboardType="default"
                     autoCapitalize="characters"
                     autoFocus={false}
-                    onChangeText={(val) => setPan(val.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 10))}
+                    onChangeText={(val) =>
+                      setPan(
+                        val
+                          .replace(/[^A-Za-z0-9]/g, '')
+                          .toUpperCase()
+                          .slice(0, 10),
+                      )
+                    }
                     onBlur={() => _onBlurAnimation()}
                     onFocus={() => _onFocusAnimation('pan')}
                     autoCompleteType="off"

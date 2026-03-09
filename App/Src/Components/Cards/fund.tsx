@@ -35,180 +35,335 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={CONSTANTS.activeOpacity}
-      style={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}
-      onPress={() => _handlePress()}
-    >
-      <ImageBackground
-        source={Images.blur_bg}
-        style={[Styles.padding12]}
-        imageStyle={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}
-      >
-        {data.ai_choice == true && (
-          <View
-            style={[
-              Styles.marginTopMinus11,
-              Styles.alignSelfFlexEnd,
-              Styles.marginRightMinus12,
-              Styles.borderTopRightRadius16,
-              Styles.borderBottomLeftRadius16,
-              Styles.rowCenter,
-              Styles.padding4,
-              Styles.backgroundColorLightLavendar,
-            ]}
+    <View>
+      {props?.type == 3 ? (
+        <View style={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}>
+          <ImageBackground
+            source={Images.blur_bg}
+            style={[Styles.padding16]}
+            imageStyle={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}
           >
-            <Image
-              source={Images.ai_center}
-              style={[Styles.height12, Styles.width12, Styles.marginRight4]}
-            />
-
-            <Text
-              style={[
-                Styles.rubikRegular,
-                Styles.fontSize10,
-                Styles.lineHeight16,
-                Styles.colorPrimary,
-                Styles.paddingRight6,
-                Styles.alignSelfFlexEnd,
-              ]}
-            >
-              AI Choice
-            </Text>
-          </View>
-        )}
-
-        <Image source={data?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
-        <View style={[Styles.rowCenter, Styles.spaceBetween, Styles.marginTop8]}>
-          <View style={[Styles.fullWidth70]}>
-            <Text
-              style={[
-                Styles.rubicMedium,
-                Styles.fontSize12,
-                Styles.lineHeight16,
-                Styles.colorCynder,
-              ]}
-            >
-              {data?.name}
-            </Text>
-            <View style={[Styles.rowCenter]}>
-              <Text
-                style={[
-                  Styles.rubicRegualr,
-                  Styles.fontSize12,
-                  Styles.lineHeight16,
-                  Styles.colorIronSideGrey,
-                ]}
-              >
-                {data?.category}
-              </Text>
-
-              <View
-                style={[
-                  Styles.heightWidth6,
-                  Styles.borderRadius20,
-                  Styles.backgroundColorGainsboro,
-                  Styles.marginLeft5,
-                  Styles.marginRight5,
-                ]}
-              />
-
-              <Text
-                style={[
-                  Styles.rubicRegualr,
-                  Styles.fontSize12,
-                  Styles.lineHeight16,
-                  Styles.colorIronSideGrey,
-                ]}
-              >
-                {data?.cap}
-              </Text>
-
-              <View
-                style={[
-                  Styles.heightWidth6,
-                  Styles.borderRadius20,
-                  Styles.backgroundColorGainsboro,
-                  Styles.marginLeft5,
-                  Styles.marginRight5,
-                ]}
-              />
-
-              <View style={[Styles.rowCenter]}>
+            <View style={[Styles.rowSpaceCenter, Styles.flexOne, Styles.marginBottom8]}>
+              <View style={[Styles.rowCenter, Styles.flexOne]}>
+                <Image source={data?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.fontSize12,
+                    Styles.lineHeight16,
+                    Styles.colorCynder,
+                    Styles.flexOne,
+                  ]}
+                >
+                  {data?.name}
+                </Text>
+              </View>
+              <TouchableOpacity style={[Styles.height16]}>
+                <Text
+                  style={[
+                    Styles.flexOne,
+                    Styles.rubicRegualr,
+                    Styles.fontSize12,
+                    Styles.lineHeight16,
+                    Styles.colorPrimary,
+                    Styles.flexOne,
+                    Styles.borderBottomWidth1,
+                    Styles.borderBottomColorPrimary,
+                    Styles.borderDash,
+                    Styles.alignSelfFlexStart,
+                  ]}
+                >
+                  View details
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <View style={[Styles.rowSpaceCenter]}>
+              <View style={[Styles.alignItemsFlexStart]}>
                 <Text
                   style={[
                     Styles.rubicRegualr,
                     Styles.fontSize12,
-                    Styles.lineHeight16,
+                    Styles.lineHeight20,
                     Styles.colorIronSideGrey,
+                    Styles.flexOne,
                   ]}
                 >
-                  {data?.rating}
+                  {data?.return_year} CAGR
                 </Text>
-
-                <Icon
-                  name="star"
-                  size={CONSTANTS.Width10}
-                  color={COLORS.PRIMARY_COLOR}
-                  style={[Styles.marginLeft1]}
-                />
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.fontSize12,
+                    Styles.lineHeight20,
+                    data?.returns > 0
+                      ? Styles.colorSeaGreen
+                      : data?.returns < 0
+                      ? Styles.colorLavaRed
+                      : Styles.colorBlack,
+                    Styles.flexOne,
+                  ]}
+                >
+                  {data?.returns}%
+                </Text>
               </View>
-
+              <View style={[Styles.alignItemsFlexStart]}>
+                <Text
+                  style={[
+                    Styles.rubicRegualr,
+                    Styles.fontSize12,
+                    Styles.lineHeight20,
+                    Styles.colorIronSideGrey,
+                    Styles.flexOne,
+                  ]}
+                >
+                  Achieve in
+                </Text>
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.fontSize12,
+                    Styles.lineHeight20,
+                    Styles.colorBlack,
+                    Styles.flexOne,
+                  ]}
+                >
+                  {data?.years} Year
+                </Text>
+              </View>
+              <View style={[Styles.alignItemsFlexStart]}>
+                <Text
+                  style={[
+                    Styles.rubicRegualr,
+                    Styles.fontSize12,
+                    Styles.lineHeight20,
+                    Styles.colorIronSideGrey,
+                    Styles.flexOne,
+                  ]}
+                >
+                  Risk
+                </Text>
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.fontSize12,
+                    Styles.lineHeight20,
+                    Styles.colorBlack,
+                    Styles.flexOne,
+                  ]}
+                >
+                  {data?.risk}
+                </Text>
+              </View>
+            </View>
+          </ImageBackground>
+        </View>
+      ) : (
+        <TouchableOpacity
+          activeOpacity={CONSTANTS.activeOpacity}
+          style={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}
+          onPress={() => _handlePress()}
+        >
+          <ImageBackground
+            source={Images.blur_bg}
+            style={[Styles.padding12]}
+            imageStyle={[Styles.borderRadius16, Styles.borderColorWhite, Styles.borderWidth2]}
+          >
+            {data?.ai_choice == true && props?.type == 1 && (
               <View
                 style={[
-                  Styles.heightWidth6,
-                  Styles.borderRadius20,
-                  Styles.backgroundColorGainsboro,
-                  Styles.marginLeft5,
-                  Styles.marginRight5,
-                ]}
-              />
-
-              <Image source={Images.risk} resizeMode={'contain'} style={[Styles.heightWidth16]} />
-            </View>
-          </View>
-
-          <View>
-            <View style={[Styles.rowCenter, Styles.marginBottom12]}>
-              <Text
-                style={[
-                  Styles.rubicMedium,
-                  Styles.fontSize14,
-                  Styles.lineHeight20,
-                  props.type == 2
-                    ? Styles.colorCynder
-                    : data?.returns >= 0
-                    ? [Styles.colorSeaGreen]
-                    : [Styles.colorRed],
+                  Styles.marginTopMinus11,
+                  Styles.alignSelfFlexEnd,
+                  Styles.marginRightMinus12,
+                  Styles.borderTopRightRadius16,
+                  Styles.borderBottomLeftRadius16,
+                  Styles.rowCenter,
+                  Styles.padding4,
+                  Styles.backgroundColorLightLavendar,
                 ]}
               >
-                {data?.returns}%
-              </Text>
-              {props.increase_symbol == true && (
-                <View style={[Styles.heightWidth16, Styles.paddingBottom2]}>
-                  <Icon
-                    name="arrow-right"
-                    size={CONSTANTS.Width16}
-                    color={data?.returns > 0 ? COLORS.SEA_GREEN : COLORS.RED}
-                    style={[data?.returns > 0 ? [Styles.transForm270] : [Styles.transForm90]]}
-                  />
+                <Image
+                  source={Images.ai_center}
+                  style={[Styles.height12, Styles.width12, Styles.marginRight4]}
+                />
+
+                <Text
+                  style={[
+                    Styles.rubikRegular,
+                    Styles.fontSize10,
+                    Styles.lineHeight16,
+                    Styles.colorPrimary,
+                    Styles.paddingRight6,
+                    Styles.alignSelfFlexEnd,
+                  ]}
+                >
+                  AI Choice
+                </Text>
+              </View>
+            )}
+
+            <Image source={data?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
+            <View style={[Styles.rowCenter, Styles.spaceBetween, Styles.marginTop8]}>
+              <View style={[props?.type == 1 && Styles.fullWidth70]}>
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.fontSize12,
+                    Styles.lineHeight16,
+                    Styles.colorCynder,
+                    Styles.flexOne,
+                  ]}
+                >
+                  {data?.name}
+                </Text>
+                {props?.type == 1 ? (
+                  <View style={[Styles.rowCenter]}>
+                    <Text
+                      style={[
+                        Styles.rubicRegualr,
+                        Styles.fontSize12,
+                        Styles.lineHeight16,
+                        Styles.colorIronSideGrey,
+                      ]}
+                    >
+                      {data?.category}
+                    </Text>
+
+                    <View
+                      style={[
+                        Styles.heightWidth6,
+                        Styles.borderRadius20,
+                        Styles.backgroundColorGainsboro,
+                        Styles.marginLeft5,
+                        Styles.marginRight5,
+                      ]}
+                    />
+
+                    <Text
+                      style={[
+                        Styles.rubicRegualr,
+                        Styles.fontSize12,
+                        Styles.lineHeight16,
+                        Styles.colorIronSideGrey,
+                      ]}
+                    >
+                      {data?.cap}
+                    </Text>
+
+                    <View
+                      style={[
+                        Styles.heightWidth6,
+                        Styles.borderRadius20,
+                        Styles.backgroundColorGainsboro,
+                        Styles.marginLeft5,
+                        Styles.marginRight5,
+                      ]}
+                    />
+
+                    <View style={[Styles.rowCenter]}>
+                      <Text
+                        style={[
+                          Styles.rubicRegualr,
+                          Styles.fontSize12,
+                          Styles.lineHeight16,
+                          Styles.colorIronSideGrey,
+                        ]}
+                      >
+                        {data?.rating}
+                      </Text>
+
+                      <Icon
+                        name="star"
+                        size={CONSTANTS.Width10}
+                        color={COLORS.PRIMARY_COLOR}
+                        style={[Styles.marginLeft1]}
+                      />
+                    </View>
+
+                    <View
+                      style={[
+                        Styles.heightWidth6,
+                        Styles.borderRadius20,
+                        Styles.backgroundColorGainsboro,
+                        Styles.marginLeft5,
+                        Styles.marginRight5,
+                      ]}
+                    />
+
+                    <Image
+                      source={Images.risk}
+                      resizeMode={'contain'}
+                      style={[Styles.heightWidth16]}
+                    />
+                  </View>
+                ) : (
+                  <View style={[Styles.marginTop8]}>
+                    <Text
+                      style={[
+                        Styles.rubicRegualr,
+                        Styles.fontSize10,
+                        Styles.lineHeight12,
+                        Styles.colorIronSideGrey,
+                      ]}
+                    >
+                      Launch date{'  '}
+                      <Text
+                        style={[Styles.colorChineseBlack, Styles.fontSize12, Styles.lineHeight14]}
+                      >
+                        {data?.launch_date}
+                      </Text>
+                      {'  '}
+                      Closing date{' '}
+                      <Text
+                        style={[Styles.colorChineseBlack, Styles.fontSize12, Styles.lineHeight14]}
+                      >
+                        {data?.closing_date}
+                      </Text>
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {props?.type == 1 && (
+                <View>
+                  <View style={[Styles.rowCenter, Styles.marginBottom12]}>
+                    <Text
+                      style={[
+                        Styles.rubicMedium,
+                        Styles.fontSize14,
+                        Styles.lineHeight20,
+                        data?.returns >= 0 ? [Styles.colorSeaGreen] : [Styles.colorRed],
+                      ]}
+                    >
+                      {data?.returns}%
+                    </Text>
+                    {data?.ai_choice == true && (
+                      <View style={[Styles.heightWidth16, Styles.paddingBottom2]}>
+                        <Icon
+                          name="arrow-right"
+                          size={CONSTANTS.Width16}
+                          color={data?.returns > 0 ? COLORS.SEA_GREEN : COLORS.RED}
+                          style={[data?.returns > 0 ? [Styles.transForm270] : [Styles.transForm90]]}
+                        />
+                      </View>
+                    )}
+                  </View>
+
+                  <Text
+                    style={[
+                      Styles.rubicRegualr,
+                      Styles.fontSize12,
+                      Styles.lineHeight16,
+                      Styles.colorIronSideGrey,
+                    ]}
+                  >
+                    {data?.returns_tenure} returns
+                  </Text>
                 </View>
               )}
             </View>
-
-            <Text
-              style={[
-                Styles.rubicRegualr,
-                Styles.fontSize12,
-                Styles.lineHeight16,
-                Styles.colorIronSideGrey,
-              ]}
-            >
-              {data?.returns_tenure} returns
-            </Text>
-          </View>
-        </View>
-      </ImageBackground>
-    </TouchableOpacity>
+          </ImageBackground>
+        </TouchableOpacity>
+      )}
+    </View>
   );
 }

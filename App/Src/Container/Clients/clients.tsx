@@ -6,14 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import {
-  View,
-  StatusBar,
-  ScrollView,
-  ImageBackground,
-  Text,
-  FlatList,
-} from 'react-native';
+import { View, StatusBar, ScrollView, ImageBackground, Text, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // manual import
@@ -62,7 +55,7 @@ const CLIENT_LIST = [
   },
 ];
 
-let FUND_FILTERS = [
+const FUND_FILTERS = [
   {
     id: 1,
     key: 'sort',

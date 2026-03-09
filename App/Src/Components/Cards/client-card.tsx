@@ -34,10 +34,7 @@ export default function ClientCard(props: ClientCardProps): React.JSX.Element {
   const { data, onPress } = props;
 
   return (
-    <TouchableOpacity
-      activeOpacity={CONSTANTS.activeOpacity}
-      onPress={() => onPress?.(data.id)}
-    >
+    <TouchableOpacity activeOpacity={CONSTANTS.activeOpacity} onPress={() => onPress?.(data.id)}>
       <ImageBackground
         source={Images.blur_bg}
         style={[
@@ -68,7 +65,7 @@ export default function ClientCard(props: ClientCardProps): React.JSX.Element {
                   Styles.borderRadius4,
                   Styles.backgroundColorWhiteOpacity10,
                   Styles.center,
-                  {borderWidth: 1, borderColor: '#EEEEEE'},
+                  { borderWidth: 1, borderColor: '#EEEEEE' },
                 ]}
               >
                 <Icon name="user-hexagon" size={CONSTANTS.Width12} color={COLORS.CYNDER} />
@@ -117,7 +114,10 @@ export default function ClientCard(props: ClientCardProps): React.JSX.Element {
           {/* Segments: HNI (dot #F24418) · Retail (dot #18F28C) */}
           <View style={[Styles.row, Styles.marginTop8, Styles.alignItemsCenter]}>
             {data.segments.map((seg, i) => (
-              <View key={i} style={[Styles.rowCenter, Styles.alignItemsCenter, i > 0 && Styles.marginLeft12]}>
+              <View
+                key={i}
+                style={[Styles.rowCenter, Styles.alignItemsCenter, i > 0 && Styles.marginLeft12]}
+              >
                 <View
                   style={[
                     Styles.heightWidth6,
@@ -144,77 +144,77 @@ export default function ClientCard(props: ClientCardProps): React.JSX.Element {
           </View>
         </ImageBackground>
 
-      {/* AUM | SIP amount */}
-      <View style={[Styles.row, Styles.marginTop16, Styles.spaceBetween]}>
-        <View>
-          <Text
-            style={[
-              Styles.rubikRegular,
-              Styles.fontSize12,
-              Styles.lineHeight16,
-              Styles.colorIronSideGrey,
-            ]}
-          >
-            AUM
-          </Text>
-          <Text
-            style={[
-              Styles.rubikMedium,
-              Styles.fontSize14,
-              Styles.lineHeight20,
-              Styles.colorCynder,
-            ]}
-          >
-            {data.aum}
-          </Text>
+        {/* AUM | SIP amount */}
+        <View style={[Styles.row, Styles.marginTop16, Styles.spaceBetween]}>
+          <View>
+            <Text
+              style={[
+                Styles.rubikRegular,
+                Styles.fontSize12,
+                Styles.lineHeight16,
+                Styles.colorIronSideGrey,
+              ]}
+            >
+              AUM
+            </Text>
+            <Text
+              style={[
+                Styles.rubikMedium,
+                Styles.fontSize14,
+                Styles.lineHeight20,
+                Styles.colorCynder,
+              ]}
+            >
+              {data.aum}
+            </Text>
+          </View>
+          <View>
+            <Text
+              style={[
+                Styles.rubikRegular,
+                Styles.fontSize12,
+                Styles.lineHeight16,
+                Styles.colorIronSideGrey,
+              ]}
+            >
+              SIP amount
+            </Text>
+            <Text
+              style={[
+                Styles.rubikMedium,
+                Styles.fontSize14,
+                Styles.lineHeight20,
+                Styles.colorCynder,
+              ]}
+            >
+              {data.sipAmount}
+            </Text>
+          </View>
         </View>
-        <View>
-          <Text
-            style={[
-              Styles.rubikRegular,
-              Styles.fontSize12,
-              Styles.lineHeight16,
-              Styles.colorIronSideGrey,
-            ]}
-          >
-            SIP amount
-          </Text>
-          <Text
-            style={[
-              Styles.rubikMedium,
-              Styles.fontSize14,
-              Styles.lineHeight20,
-              Styles.colorCynder,
-            ]}
-          >
-            {data.sipAmount}
-          </Text>
-        </View>
-      </View>
 
-      {/* KYC status */}
-      <View style={[Styles.marginTop12]}>
-        <Text
-          style={[
-            Styles.rubikRegular,
-            Styles.fontSize12,
-            Styles.lineHeight16,
-            Styles.colorIronSideGrey,
-          ]}
-        >
-          KYC status
-        </Text>
-        <Text
-          style={[
-            Styles.rubikMedium,
-            Styles.fontSize12,
-            Styles.lineHeight16,
-            data.kycStatus === 'Pending' ? Styles.colorOrangeLight : Styles.colorSeaGreen,
-          ]}
-        >
-          {data.kycStatus}
-        </Text>
-      </View>
+        {/* KYC status */}
+        <View style={[Styles.marginTop12]}>
+          <Text
+            style={[
+              Styles.rubikRegular,
+              Styles.fontSize12,
+              Styles.lineHeight16,
+              Styles.colorIronSideGrey,
+            ]}
+          >
+            KYC status
+          </Text>
+          <Text
+            style={[
+              Styles.rubikMedium,
+              Styles.fontSize12,
+              Styles.lineHeight16,
+              data.kycStatus === 'Pending' ? Styles.colorOrangeLight : Styles.colorSeaGreen,
+            ]}
+          >
+            {data.kycStatus}
+          </Text>
+        </View>
       </ImageBackground>
     </TouchableOpacity>
   );

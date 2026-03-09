@@ -13,7 +13,6 @@ import {
   StatusBar,
   Image,
   TouchableOpacity,
-  FlatList,
   ImageBackground,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,8 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import { Icon } from '../../../Navigator/router';
-import { FundCard, DashboardCard, PerformanceChartCard, LineChartSummaryCard } from '../../Components/Cards';
-import { KycBannerCarousel, GoalInvestmentsCarousel } from '../../Components/Carousels';
+import { DashboardCard, PerformanceChartCard, LineChartSummaryCard } from '../../Components/Cards';
 import Images from '../../../Assets/Images';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -35,44 +33,6 @@ type RootStackParamList = {
 
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
-
-const INVESTMENT_TOOLKIT = [
-  {
-    icon: 'daily-sip',
-    label: 'Daily SIP',
-  },
-  {
-    icon: 'nfo',
-    label: 'NFO',
-  },
-  {
-    icon: 'daily-sip',
-    label: 'Top Rated',
-  },
-  {
-    icon: 'flash',
-    label: 'Insta Redeem',
-  },
-];
-
-const GOALS = [
-  {
-    image: Images.retire,
-    name: 'Retire\nEarly',
-  },
-  {
-    image: Images.kids_education,
-    name: 'Kids\nEducation',
-  },
-  {
-    image: Images.emergency,
-    name: 'Save for\nEmergency',
-  },
-  {
-    image: Images.custom,
-    name: 'Create\nCustom',
-  },
-];
 
 const FUNDS_CATEGORY = [
   {
@@ -92,38 +52,6 @@ const FUNDS_CATEGORY = [
     name: 'Revenue',
   },
 ];
-
-const FUNDS_LIST = [
-  {
-    image: Images.icici,
-    name: 'ICICI Prudential Large Cap Fund Direct Growth',
-    returns: 38.22,
-    category: 'Equity',
-    cap: 'Large Cap',
-    returns_tenure: '3Y',
-    rating: 5,
-  },
-  {
-    image: Images.parag,
-    name: 'Parag Parikh Flexi Cap Fund Direct Growth',
-    returns: 31.52,
-    category: 'Equity',
-    cap: 'Flexi Cap',
-    returns_tenure: '3Y',
-    rating: 4,
-  },
-  {
-    image: Images.bandhan,
-    name: 'Bandhan Small Cap Fund Direct Growth',
-    returns: 24.43,
-    category: 'Equity',
-    cap: 'Small Cap',
-    returns_tenure: '3Y',
-    rating: 5,
-  },
-];
-
-const LEARN_LIST = [Images.high_return, Images.safe_your_money, Images.high_return];
 
 // Progressive AUM growth trend (smooth upward curve for chart)
 const CHART_DATA = [
@@ -173,16 +101,6 @@ export default function Home(): React.JSX.Element {
     console.log('id:', id);
 
     setSelectedFund(id);
-  };
-
-  // handling fund
-  const _handleFund = (id: number) => {
-    console.log('id :', id);
-  };
-
-  //Function to handle the kyc banner
-  const _handleKyc = () => {
-    navigation.navigate('initial-kyc-step');
   };
 
   // handle profile
@@ -376,7 +294,7 @@ export default function Home(): React.JSX.Element {
                 ]}
               />
             )}
-            <View style= {{marginTop: 100}}/>
+            <View style={{ marginTop: 100 }} />
           </ImageBackground>
         </View>
       </ScrollView>

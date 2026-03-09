@@ -97,12 +97,7 @@ export default function DashboardCard(props: DashboardCardProps): React.JSX.Elem
     >
       <View style={[Styles.rowCenter]}>
         <Text
-          style={[
-            Styles.rubikMedium,
-            Styles.fontSize16,
-            Styles.lineHeight32,
-            Styles.colorCynder,
-          ]}
+          style={[Styles.rubikMedium, Styles.fontSize16, Styles.lineHeight32, Styles.colorCynder]}
         >
           Overview
         </Text>
@@ -110,10 +105,7 @@ export default function DashboardCard(props: DashboardCardProps): React.JSX.Elem
       {statCards.map((row, rowIndex) => (
         <View key={rowIndex} style={[Styles.row, Styles.spaceBetween]}>
           {row.map((item, itemIndex) => (
-            <View
-              key={item.label}
-              style={[Styles.flexOne, itemIndex === 1 && Styles.marginLeft16]}
-            >
+            <View key={item.label} style={[Styles.flexOne, itemIndex === 1 && Styles.marginLeft16]}>
               <StatCard {...item} />
             </View>
           ))}

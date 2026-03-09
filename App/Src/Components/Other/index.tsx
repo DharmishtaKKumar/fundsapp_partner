@@ -7,5 +7,6 @@
 
 import SliderComponent from './slider';
 import CreateMandate from './create-mandate';
+import ScreenLoader from './screen-loader';
 
-export { SliderComponent, CreateMandate };
+export { SliderComponent, CreateMandate, ScreenLoader };
