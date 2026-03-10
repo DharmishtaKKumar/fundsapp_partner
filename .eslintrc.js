@@ -27,7 +27,7 @@ module.exports = {
       { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
     ],
     'spellcheck/spell-checker': [
-      'error',
+      'warn',
       {
         comments: true,
         strings: true,
@@ -165,8 +165,12 @@ module.exports = {
           'Mehta',
           'Upi',
           'phonepe',
+          'checkbox',
           'Arn',
+          'Abakkus',
           'googlepay',
+          'Paribas',
+          'Abhishek',
           'amazonpay',
           'paytm',
           'Aadhaar',

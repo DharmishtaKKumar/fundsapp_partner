@@ -31,7 +31,7 @@ import icoMoonConfig from '../Assets/Icomoon/selection.json';
 import { Store } from '../Store';
 import { Home } from '../Src/Container/Home';
 import { RiskProfile, RiskProfileLanding, RiskProfileList } from '../Src/Container/RiskProfile';
-import { GoalDetail, GoalSummary, BasketDetails, SetSip } from '../Src/Container/Goals';
+import { GoalDetail, GoalSummary, SetSip } from '../Src/Container/Goals';
 import { FundDetail, SearchFund } from '../Src/Container/Funds';
 import { Clients, ClientDetails } from '../Src/Container/Clients';
 import {
@@ -97,7 +97,7 @@ import { CreateMandate } from '../Src/Components/Other';
 import FundFilters from '../Src/Container/Others/fund-filters';
 import { scaleWidth } from '../Helper/responsive';
 import ForgotPin from '../Src/Container/Auth/forgot-pin';
-import { Products } from '../Src/Container/Products';
+import { BasketDetails, MfDetails, NfoDetails, Products } from '../Src/Container/Products';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -495,6 +495,20 @@ function SignInStack() {
       <Stack.Screen
         name="set-sip"
         component={SetSip}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="nfo-details"
+        component={NfoDetails}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="mf-detail"
+        component={MfDetails}
         options={{
           headerShown: false,
         }}

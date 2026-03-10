@@ -165,7 +165,7 @@ const PrimaryButton: React.FC = (props: PrimaryButtonProps) => {
           // label for the button
           <Text
             style={[
-              Styles.rubikSemibold,
+              props?.type == 3 ? Styles.rubicRegualr : Styles.rubikSemibold,
               Styles.fontSize14,
               Styles.colorPureWhite,
               Styles.textAlignCenter,

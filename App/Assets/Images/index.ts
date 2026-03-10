@@ -88,6 +88,7 @@ const Images = {
   new_house: require('./new_house.png'),
   ai_center: require('./ai_center.png'),
   investing: require('./investing.png'),
+  kotak: require('./kotak.png'),
 };
 
 export default Images;

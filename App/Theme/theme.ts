@@ -1793,6 +1793,9 @@ export default StyleSheet.create({
   paddingVertical20: {
     paddingVertical: CONSTANTS.Width20,
   },
+  paddingVertical24: {
+    paddingVertical: CONSTANTS.Width24,
+  },
 
   // padding
   padding2: {

@@ -269,7 +269,14 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
 
               <View style={[Styles.width220]}>
                 {activeGroup.title == 'AMC' && (
-                  <View style={[Styles.marginBottom32, Styles.marginTop16]}>
+                  <View
+                    style={[
+                      Styles.marginBottom12,
+                      Styles.marginTop16,
+                      Styles.height40,
+                      Styles.alignSelfCenter,
+                    ]}
+                  >
                     <SearchInput
                       placeholder={'Search Here'}
                       placeholderTextColor={'#B5B5B7'}
@@ -289,7 +296,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 <FlatList
                   data={activeGroup.filters}
                   showsVerticalScrollIndicator={false}
-                  style={[Styles.marginBottom100]}
+                  style={[Styles.paddingBottom50]}
                   keyExtractor={(item) => item.id.toString()}
                   renderItem={({ item }) => {
                     const isSelected = selectedFilters[activeGroup.key] === item.id;

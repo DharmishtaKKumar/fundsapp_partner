@@ -58,7 +58,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                   {data?.name}
                 </Text>
               </View>
-              <TouchableOpacity style={[Styles.height16]}>
+              <TouchableOpacity style={[Styles.height16]} onPress={() => _handlePress()}>
                 <Text
                   style={[
                     Styles.flexOne,
@@ -73,7 +73,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                     Styles.alignSelfFlexStart,
                   ]}
                 >
-                  View details
+                  View detail
                 </Text>
               </TouchableOpacity>
             </View>
