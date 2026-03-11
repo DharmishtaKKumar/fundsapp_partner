@@ -505,6 +505,9 @@ export default StyleSheet.create({
   backgroundColorWhiteSmokeOpacity90: {
     backgroundColor: COLOURS.WHITE_SMOKE_OPACITY_90,
   },
+  backgroundColorWhiteSmokeOpacity80: {
+    backgroundColor: COLOURS.WHITE_SMOKE_OPACITY_80,
+  },
   backgroundColorDune: {
     backgroundColor: COLOURS.DUNE,
   },
@@ -907,10 +910,13 @@ export default StyleSheet.create({
     paddingBottom: CONSTANTS.Width32,
   },
   paddingBottom50: {
-    paddingBottom: CONSTANTS.Width60,
+    paddingBottom: CONSTANTS.Width50,
   },
   paddingBottom100: {
     paddingBottom: CONSTANTS.Width100,
+  },
+  paddingBottom220: {
+    paddingBottom: CONSTANTS.Width220,
   },
 
   // margin vertical

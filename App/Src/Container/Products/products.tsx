@@ -173,282 +173,97 @@ const MODEL_PORTFOLIO = [
 const FILTER_ITEMS = [
   {
     id: 1,
+    key: 'sort_by',
     title: 'Sort by',
     filterType: 'radio',
     filters: [
-      {
-        id: 1,
-        name: 'Popularity',
-      },
-      {
-        id: 2,
-        name: 'Ratings - High to Low',
-      },
-      {
-        id: 3,
-        name: '3Y Returns - High to Low',
-      },
-      {
-        id: 4,
-        name: '3Y Returns - Low to High',
-      },
+      { id: 1, name: 'Popularity' },
+      { id: 2, name: 'Ratings - High to Low' },
+      { id: 3, name: '3Y Returns - High to Low' },
+      { id: 4, name: '3Y Returns - Low to High' },
     ],
   },
   {
     id: 2,
-    title: 'Sub category',
+    key: 'categories',
+    title: 'Categories',
     filterType: 'checkbox',
     filters: [
       {
         id: 1,
-        name: 'Debt',
+        name: 'Equity',
+        types: [
+          { id: 101, name: 'Large Cap' },
+          { id: 102, name: 'Mid Cap' },
+          { id: 103, name: 'Small Cap' },
+          { id: 104, name: 'Tech' },
+          { id: 105, name: 'Infra' },
+        ],
       },
       {
         id: 2,
-        name: 'Equity',
+        name: 'Debt',
+        types: [
+          { id: 201, name: 'Corporate Bond' },
+          { id: 202, name: 'Liquid' },
+          { id: 203, name: 'Short Duration' },
+          { id: 204, name: 'Ultra Short' },
+        ],
       },
       {
         id: 3,
         name: 'Hybrid',
+        types: [
+          { id: 301, name: 'Aggressive Hybrid' },
+          { id: 302, name: 'Balanced Advantage' },
+          { id: 303, name: 'Multi Asset' },
+        ],
       },
     ],
   },
   {
     id: 3,
+    key: 'risk',
     title: 'Risk',
     filterType: 'checkbox',
     filters: [
-      {
-        id: 1,
-        name: 'High',
-      },
-      {
-        id: 2,
-        name: 'Low',
-      },
-      {
-        id: 3,
-        name: 'Low to Moderate',
-      },
-      {
-        id: 4,
-        name: 'Moderate',
-      },
-      {
-        id: 5,
-        name: 'Very High',
-      },
+      { id: 1, name: 'High' },
+      { id: 2, name: 'Low' },
+      { id: 3, name: 'Low to Moderate' },
+      { id: 4, name: 'Moderate' },
+      { id: 5, name: 'Very High' },
     ],
   },
   {
     id: 4,
+    key: 'amc',
     title: 'AMC',
     filterType: 'checkbox',
     filters: [
-      {
-        id: 33,
-        label: '360 ONE Mutual Fund',
-      },
-      {
-        id: 59,
-        label: 'Abakkus Mutual Fund',
-      },
-      {
-        id: 23,
-        label: 'Aditya Birla Sun Life Mutual Fund',
-      },
-      {
-        id: 55,
-        label: 'Angel One Mutual Fund',
-      },
-      {
-        id: 40,
-        label: 'Axis Mutual Fund',
-      },
-      {
-        id: 51,
-        label: 'Bajaj Finserv Mutual Fund',
-      },
-      {
-        id: 26,
-        label: 'Bandhan Mutual Fund',
-      },
-      {
-        id: 38,
-        label: 'Bank of India Mutual Fund',
-      },
-      {
-        id: 34,
-        label: 'Baroda BNP Paribas Mutual Fund',
-      },
-      {
-        id: 20,
-        label: 'Canara Robeco Mutual Fund',
-      },
-      {
-        id: 31,
-        label: 'Capitalmind Mutual Fund',
-      },
-      {
-        id: 60,
-        label: 'Choice Mutual Fund',
-      },
-      {
-        id: 12,
-        label: 'DSP Mutual Fund',
-      },
-      {
-        id: 13,
-        label: 'Edelweiss Mutual Fund',
-      },
-      {
-        id: 27,
-        label: 'Franklin Templeton Mutual Fund',
-      },
-      {
-        id: 44,
-        label: 'Groww Mutual Fund',
-      },
-      {
-        id: 30,
-        label: 'HDFC Mutual Fund',
-      },
-      {
-        id: 52,
-        label: 'Helios Mutual Fund',
-      },
-      {
-        id: 32,
-        label: 'HSBC Mutual Fund',
-      },
-      {
-        id: 17,
-        label: 'ICICI Prudential Mutual Fund',
-      },
-      {
-        id: 36,
-        label: 'Invesco Mutual Fund',
-      },
-      {
-        id: 14,
-        label: 'ITI Mutual Fund',
-      },
-      {
-        id: 57,
-        label: 'JioBlackRock Mutual Fund',
-      },
-      {
-        id: 16,
-        label: 'JM Financial Mutual Fund',
-      },
-      {
-        id: 29,
-        label: 'Kotak Mahindra Mutual Fund',
-      },
-      {
-        id: 24,
-        label: 'LIC Mutual Fund',
-      },
-      {
-        id: 46,
-        label: 'Mahindra Manulife Mutual Fund',
-      },
-      {
-        id: 15,
-        label: 'Mirae Asset Mutual Fund',
-      },
-      {
-        id: 42,
-        label: 'Motilal Oswal Mutual Fund',
-      },
-      {
-        id: 41,
-        label: 'Navi Mutual Fund',
-      },
-      {
-        id: 25,
-        label: 'Nippon India Mutual Fund',
-      },
-      {
-        id: 49,
-        label: 'NJ Mutual Fund',
-      },
-      {
-        id: 54,
-        label: 'Old Bridge Mutual Fund',
-      },
-      {
-        id: 43,
-        label: 'PGIM India Mutual Fund',
-      },
-      {
-        id: 45,
-        label: 'PPFAS Mutual Fund',
-      },
-      {
-        id: 11,
-        label: 'Quant Mutual Fund',
-      },
-      {
-        id: 35,
-        label: 'Quantum Mutual Fund',
-      },
-      {
-        id: 50,
-        label: 'Samco Mutual Fund',
-      },
-      {
-        id: 19,
-        label: 'SBI Mutual Fund',
-      },
-      {
-        id: 22,
-        label: 'Shriram Mutual Fund',
-      },
-      {
-        id: 28,
-        label: 'Sundaram Mutual Fund',
-      },
-      {
-        id: 18,
-        label: 'Tata Mutual Fund',
-      },
-      {
-        id: 21,
-        label: 'Taurus Mutual Fund',
-      },
-      {
-        id: 58,
-        label: 'The Wealth Company Mutual Fund',
-      },
-      {
-        id: 48,
-        label: 'TRUST Mutual Fund',
-      },
-      {
-        id: 56,
-        label: 'Unifi Mutual Fund',
-      },
-      {
-        id: 39,
-        label: 'Union Mutual Fund',
-      },
-      {
-        id: 37,
-        label: 'UTI Mutual Fund',
-      },
-      {
-        id: 47,
-        label: 'WhiteOak Capital Mutual Fund',
-      },
-      {
-        id: 53,
-        label: 'Zerodha Mutual Fund',
-      },
+      { id: 33, name: '360 ONE Mutual Fund' },
+      { id: 59, name: 'Abakkus Mutual Fund' },
+      { id: 23, name: 'Aditya Birla Sun Life Mutual Fund' },
+      { id: 55, name: 'Angel One Mutual Fund' },
+      { id: 52, name: 'Helios Mutual Fund' },
+      { id: 32, name: 'HSBC Mutual Fund' },
+      { id: 17, name: 'ICICI Prudential Mutual Fund' },
+      { id: 48, name: 'TRUST Mutual Fund' },
+      { id: 56, name: 'Unifi Mutual Fund' },
+      { id: 39, name: 'Union Mutual Fund' },
+      { id: 37, name: 'UTI Mutual Fund' },
+      { id: 47, name: 'WhiteOak Capital Mutual Fund' },
+      { id: 53, name: 'Zerodha Mutual Fund' },
     ],
   },
 ];
 
+const default_filters = {
+  type: 'MF',
+  sort_by: null,
+  categories: [],
+  risk: [],
+  amc: [],
+};
 export default function Products(): React.JSX.Element {
   // navigation variable
   const navigation = useNavigation<NavigationType>();
@@ -457,7 +272,7 @@ export default function Products(): React.JSX.Element {
   const [data, setData] = useState<any>(MF_DATA);
   const [screenLoader, setScreenLoader] = useState<boolean>(true);
   const [fundFilterModalStatus, setFundFilterModalStatus] = useState<boolean>(false);
-  const [appliedFilters, setAppliedFilters] = useState(null);
+  const [appliedFilters, setAppliedFilters] = useState(default_filters);
 
   useEffect(() => {
     setTimeout(() => {
@@ -470,14 +285,21 @@ export default function Products(): React.JSX.Element {
     setScreenLoader(true);
     setSelectedTab(id);
 
+    const type = id === 1 ? 'MF' : id === 2 ? 'NFO' : 'MODEL_PORTFOLIO';
+
+    const updatedFilters = {
+      ...appliedFilters,
+      type,
+    };
+
+    console.log('Updated Filters After Tab Change:', JSON.stringify(updatedFilters));
+
+    setAppliedFilters(updatedFilters);
+
     setTimeout(() => {
-      if (id === 1) {
-        setData(MF_DATA);
-      } else if (id === 2) {
-        setData(NFO);
-      } else if (id === 3) {
-        setData(MODEL_PORTFOLIO);
-      }
+      if (id === 1) setData(MF_DATA);
+      else if (id === 2) setData(NFO);
+      else setData(MODEL_PORTFOLIO);
 
       setScreenLoader(false);
     }, 0);
@@ -496,8 +318,11 @@ export default function Products(): React.JSX.Element {
 
   //Function to handle the primary modal button
   const _handleModalPrimary = (filters: SelectedFilters) => {
-    console.log('Applied Filters:', filters);
-    setAppliedFilters(filters);
+    const payload = {
+      type: selectedTab === 1 ? 'MF' : selectedTab === 2 ? 'NFO' : 'MODEL_PORTFOLIO',
+      ...filters,
+    };
+    setAppliedFilters(payload);
     setFundFilterModalStatus(false);
   };
 

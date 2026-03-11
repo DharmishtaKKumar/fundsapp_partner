@@ -24,8 +24,7 @@ interface FilterOption {
   id: number;
   name: string;
   equity_types?: SubFilter[];
-  debt_type?: SubFilter[];
-  hybird_type?: SubFilter[]; // preserved from your original naming
+  types?: SubFilter[];
 }
 
 type FilterGroup = {
@@ -34,13 +33,16 @@ type FilterGroup = {
   title: string;
   filters: FilterOption[];
 };
+type CategoryFilter = {
+  name: string;
+  types: number[];
+};
 
 type SelectedFilters = {
-  sort?: number | null;
-  category?: number | null;
-  risk?: number | null;
-  amc?: number | null;
-  subFilter?: number | null;
+  sort_by: number | null;
+  categories: CategoryFilter[];
+  risk: number[];
+  amc: number[];
 };
 
 type FundFiltersProps = {
@@ -52,15 +54,14 @@ type FundFiltersProps = {
 
 const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) => {
   const [activeGroup, setActiveGroup] = useState<FilterGroup>(
-    props.filters?.[0] ?? { id: 0, title: '', filters: [] },
+    props.filters?.[0] ?? { id: 0, title: '', filterType: '', filters: [] },
   );
 
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({
-    sort: null,
-    category: null,
-    risk: null,
-    amc: null,
-    subFilter: null,
+    sort_by: null,
+    categories: [],
+    risk: [],
+    amc: [],
   });
 
   useEffect(() => {
@@ -68,11 +69,10 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
       setSelectedFilters(props.selectedFilters);
     } else {
       setSelectedFilters({
-        sort: null,
-        category: null,
-        risk: null,
-        amc: null,
-        subFilter: null,
+        sort_by: null,
+        categories: [],
+        risk: [],
+        amc: [],
       });
     }
   }, [props.selectedFilters, props.show]);
@@ -85,51 +85,97 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
   //Function to clear all the filters
   const _handleClearAll = () => {
     setSelectedFilters({
-      sort: null,
-      category: null,
+      sort_by: null,
+      categories: null,
       risk: null,
       amc: null,
-      subFilter: null,
     });
   };
 
   //Function to handle the selected filters
-  const _handleSelectedFilter = (filterId: number, group: FilterGroup) => {
-    const key = group.key;
-    setSelectedFilters((prev) => ({
-      ...prev,
-      [key]: prev[key] === filterId ? null : filterId,
-    }));
+  const _handleSelectedFilter = (item: FilterOption, group: FilterGroup) => {
+    if (group.key === 'sort_by') {
+      setSelectedFilters((prev) => ({
+        ...prev,
+        sort_by: item.id,
+      }));
+    }
+
+    if (group.key === 'risk' || group.key === 'amc') {
+      setSelectedFilters((prev) => {
+        const existing = prev[group.key];
+        const alreadySelected = existing.includes(item.id);
+
+        return {
+          ...prev,
+          [group.key]: alreadySelected
+            ? existing.filter((i) => i !== item.id)
+            : [...existing, item.id],
+        };
+      });
+    }
+
+    if (group.key === 'categories') {
+      setSelectedFilters((prev) => {
+        const exists = prev.categories.find((c) => c.name === item.name);
+
+        if (exists) {
+          return {
+            ...prev,
+            categories: prev.categories.filter((c) => c.name !== item.name),
+          };
+        }
+
+        return {
+          ...prev,
+          categories: [...prev.categories, { name: item.name, types: [] }],
+        };
+      });
+    }
   };
 
-  const _handleSubFilter = (subId: number) => {
-    setSelectedFilters((prev) => ({
-      ...prev,
-      subFilter: prev.subFilter === subId ? null : subId,
-    }));
+  const _handleSubFilter = (parent: FilterOption, subId: number) => {
+    setSelectedFilters((prev) => {
+      const categories = [...prev.categories];
+      const index = categories.findIndex((c) => c.name === parent.name);
+
+      if (index === -1) return prev;
+
+      const types = categories[index].types;
+      const exists = types.includes(subId);
+
+      categories[index] = {
+        ...categories[index],
+        types: exists ? types.filter((id) => id !== subId) : [...types, subId],
+      };
+
+      return { ...prev, categories };
+    });
   };
 
   //Function to handle the primary button
   const _handlePrimaryButton = () => {
+    console.log('applied filters:', JSON.stringify(selectedFilters));
     props.onSubmit(selectedFilters);
     props.onClose?.();
   };
 
   const renderSubFilters = (item: FilterOption) => {
-    const subItems: SubFilter[] = item.equity_types || item.debt_type || item.hybird_type || [];
+    const subItems: SubFilter[] = item.types || [];
 
     if (!subItems.length) return null;
 
     return (
       <View style={[Styles.marginLeft40]}>
         {subItems.map((sub) => {
-          const isSelected = selectedFilters.subFilter === sub.id;
+          const category = selectedFilters.categories.find((c) => c.name === item.name);
+          const isSelected = category?.types.includes(sub.id);
           return (
             <TouchableOpacity
               key={sub.id}
               activeOpacity={CONSTANTS.activeOpacity}
               style={[Styles.rowCenter, Styles.paddingVertical8]}
-              onPress={() => _handleSubFilter(sub.id)}
+              onPress={() => _handleSubFilter(item, sub.id)}
             >
               <Icon
                 name={isSelected ? 'selected-square-2' : 'unselect-square'}
@@ -169,21 +215,18 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
           blurAmount={1} // 👈 make this higher (10–25) for visible blur
           reducedTransparencyFallbackColor="white"
         />
-      </View>
-      <View style={[Styles.backgroundColorPureWhite, { maxHeight: '60%' }, Styles.justifyFlexEnd]}>
         <View
           style={[
-            Styles.borderWidth2,
-            Styles.borderColorWhite,
             Styles.fullWidth,
             Styles.borderTopLeftRadius32,
             Styles.borderTopRightRadius32,
-            Styles.backgroundColorPureWhite,
+            Styles.backgroundColorWhiteSmokeOpacity80,
             Styles.maxHeight70,
-            Styles.justifyFlexEnd,
+            Styles.paddingHorizontal16,
+            // Styles.justifyFlexEnd,
           ]}
         >
-          <View style={[Styles.padding16]}>
+          <View style={[Styles.paddingTop16]}>
             <View
               style={[
                 Styles.alignSelfCenter,
@@ -193,7 +236,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 Styles.marginBottom8,
               ]}
             />
-            <View style={[Styles.rowCenter, Styles.spaceBetween]}>
+            <View style={[Styles.rowSpaceCenter]}>
               <Text
                 style={[
                   Styles.fontSize14,
@@ -221,7 +264,6 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 </Text>
               </TouchableOpacity>
             </View>
-
             <View
               style={[
                 Styles.height1,
@@ -230,8 +272,15 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 Styles.marginHorizontalMinus16,
               ]}
             />
-            <View style={[Styles.row]}>
-              <View style={[Styles.width132, Styles.marginLeftMinus16]}>
+            <View style={[Styles.rowCenter]}>
+              <View
+                style={[
+                  Styles.width132,
+                  Styles.marginLeftMinus16,
+                  Styles.borderRightWidth1,
+                  Styles.borderColorLightishSilver,
+                ]}
+              >
                 <FlatList
                   data={props.filters}
                   showsVerticalScrollIndicator={false}
@@ -263,10 +312,6 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                   }}
                 />
               </View>
-              <View
-                style={[Styles.flexGrowOne, Styles.width1, Styles.backgroundColorLightSilver]}
-              />
-
               <View style={[Styles.width220]}>
                 {activeGroup.title == 'AMC' && (
                   <View
@@ -292,15 +337,25 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                     />
                   </View>
                 )}
-
                 <FlatList
                   data={activeGroup.filters}
                   showsVerticalScrollIndicator={false}
-                  style={[Styles.paddingBottom50]}
+                  bounces={false}
+                  overScrollMode="never"
+                  keyboardShouldPersistTaps="always"
                   keyExtractor={(item) => item.id.toString()}
-                  renderItem={({ item }) => {
-                    const isSelected = selectedFilters[activeGroup.key] === item.id;
-                    console.log('item,,', item);
+                  contentContainerStyle={[
+                    activeGroup.filters?.length > 8 && Styles.paddingBottom220,
+                  ]}
+                  renderItem={({ item, index }) => {
+                    const isSelected =
+                      activeGroup.key === 'categories'
+                        ? selectedFilters.categories?.some((c) => c.name === item.name)
+                        : activeGroup.key === 'sort_by'
+                        ? selectedFilters.sort_by === item.id
+                        : selectedFilters[activeGroup.key]?.includes(item.id);
+                    const isFirstItem = index === 0;
+                    console.log('item,', item);
                     return (
                       <View>
                         <TouchableOpacity
@@ -310,14 +365,16 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                             Styles.paddingVertical16,
                             Styles.rowCenter,
                             Styles.spaceBetween,
+                            !isFirstItem && Styles.borderTopWidth1,
+                            !isFirstItem && Styles.borderColorLightishSilver,
                           ]}
                           // onPress={() => setSelectedFilter(item, activeGroup)}
-                          onPress={() => _handleSelectedFilter(item.id, activeGroup)}
+                          onPress={() => _handleSelectedFilter(item, activeGroup)}
                         >
                           <View style={[Styles.rowCenter]}>
-                            {activeGroup.title == 'Sort by' ? (
+                            {activeGroup.filterType == 'radio' ? (
                               <Icon
-                                name={isSelected ? 'selected-circle' : 'un-selected-circle'}
+                                name={isSelected ? 'selected-circle' : 'unselected-radio'}
                                 size={CONSTANTS.Width20}
                                 color={isSelected ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                                 style={[Styles.marginRight4]}
@@ -364,25 +421,16 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 />
               </View>
             </View>
-
-            <View
-              style={[
-                Styles.height1,
-                Styles.marginHorizontalMinus16,
-                Styles.backgroundColorPureWhite,
-              ]}
-            />
           </View>
         </View>
-
-        <View style={[Styles.padding16, Styles.backgroundColorPureWhite]}>
-          <PrimaryButton
-            disabled={false}
-            is_both={false}
-            onPress={() => _handlePrimaryButton()}
-            label={'Apply'}
-          />
-        </View>
+      </View>
+      <View style={[Styles.padding16, Styles.backgroundColorPureWhite]}>
+        <PrimaryButton
+          disabled={false}
+          is_both={false}
+          onPress={() => _handlePrimaryButton()}
+          label={'Apply'}
+        />
       </View>
     </Modal>
   );
