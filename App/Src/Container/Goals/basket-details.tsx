@@ -145,7 +145,7 @@ const FAQs = [
   },
 ];
 
-BAR_GRAPH_DATA = [
+const BAR_GRAPH_DATA = [
   {
     value: 60,
     label: 'This Basket',
@@ -480,7 +480,7 @@ const BasketDetails: React.FC = () => {
                     <View style={[Styles.center]}>
                       <BarAreaChart
                         data={BAR_GRAPH_DATA}
-                        width={123}
+                        width={140}
                         bar_width={45}
                         maxValue={100}
                       />

@@ -11,7 +11,7 @@ import Toast, { BaseToast } from 'react-native-toast-message';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Introduction, Test } from '../Src/Container/Introduction';
+import { Introduction } from '../Src/Container/Introduction';
 import {
   ConfirmEmailPhone,
   RegistrationForm,
@@ -98,6 +98,7 @@ import FundFilters from '../Src/Container/Others/fund-filters';
 import { scaleWidth } from '../Helper/responsive';
 import ForgotPin from '../Src/Container/Auth/forgot-pin';
 import { BasketDetails, MfDetails, NfoDetails, Products } from '../Src/Container/Products';
+import { HealthScore, HealthTracker, InvestmentProposals, Tools } from '../Src/Container/Tools';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -284,19 +285,26 @@ function Tabs() {
         })}
       />
       <Tab.Screen
-        name="portfolio"
-        component={Portfolio}
+        name="tools"
+        component={Tools}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={3} isFocused={focused} />,
         })}
       />
       <Tab.Screen
+        name="portfolio"
+        component={Portfolio}
+        options={() => ({
+          tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
+        })}
+      />
+      {/* <Tab.Screen
         name="mf-loan"
         component={Test}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
         })}
-      />
+      /> */}
     </Tab.Navigator>
   );
 }
@@ -539,6 +547,27 @@ function SignInStack() {
       <Stack.Screen
         name="client-details"
         component={ClientDetails}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="health-tracker"
+        component={HealthTracker}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="health-score"
+        component={HealthScore}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="investment-proposal"
+        component={InvestmentProposals}
         options={{
           headerShown: false,
         }}

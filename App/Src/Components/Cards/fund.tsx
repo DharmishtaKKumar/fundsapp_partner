@@ -45,7 +45,11 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
           >
             <View style={[Styles.rowSpaceCenter, Styles.flexOne, Styles.marginBottom8]}>
               <View style={[Styles.rowCenter, Styles.flexOne]}>
-                <Image source={data?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
+                <Image
+                  source={data?.image}
+                  resizeMode={'contain'}
+                  style={[Styles.heightWidth32, Styles.marginRight6]}
+                />
                 <Text
                   style={[
                     Styles.rubicMedium,

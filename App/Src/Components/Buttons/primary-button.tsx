@@ -167,6 +167,7 @@ const PrimaryButton: React.FC = (props: PrimaryButtonProps) => {
             style={[
               props?.type == 3 ? Styles.rubicRegualr : Styles.rubikSemibold,
               Styles.fontSize14,
+              Styles.lineHeight18,
               Styles.colorPureWhite,
               Styles.textAlignCenter,
             ]}

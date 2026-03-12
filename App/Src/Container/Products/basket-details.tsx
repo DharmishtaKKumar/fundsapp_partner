@@ -312,6 +312,7 @@ const BasketDetails: React.FC = () => {
                   Styles.borderWidth1,
                   Styles.borderRadius32,
                   Styles.borderColorWhite,
+                  Styles.backgroundColorWhiteOpacity43,
                 ]}
               >
                 <View style={[Styles.padding16]}>

@@ -373,6 +373,9 @@ export default StyleSheet.create({
   backgroundColorWhiteOpacity43: {
     backgroundColor: COLOURS.WHITE_OPACITY_43,
   },
+  backgroundColorWhiteOpacity48: {
+    backgroundColor: COLOURS.WHITE_OPACITY_48,
+  },
   backgroundColorWhiteOpacity60: {
     backgroundColor: COLOURS.WHITE_OPACITY_60,
   },
@@ -523,6 +526,9 @@ export default StyleSheet.create({
   },
   borderColorHeavyMetal: {
     borderColor: COLOURS.HEAVY_METAL,
+  },
+  borderColorPowderBlue: {
+    borderColor: COLOURS.POWDER_BLUE,
   },
   borderColorLavaRed: {
     borderColor: COLOURS.LAVA_RED,
@@ -1022,6 +1028,9 @@ export default StyleSheet.create({
   },
   marginBottom42: {
     marginBottom: CONSTANTS.Width42,
+  },
+  marginBottom80: {
+    marginBottom: CONSTANTS.Width80,
   },
   marginBottom100: {
     marginBottom: CONSTANTS.Width100,

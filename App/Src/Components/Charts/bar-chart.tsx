@@ -6,7 +6,7 @@
  */
 
 import React, { memo } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 import { Styles } from '../../../Theme';
 
@@ -18,23 +18,42 @@ type BarDatum = {
   }[];
   width?: number;
   bar_width?: number;
+  type: number;
 };
 
 function BarAreaChart(props: BarDatum): React.JSX.Element {
-  // const barCount = props.data.length;
-  // const spacing =
-  //   barCount > 1 ? Math.max(0, (props.width - props.bar_width * barCount) / (barCount - 1)) : 0;
-  // console.log('props.data', props.data.length);
+  const barCount = props.data.length;
+  const spacing = 16;
+  const totalBarsWidth = barCount * props.bar_width + (barCount - 1) * spacing;
+  const initialSpacing = (props.width - totalBarsWidth) / 2;
+
+  const chartData = props.data.map((item) => ({
+    ...item,
+    topLabelComponent: () => (
+      <Text
+        style={[
+          Styles.rubicMedium,
+          Styles.fontSize12,
+          Styles.lineHeight16,
+          Styles.colorChineseBlack,
+          Styles.marginBottom2,
+        ]}
+      >
+        {item.value}%
+      </Text>
+    ),
+  }));
 
   return (
     <View style={[Styles.alignItemsCenter]}>
       <BarChart
-        data={props.data}
+        data={props?.type == 2 ? chartData : props?.data}
         width={props.width}
         height={173}
         barWidth={props.bar_width}
-        // spacing={spacing}
-        initialSpacing={0}
+        // spacing={spacing+20}
+        disableScroll
+        initialSpacing={initialSpacing}
         barBorderRadius={12}
         barBorderWidth={2}
         barBorderColor="#FFFFFF"
