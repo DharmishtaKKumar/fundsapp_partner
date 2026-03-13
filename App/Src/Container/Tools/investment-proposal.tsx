@@ -75,7 +75,7 @@ export default function InvestmentProposals(): React.JSX.Element {
 
   // Functions - handle details
   const _handleDetails = () => {
-    navigation.navigate('basket-details');
+    navigation.navigate('basket-details', { type: 2 });
   };
 
   return (

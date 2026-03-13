@@ -47,7 +47,7 @@ export type RootStackParamList = {
     investmentAmount?: any;
   };
   'sip-date': { onGoBack: any };
-  'basket-details': undefined;
+  'basket-details': { type: number };
   'set-sip': { goal_data: any };
   investmentAmount?: any;
 };
@@ -160,6 +160,7 @@ const GoalSummary: React.FC = (props: GoalSummaryRouteProps) => {
   const _handleBasketDetails = () => {
     navigation.navigate('basket-details', {
       goal_data: goalData,
+      type: 1,
     });
   };
 

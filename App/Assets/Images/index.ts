@@ -89,6 +89,11 @@ const Images = {
   ai_center: require('./ai_center.png'),
   investing: require('./investing.png'),
   kotak: require('./kotak.png'),
+  emoji: require('./emoji.png'),
+  blur_ellipse: require('./blur_ellipse.png'),
+  whatsapp: require('./whatsapp.png'),
+  mail: require('./mail.png'),
+  message: require('./message.png'),
 };
 
 export default Images;

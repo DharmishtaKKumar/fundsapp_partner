@@ -67,7 +67,9 @@ export default function HealthScore(): React.JSX.Element {
   };
 
   // Functions - handle performance
-  const _handlePerformance = () => {};
+  const _handleView = () => {
+    navigation.navigate('score-details');
+  };
 
   // INLINE component - details
   const Details = (props: any) => {
@@ -174,6 +176,7 @@ export default function HealthScore(): React.JSX.Element {
                         Styles.rowSpaceCenter,
                         Styles.marginBottom14,
                       ]}
+                      onPress={_handleView}
                     >
                       <View style={[Styles.rowCenter]}>
                         <View

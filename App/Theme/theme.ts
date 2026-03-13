@@ -379,6 +379,9 @@ export default StyleSheet.create({
   backgroundColorWhiteOpacity60: {
     backgroundColor: COLOURS.WHITE_OPACITY_60,
   },
+  backgroundColorWhiteOpacity66: {
+    backgroundColor: COLOURS.WHITE_OPACITY_66,
+  },
   backgroundColorWhiteOpacity10: {
     backgroundColor: COLOURS.WHITE_OPACITY_10,
   },
@@ -1344,6 +1347,9 @@ export default StyleSheet.create({
   width32: {
     width: CONSTANTS.Width32,
   },
+  width34: {
+    width: CONSTANTS.Width34,
+  },
   width36: {
     width: CONSTANTS.Width36,
   },
@@ -1486,6 +1492,9 @@ export default StyleSheet.create({
   },
   height43: {
     height: CONSTANTS.Width43,
+  },
+  height44: {
+    height: CONSTANTS.Width44,
   },
   height46: {
     height: CONSTANTS.Width46,
@@ -1804,6 +1813,9 @@ export default StyleSheet.create({
   },
   paddingVertical16: {
     paddingVertical: CONSTANTS.Width16,
+  },
+  paddingVertical18: {
+    paddingVertical: CONSTANTS.Width18,
   },
   paddingVertical20: {
     paddingVertical: CONSTANTS.Width20,

@@ -29,6 +29,7 @@ import SkipSipModal from './skip-sip';
 import EditProfileDetails from './edit-profile-details';
 import CountriesModal from './countries-modal';
 import AboutRegistrationModal from './about-registration-modal';
+import ShareModal from './share-modal';
 
 export {
   BiometricLoginModal,
@@ -54,4 +55,5 @@ export {
   EditProfileDetails,
   CountriesModal,
   AboutRegistrationModal,
+  ShareModal,
 };

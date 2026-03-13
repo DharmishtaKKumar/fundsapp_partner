@@ -30,6 +30,9 @@ import { RouteProp, useRoute } from '@react-navigation/native';
 import { BarAreaChart, CircleChart } from '../../Components/Charts';
 import Icon from '../../../Assets/icon';
 import { Tabs } from '../../Components/Tabs';
+import { PrimaryButton } from '../../Components/Buttons';
+import BlurView from '@sbaiahmed1/react-native-blur';
+import { ShareModal } from '../../Components/Modals';
 
 const GRAPH_YEAR = [
   {
@@ -160,7 +163,7 @@ const BAR_GRAPH_DATA = [
 
 // define types
 type RootStackParamList = {
-  'basket-details': { goal_data: any };
+  'basket-details': { goal_data: any; type: number };
 };
 
 // define navigation type
@@ -171,11 +174,15 @@ const BasketDetails: React.FC = () => {
   const scrollRef = useRef<ScrollView>(null);
 
   // get param from navigation
+
+  // useState variables
+  const [shareModal, setShareModal] = useState<boolean>(false);
   const [goalData, setGoalData] = useState<any>(route.params?.goal_data);
   const [selectedYear, setSelectedYear] = useState<string>('1');
   const [selectedTabId, setSelectedTabId] = useState<number>(1);
   const [isAllocation, setIsAllocation] = useState<boolean>(true);
   const [activeSections, setActiveSections] = useState<any>([]);
+  const [type] = useState<number>(route?.params?.type);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -198,6 +205,16 @@ const BasketDetails: React.FC = () => {
   //Function to select the year
   const _handleSelectYear = (id: number) => {
     setSelectedYear(id);
+  };
+
+  // Functions - handle share
+  const _handleShare = () => {
+    setShareModal(true);
+  };
+
+  // Functions - close share modal
+  const _closeShareModal = () => {
+    setShareModal(false);
   };
 
   // Function - handle accordion scroll
@@ -322,7 +339,7 @@ const BasketDetails: React.FC = () => {
               >
                 <View style={[Styles.padding16]}>
                   <Image
-                    source={goalData.image}
+                    source={type == 1 ? goalData.image : Images.investing}
                     style={[Styles.height32, Styles.width32, Styles.marginBottom8]}
                   />
 
@@ -771,30 +788,119 @@ const BasketDetails: React.FC = () => {
                   ]}
                 />
 
-                <Text
-                  style={[
-                    Styles.fontSize16,
-                    Styles.lineHeight24,
-                    Styles.rubikRegular,
-                    Styles.colorCynder,
-                  ]}
-                >
-                  FAQs
-                </Text>
-                <View style={[Styles.marginBottom24]}>
-                  <Accordion
-                    activeSections={activeSections}
-                    sections={FAQs}
-                    initialNumToRender={10}
-                    touchableProps={{ activeOpacity: 0.8 }}
-                    renderHeader={_renderHeader}
-                    renderContent={_renderContent}
-                  />
-                </View>
+                {type == 2 ? (
+                  <View>
+                    <Text
+                      style={[
+                        Styles.fontSize16,
+                        Styles.lineHeight24,
+                        Styles.rubikRegular,
+                        Styles.colorCynder,
+                        Styles.marginBottom4,
+                      ]}
+                    >
+                      Proposal Notes
+                    </Text>
+                    <Text
+                      style={[
+                        Styles.fontSize12,
+                        Styles.lineHeight16,
+                        Styles.rubikRegular,
+                        Styles.colorDarkCharcoal,
+                        Styles.marginBottom4,
+                      ]}
+                    >
+                      Proposal Notes (Optional)
+                    </Text>
+                    <View
+                      style={[
+                        Styles.backgroundColorWhiteOpacity43,
+                        Styles.borderWidth1,
+                        Styles.borderColorGainsboro,
+                        Styles.paddingHorizontal16,
+                        Styles.paddingVertical8,
+                        Styles.borderRadius12,
+                        Styles.marginBottom24,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          Styles.fontSize14,
+                          Styles.lineHeight16,
+                          Styles.rubikRegular,
+                          Styles.colorCynder,
+                          Styles.marginBottom16,
+                        ]}
+                      >
+                        This portfolio is designed to balance growth with moderate risk. Suitable
+                        for clients with 7+ year horizon.
+                      </Text>
+                    </View>
+                  </View>
+                ) : (
+                  <View>
+                    <Text
+                      style={[
+                        Styles.fontSize16,
+                        Styles.lineHeight24,
+                        Styles.rubikRegular,
+                        Styles.colorCynder,
+                      ]}
+                    >
+                      FAQs
+                    </Text>
+                    <View style={[Styles.marginBottom24]}>
+                      <Accordion
+                        activeSections={activeSections}
+                        sections={FAQs}
+                        initialNumToRender={10}
+                        touchableProps={{ activeOpacity: 0.8 }}
+                        renderHeader={_renderHeader}
+                        renderContent={_renderContent}
+                      />
+                    </View>
+                  </View>
+                )}
               </View>
             </View>
           </ScrollView>
+          <View
+            style={[
+              Styles.position,
+              {
+                bottom: 0,
+                left: 0,
+                right: 0,
+              },
+            ]}
+          >
+            <BlurView
+              style={[
+                Styles.padding16,
+                Styles.borderTopLeftRadius12,
+                Styles.borderTopRightRadius12,
+              ]}
+              blurType="light"
+              blurAmount={30}
+              reducedTransparencyFallbackColor="white"
+            >
+              <PrimaryButton
+                is_both={true}
+                secLabel="Download as PDF"
+                primaryLabel="Share with client"
+                is_regular={true}
+                is_margin16={true}
+              />
+            </BlurView>
+          </View>
         </ImageBackground>
+        {shareModal && (
+          <ShareModal
+            show={shareModal}
+            link="https://fundsapp/healthscore/12345"
+            onClose={_closeShareModal}
+          />
+        )}
       </View>
     </SafeAreaView>
   );

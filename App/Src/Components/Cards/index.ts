@@ -12,6 +12,7 @@ import DashboardCard from './dashboard-card';
 import PerformanceChartCard from './performance-chart-card';
 import LineChartSummaryCard from './line-chart-summary-card';
 import ClientCard from './client-card';
+import HealthCard from './health-card';
 
 export {
   FundCard,
@@ -21,4 +22,5 @@ export {
   PerformanceChartCard,
   LineChartSummaryCard,
   ClientCard,
+  HealthCard,
 };

@@ -31,7 +31,7 @@ import icoMoonConfig from '../Assets/Icomoon/selection.json';
 import { Store } from '../Store';
 import { Home } from '../Src/Container/Home';
 import { RiskProfile, RiskProfileLanding, RiskProfileList } from '../Src/Container/RiskProfile';
-import { GoalDetail, GoalSummary, SetSip } from '../Src/Container/Goals';
+import { BasketDetails, GoalDetail, GoalSummary, SetSip } from '../Src/Container/Goals';
 import { FundDetail, SearchFund } from '../Src/Container/Funds';
 import { Clients, ClientDetails } from '../Src/Container/Clients';
 import {
@@ -97,8 +97,14 @@ import { CreateMandate } from '../Src/Components/Other';
 import FundFilters from '../Src/Container/Others/fund-filters';
 import { scaleWidth } from '../Helper/responsive';
 import ForgotPin from '../Src/Container/Auth/forgot-pin';
-import { BasketDetails, MfDetails, NfoDetails, Products } from '../Src/Container/Products';
-import { HealthScore, HealthTracker, InvestmentProposals, Tools } from '../Src/Container/Tools';
+import { MfDetails, NfoDetails, Products } from '../Src/Container/Products';
+import {
+  HealthScore,
+  HealthTracker,
+  InvestmentProposals,
+  ScoreDetails,
+  Tools,
+} from '../Src/Container/Tools';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -561,6 +567,13 @@ function SignInStack() {
       <Stack.Screen
         name="health-score"
         component={HealthScore}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="score-details"
+        component={ScoreDetails}
         options={{
           headerShown: false,
         }}
@@ -1173,9 +1186,13 @@ const App: React.FC = () => {
 
         <Toast
           position="bottom"
+          bottomOffset={20}
           config={toastConfig}
           autoHide={true}
-          onPress={() => Toast.hide()}
+          swipeable={false}
+          onPress={() => {
+            Toast.hide();
+          }}
         />
       </AuthContext.Provider>
     </SafeAreaProvider>
