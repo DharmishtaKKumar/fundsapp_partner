@@ -425,6 +425,24 @@ const NfoDetails: React.FC = () => {
       <StatusBar barStyle={'dark-content'} backgroundColor={COLORS.PURE_WHITE} />
       <View style={[Styles.flexOne]}>
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
+          <TouchableOpacity
+            activeOpacity={CONSTANTS.activeOpacity}
+            // onPress={}
+            hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+            style={[
+              Styles.marginRight8,
+              Styles.alignSelfFlexStart,
+              Styles.padding8,
+              Styles.marginTop16,
+            ]}
+          >
+            <Icon
+              name="arrow-right"
+              size={CONSTANTS.Width16}
+              color={COLORS.BLACK}
+              style={[Styles.transForm180]}
+            />
+          </TouchableOpacity>
           <ScrollView
             ref={scrollRef}
             style={[Styles.flexOne, Styles.paddingHorizontal16]}
@@ -433,24 +451,6 @@ const NfoDetails: React.FC = () => {
             keyboardShouldPersistTaps={'always'}
             bounces={false}
           >
-            <TouchableOpacity
-              activeOpacity={CONSTANTS.activeOpacity}
-              // onPress={}
-              hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-              style={[
-                Styles.marginRight8,
-                Styles.alignSelfFlexStart,
-                Styles.padding8,
-                Styles.marginTop16,
-              ]}
-            >
-              <Icon
-                name="arrow-right"
-                size={CONSTANTS.Width16}
-                color={COLORS.BLACK}
-                style={[Styles.transForm180]}
-              />
-            </TouchableOpacity>
             <Image source={Images.kotak} style={[Styles.heightWidth32, Styles.marginVertical8]} />
             <Text
               style={[

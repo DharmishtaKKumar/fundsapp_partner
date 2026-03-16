@@ -37,7 +37,6 @@ import { Clients, ClientDetails } from '../Src/Container/Clients';
 import {
   ConfirmSwitchDetail,
   Investment,
-  Portfolio,
   PortfolioDetail,
   SwitchFundDetail,
   SwitchFunds,
@@ -105,6 +104,7 @@ import {
   ScoreDetails,
   Tools,
 } from '../Src/Container/Tools';
+import { Reports, RevenueReports } from '../Src/Container/Reports';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -298,8 +298,8 @@ function Tabs() {
         })}
       />
       <Tab.Screen
-        name="portfolio"
-        component={Portfolio}
+        name="reports"
+        component={Reports}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
         })}
@@ -581,6 +581,13 @@ function SignInStack() {
       <Stack.Screen
         name="investment-proposal"
         component={InvestmentProposals}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="revenue-reports"
+        component={RevenueReports}
         options={{
           headerShown: false,
         }}

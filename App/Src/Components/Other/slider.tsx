@@ -83,7 +83,7 @@ const SliderComponent: React.FC<MySliderProps> = ({
               style={[
                 Styles.height20,
                 Styles.width20,
-                Styles.marginTop3,
+                Styles.marginTop6,
                 { resizeMode: 'contain' },
               ]}
             />
@@ -93,7 +93,7 @@ const SliderComponent: React.FC<MySliderProps> = ({
               style={[
                 Styles.height22,
                 Styles.width28,
-                Styles.paddingTop8,
+                Styles.marginTop6,
                 { resizeMode: 'contain' },
               ]}
             />
@@ -103,7 +103,7 @@ const SliderComponent: React.FC<MySliderProps> = ({
               style={[
                 Styles.height22,
                 Styles.width36,
-                Styles.paddingTop8,
+                Styles.marginTop6,
                 { resizeMode: 'contain' },
               ]}
             />

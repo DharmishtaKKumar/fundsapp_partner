@@ -194,48 +194,40 @@ export default function ScoreDetails(): React.JSX.Element {
           source={Images.bg}
           style={[Styles.fullWidth, Styles.fullHeight, Styles.flexOne]}
         >
+          <View style={[Styles.justifyFlexStart, Styles.rowCenter, Styles.padding16]}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={_goBack}
+              hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
+              style={[Styles.marginRight8]}
+            >
+              <Icon
+                name={'arrow-right'}
+                size={CONSTANTS.Width16}
+                color={COLORS.BLACK}
+                style={[Styles.transForm180]}
+              />
+            </TouchableOpacity>
+
+            <Text
+              style={[
+                Styles.fontSize16,
+                Styles.lineHeight20,
+                Styles.rubikRegular,
+                Styles.colorChineseBlack,
+              ]}
+            >
+              Health score details
+            </Text>
+          </View>
           <ScrollView
-            style={[Styles.flexOne, Styles.padding16]}
-            contentContainerStyle={[Styles.paddingBottom50]}
+            style={[Styles.flexOne, Styles.paddingHorizontal16]}
+            contentContainerStyle={[Styles.paddingBottom100]}
             keyboardShouldPersistTaps={'always'}
             bounces={false}
             showsVerticalScrollIndicator={false}
             overScrollMode={'never'}
           >
-            <View
-              style={[
-                Styles.justifyFlexStart,
-                Styles.rowCenter,
-                Styles.marginBottom16,
-                Styles.paddingVertical6,
-              ]}
-            >
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={_goBack}
-                hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-                style={[Styles.marginRight8]}
-              >
-                <Icon
-                  name={'arrow-right'}
-                  size={CONSTANTS.Width16}
-                  color={COLORS.BLACK}
-                  style={[Styles.transForm180]}
-                />
-              </TouchableOpacity>
-
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight20,
-                  Styles.rubikRegular,
-                  Styles.colorChineseBlack,
-                ]}
-              >
-                Health score details
-              </Text>
-            </View>
-
             <View
               style={[
                 Styles.padding8,

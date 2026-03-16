@@ -393,6 +393,7 @@ export default function Products(): React.JSX.Element {
                 overScrollMode="never"
                 keyboardShouldPersistTaps="always"
                 showsVerticalScrollIndicator={false}
+                contentContainerStyle={[Styles.paddingBottom50]}
                 keyExtractor={(item, index) => `key-${index}`}
                 // style={Styles.flexGrowOne}
                 renderItem={({ item }) => {

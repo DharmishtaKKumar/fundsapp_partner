@@ -1001,6 +1001,15 @@ export default function MfDetail(): React.JSX.Element {
 
       <View style={[Styles.flexOne]}>
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
+          <View style={[Styles.paddingTop20, Styles.paddingHorizontal16]}>
+            <HeaderTab
+              navigationEnabled={true}
+              type={1}
+              screen_name={'Fund Details'}
+              icon={false}
+            />
+          </View>
+
           <ScrollView
             ref={scrollRef}
             style={[Styles.flexOne]}
@@ -1009,13 +1018,7 @@ export default function MfDetail(): React.JSX.Element {
             showsVerticalScrollIndicator={false}
             overScrollMode={'never'}
           >
-            <View style={[Styles.flexOne, Styles.paddingTop20, Styles.paddingHorizontal16]}>
-              <HeaderTab
-                navigationEnabled={true}
-                type={1}
-                screen_name={'Fund Details'}
-                icon={false}
-              />
+            <View style={[Styles.flexOne, Styles.paddingHorizontal16]}>
               <View
                 style={[
                   Styles.marginTop16,

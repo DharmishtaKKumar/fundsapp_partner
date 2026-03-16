@@ -313,22 +313,25 @@ const BasketDetails: React.FC = () => {
 
       <View style={[Styles.flexOne]}>
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
+          <View style={[Styles.paddingHorizontal16, Styles.paddingTop16]}>
+            <HeaderTab
+              navigationEnabled={true}
+              type={1}
+              screen_name={'Basket Details'}
+              icon={false}
+            />
+          </View>
+
           <ScrollView
             ref={scrollRef}
             style={[Styles.flexOne]}
+            contentContainerStyle={[Styles.paddingBottom100]}
             keyboardShouldPersistTaps={'always'}
             bounces={false}
             showsVerticalScrollIndicator={false}
             overScrollMode={'never'}
           >
-            <View style={[Styles.padding16]}>
-              <HeaderTab
-                navigationEnabled={true}
-                type={1}
-                screen_name={'Basket Details'}
-                icon={false}
-              />
-
+            <View style={[Styles.paddingHorizontal16]}>
               <View
                 style={[
                   Styles.marginTop16,
@@ -890,6 +893,7 @@ const BasketDetails: React.FC = () => {
                 primaryLabel="Share with client"
                 is_regular={true}
                 is_margin16={true}
+                onPress={() => console.log('downloading...')}
               />
             </BlurView>
           </View>

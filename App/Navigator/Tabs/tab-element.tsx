@@ -14,9 +14,9 @@ import { COLORS, CONSTANTS, Styles } from '../../Theme';
 import { Icon } from '../router';
 
 // icon data
-const ICONS = ['home', 'colored-mf', 'colored-goal', 'colored-portfolio', 'mf-loan'];
+const ICONS = ['home-fill', 'colored-clients', 'colored-goal', 'colored-tools', 'colored-reports'];
 
-const UNSELECTED_ICONS = ['un-selected-home', 'mf', 'more', 'portfolio', 'mf-loan'];
+const UNSELECTED_ICONS = ['un-selected-home', 'clients', 'more', 'portfolio', 'reports'];
 
 // labels data
 const LABELS = ['Home', 'Clients', 'Products', 'Tools', 'Reports'];
@@ -29,30 +29,44 @@ type TabElementProps = {
 
 export default function TabElement(props: TabElementProps): React.JSX.Element {
   return (
-    <View style={[Styles.Width72, Styles.center, Styles.marginTop18, { height: 76 }]}>
-      {/* icon */}
-      <Icon
-        name={
-          props.isFocused && props.index == 0
-            ? ICONS[props.index] + '-fill'
-            : UNSELECTED_ICONS[props.index]
-        }
-        size={CONSTANTS.Width24}
-        color={props.isFocused ? COLORS.PRIMARY_COLOR : COLORS.CYNDER}
-      />
+    <View
+      style={[
+        Styles.Width72,
+        Styles.center,
+        Styles.marginTop18,
+        { height: 76 },
+        Styles.paddingTop4,
+      ]}
+    >
+      <View
+        style={[
+          props.isFocused && Styles.backgroundColorPureWhite,
+          Styles.center,
+          Styles.height52,
+          Styles.width52,
+          Styles.borderRadius6,
+        ]}
+      >
+        {/* icon */}
+        <Icon
+          name={props.isFocused ? ICONS[props.index] : UNSELECTED_ICONS[props.index]}
+          size={CONSTANTS.Width24}
+          color={props.isFocused ? COLORS.PRIMARY_COLOR : COLORS.CYNDER}
+        />
 
-      {/* name */}
-      <View style={[Styles.marginTop2]}>
-        <Text
-          style={[
-            Styles.rubicRegualr,
-            Styles.fontSize12,
-            Styles.lineHeight16,
-            props.isFocused ? Styles.colorPrimary : Styles.colorCynder,
-          ]}
-        >
-          {LABELS[props.index]}
-        </Text>
+        {/* name */}
+        <View style={[Styles.marginTop2]}>
+          <Text
+            style={[
+              Styles.rubicRegualr,
+              Styles.fontSize12,
+              Styles.lineHeight16,
+              props.isFocused ? Styles.colorPrimary : Styles.colorCynder,
+            ]}
+          >
+            {LABELS[props.index]}
+          </Text>
+        </View>
       </View>
     </View>
   );
