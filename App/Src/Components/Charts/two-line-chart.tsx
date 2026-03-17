@@ -10,35 +10,22 @@ import { View, Text } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 import { CONSTANTS, Styles } from '../../../Theme';
 
-const grossChartData = [
-  { value: 90 },
-  { value: 110 },
-  { value: 60 },
-  { value: 20 },
-  { value: 30 },
-  { value: 55 },
-];
-
-const netChartData = [
-  { value: 40 },
-  { value: 40 },
-  { value: 70 },
-  { value: 35 },
-  { value: 65 },
-  { value: 95 },
-];
-
-const xAxisLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+type TwoLineChartProps = {
+  data1?: any;
+  data2?: any;
+  xAxisLabels?: any;
+  type?: number;
+};
 
 const CHART_WIDTH = CONSTANTS.Width320;
 
-const TwoLineChart: React.FC = () => {
+const TwoLineChart: React.FC<TwoLineChartProps> = (props: TwoLineChartProps) => {
   return (
     <View>
       {/* Chart */}
       <LineChart
-        data={grossChartData}
-        data2={netChartData}
+        data={props?.data1}
+        data2={props?.data2}
         width={CHART_WIDTH}
         height={180}
         spacing={55}
@@ -76,7 +63,7 @@ const TwoLineChart: React.FC = () => {
           Styles.paddingHorizontal16,
         ]}
       >
-        {xAxisLabels.map((label, index) => (
+        {props?.xAxisLabels.map((label: any, index: number) => (
           <Text
             key={index}
             style={[

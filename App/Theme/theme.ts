@@ -248,6 +248,9 @@ export default StyleSheet.create({
   colorCynder: {
     color: COLOURS.CYNDER,
   },
+  colorOrangish: {
+    color: COLOURS.ORANGISH,
+  },
   colorRed: {
     color: COLOURS.RED,
   },
@@ -1329,6 +1332,9 @@ export default StyleSheet.create({
   width2: {
     width: CONSTANTS.Width2,
   },
+  width6: {
+    width: CONSTANTS.Width6,
+  },
   width8: {
     width: CONSTANTS.Width8,
   },
@@ -1462,6 +1468,9 @@ export default StyleSheet.create({
   },
   height4: {
     height: CONSTANTS.Width4,
+  },
+  height6: {
+    height: CONSTANTS.Width6,
   },
   height8: {
     height: CONSTANTS.Width8,

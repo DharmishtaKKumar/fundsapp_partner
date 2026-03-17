@@ -98,6 +98,7 @@ const Images = {
   currency_exchange: require('./currency-exchange.png'),
   year: require('./year.png'),
   business: require('./business.png'),
+  save_folder: require('./save-folder.png'),
 };
 
 export default Images;

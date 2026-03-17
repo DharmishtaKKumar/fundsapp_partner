@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { LogBox, Platform, View } from 'react-native';
+import { Image, LogBox, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Orientation from 'react-native-orientation-locker';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -104,7 +104,14 @@ import {
   ScoreDetails,
   Tools,
 } from '../Src/Container/Tools';
-import { Reports, RevenueReports } from '../Src/Container/Reports';
+import {
+  CommissionTracker,
+  PayoutReports,
+  Reports,
+  RevenueReports,
+  SipAnalysis,
+} from '../Src/Container/Reports';
+import Images from '../Assets/Images';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -114,19 +121,24 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 type ToastProps = React.ComponentProps<typeof BaseToast>;
+type CustomToastProps = ToastProps & {
+  props?: {
+    icon?: boolean;
+  };
+};
 
 export const toastConfig = {
   /*
         Overwrite 'success' type,
         by modifying the existing `BaseToast` component
     */
-  success: (props: ToastProps): React.ReactElement => (
+  success: (props: CustomToastProps): React.ReactElement => (
     <View style={Styles.padding16}>
       {props.text1 != undefined && ( // block to avoid unwanted toast while initiating RP SDK. https://github.com/calintamas/react-native-toast-message/issues/428
         <View
           style={[
             Styles.row,
-            { backgroundColor: '#04B488' },
+            { backgroundColor: '#2E8E63' },
             Styles.borderRadius8,
             Styles.margin8,
             Styles.height40,
@@ -142,9 +154,9 @@ export const toastConfig = {
             style={[
               Styles.fullHeight,
               Styles.row,
-              { backgroundColor: 'green', width: scaleWidth(328) },
+              { backgroundColor: '#2E8E63', width: scaleWidth(328) },
               { borderLeftWidth: 0 },
-              Styles.borderRadius8,
+              // Styles.borderRadius8,
             ]}
             contentContainerStyle={[Styles.paddingHorizontal16, Styles.borderRadius8]}
             text1Style={[
@@ -158,12 +170,27 @@ export const toastConfig = {
               },
             ]}
             text1NumberOfLines={10}
+            renderLeadingIcon={() =>
+              props?.props?.icon ? (
+                <View
+                  style={[
+                    Styles.justifyCenter,
+                    Styles.paddingLeft16,
+                    { backgroundColor: '#2E8E63' },
+                    Styles.borderBottomLeftRadius8,
+                    Styles.borderTopLeftRadius8,
+                  ]}
+                >
+                  <Image source={Images.save_folder} style={[Styles.height16, Styles.width16]} />
+                </View>
+              ) : null
+            }
             renderTrailingIcon={() => (
               <View
                 style={[
                   Styles.justifyCenter,
                   Styles.paddingRight16,
-                  { backgroundColor: 'green' },
+                  { backgroundColor: '#2E8E63' },
                   Styles.borderBottomRightRadius8,
                   Styles.borderTopRightRadius8,
                 ]}
@@ -588,6 +615,27 @@ function SignInStack() {
       <Stack.Screen
         name="revenue-reports"
         component={RevenueReports}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="payout-reports"
+        component={PayoutReports}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="sip-analysis"
+        component={SipAnalysis}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="commission-tracker"
+        component={CommissionTracker}
         options={{
           headerShown: false,
         }}

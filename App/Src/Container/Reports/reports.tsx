@@ -31,8 +31,16 @@ export default function Reports(): React.JSX.Element {
   const navigation = useNavigation<NavigationType>();
 
   // Function - handle view reports
-  const _handleViewReports = () => {
-    navigation.navigate('revenue-reports');
+  const _handleViewReports = (id: number) => {
+    if (id == 1) {
+      navigation.navigate('revenue-reports');
+    } else if (id == 2) {
+      navigation.navigate('payout-reports');
+    } else if (id == 3) {
+      navigation.navigate('sip-analysis');
+    } else {
+      navigation.navigate('commission-tracker');
+    }
   };
 
   // INLINE component - details

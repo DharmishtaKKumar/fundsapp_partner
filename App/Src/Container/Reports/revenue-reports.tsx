@@ -1,5 +1,5 @@
-/* File : reports.tsx
- * Description : reports tab
+/* File : revenue-reports.tsx
+ * Description : revenue reports screen
  * Author URI : https://evoqins.com
  * Integrations : @react-navigation/stack,@react-navigation/native,react-native-linear-gradient,react-native-encrypted-storage
  * Version : v1.1
@@ -19,6 +19,8 @@ import Icon from '../../../Assets/icon';
 import { ScrollView } from 'react-native';
 import { HeaderTab } from '../../Components/Tabs';
 import { TwoLineChart } from '../../Components/Charts';
+import { PrimaryButton } from '../../Components/Buttons';
+import Toast from 'react-native-toast-message';
 
 const TABLE_DATA = [
   {
@@ -37,6 +39,26 @@ const TABLE_DATA = [
   },
 ];
 
+const grossChartData = [
+  { value: 90 },
+  { value: 110 },
+  { value: 60 },
+  { value: 20 },
+  { value: 30 },
+  { value: 55 },
+];
+
+const netChartData = [
+  { value: 40 },
+  { value: 40 },
+  { value: 70 },
+  { value: 35 },
+  { value: 65 },
+  { value: 95 },
+];
+
+const xAxisLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+
 // Define the parameter types for each screen in the stack
 // type RootStackParamList = {
 //   'product-details': undefined;
@@ -48,6 +70,17 @@ const TABLE_DATA = [
 export default function RevenueReports(): React.JSX.Element {
   // navigation variable
   // const navigation = useNavigation<NavigationType>();
+
+  // Function - handleDownload
+  const _handleDownload = () => {
+    Toast.show({
+      type: 'success',
+      text1: 'Report downloaded successfully',
+      props: {
+        icon: true,
+      },
+    });
+  };
 
   // INLINE component - revenue card
   const RevenueCard = (props: any) => {
@@ -225,7 +258,11 @@ export default function RevenueReports(): React.JSX.Element {
                     </Text>
                   </View>
                 </View>
-                <TwoLineChart />
+                <TwoLineChart
+                  data1={grossChartData}
+                  data2={netChartData}
+                  xAxisLabels={xAxisLabels}
+                />
               </View>
               <View style={[Styles.marginTop24]}>
                 <View style={[Styles.row, Styles.paddingBottom8]}>
@@ -347,6 +384,24 @@ export default function RevenueReports(): React.JSX.Element {
               </View>
             </View>
           </ScrollView>
+          <View
+            style={[
+              Styles.padding16,
+              Styles.borderTopLeftRadius12,
+              Styles.borderTopRightRadius12,
+              Styles.backgroundColorWhiteOpacity66,
+            ]}
+          >
+            <PrimaryButton
+              is_both={true}
+              secLabel="Download as CSV"
+              primaryLabel="Download as PDF"
+              is_regular={true}
+              is_margin16={true}
+              onPress={_handleDownload}
+              onPressSec={_handleDownload}
+            />
+          </View>
         </ImageBackground>
       </View>
     </SafeAreaView>

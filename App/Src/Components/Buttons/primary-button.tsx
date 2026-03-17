@@ -36,7 +36,7 @@ type PrimaryButtonProps = {
   is_margin16?: boolean;
 };
 
-const PrimaryButton: React.FC = (props: PrimaryButtonProps) => {
+const PrimaryButton: React.FC<PrimaryButtonProps> = (props: PrimaryButtonProps) => {
   // constant variable
   const {
     disabled,
