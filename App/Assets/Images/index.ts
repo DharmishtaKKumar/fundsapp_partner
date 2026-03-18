@@ -99,6 +99,8 @@ const Images = {
   year: require('./year.png'),
   business: require('./business.png'),
   save_folder: require('./save-folder.png'),
+  podium: require('./podium.png'),
+  aum: require('./aum.png'),
 };
 
 export default Images;

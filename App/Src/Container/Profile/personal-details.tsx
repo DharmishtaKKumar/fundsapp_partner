@@ -172,6 +172,9 @@ function Profile(): React.JSX.Element {
                 item={'email'}
               />
               <ProfileItem label={'*****23D'} title={'PAN Number'} />
+              <ProfileItem label={'ARN-123456'} title={'ARN Number'} />
+              <ProfileItem label={'E1234'} title={'EUIN'} />
+              <ProfileItem label={'27ABCDE1234F1Z5'} title={'GST Number'} />
               <ProfileItem label={'Male'} title={'Gender'} />
               <ProfileItem
                 label={editedMartialStatus == '' ? 'Single' : editedMartialStatus}

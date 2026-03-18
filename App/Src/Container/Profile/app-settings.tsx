@@ -17,6 +17,18 @@ import { useNavigation } from '@react-navigation/native';
 import { HeaderTab } from '../../Components/Tabs';
 import Icon from '../../../Assets/icon';
 import { GradientSwitch } from '../../Components/Buttons';
+import CityModal from '../../Components/Modals/city-modal';
+
+const LANGUAGES = [
+  {
+    id: 1,
+    name: 'English',
+  },
+  {
+    id: 2,
+    name: 'Hindi',
+  },
+];
 
 function AppSettings(): React.JSX.Element {
   const scrollRef = useRef<ScrollView>(null);
@@ -24,11 +36,25 @@ function AppSettings(): React.JSX.Element {
 
   const [isDarkThemeEnabled, setDarkThemeEnabled] = useState<boolean>(false);
   const [isNotificationEnabled, setNotificationEnabled] = useState<boolean>(true);
+  const [languageId, setLanguageId] = useState<number>(1);
+  const [language, setLanguage] = useState<string>('English');
+  const [languageModal, setLanguageModal] = useState<boolean>(false);
 
   const _handleNavigation = (id: string) => {
     if (id == 'change-pin') {
       navigation.navigate(id);
     }
+  };
+
+  // Function - handle change language
+  const _handleChangeLanguage = () => {
+    setLanguageModal(true);
+  };
+
+  // Function - on change language
+  const _onChangeLanguage = (data: any) => {
+    setLanguageId(data.id);
+    setLanguage(data.name);
   };
 
   const ProfileItem = (props: any) => {
@@ -47,7 +73,7 @@ function AppSettings(): React.JSX.Element {
         <View style={[Styles.row, Styles.alignItemsCenter]}>
           <Icon
             name={props.icon}
-            size={CONSTANTS.Width16}
+            size={CONSTANTS.Width20}
             color={props.isClose ? '#D66759' : COLORS.CYNDER}
           />
           <View style={[Styles.marginLeft8]}>
@@ -67,6 +93,30 @@ function AppSettings(): React.JSX.Element {
           <GradientSwitch value={isDarkThemeEnabled} onValueChange={setDarkThemeEnabled} />
         ) : props?.label == 'Notifications' ? (
           <GradientSwitch value={isNotificationEnabled} onValueChange={setNotificationEnabled} />
+        ) : props?.label == 'Languages' ? (
+          <TouchableOpacity
+            activeOpacity={CONSTANTS.activeOpacity}
+            style={[Styles.rowCenter]}
+            onPress={() => _handleChangeLanguage()}
+          >
+            <Text
+              style={[
+                Styles.rubikRegular,
+                Styles.fontSize12,
+                Styles.lineHeight20,
+                Styles.colorGraniteGray,
+                Styles.marginRight2,
+              ]}
+            >
+              {language}
+            </Text>
+            <Icon
+              name={'arrow'}
+              size={CONSTANTS.Width16}
+              color={COLORS.CYNDER}
+              style={[Styles.transForm270]}
+            />
+          </TouchableOpacity>
         ) : (
           <View style={[Styles.transForm270]}>
             <Icon name={'arrow'} size={CONSTANTS.Width16} color={COLORS.CYNDER} />
@@ -114,7 +164,7 @@ function AppSettings(): React.JSX.Element {
                 </Text>
               </View>
               <View style={[Styles.marginTop8]}>
-                <ProfileItem label={'Dark Theme'} icon={'moon'} />
+                <ProfileItem label={'Languages'} icon={'globe'} />
                 <ProfileItem label={'Notifications'} icon={'notification'} />
               </View>
             </View>
@@ -140,6 +190,17 @@ function AppSettings(): React.JSX.Element {
           </ScrollView>
         </ImageBackground>
       </View>
+      {/* Language modal */}
+      <CityModal
+        show={languageModal}
+        title={'Choose language'}
+        content={''}
+        label={'Save changes'}
+        data={LANGUAGES}
+        selectedId={languageId}
+        onSelect={_onChangeLanguage}
+        onClose={() => setLanguageModal(false)}
+      />
     </SafeAreaView>
   );
 }

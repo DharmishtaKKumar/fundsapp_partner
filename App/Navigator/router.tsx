@@ -61,7 +61,13 @@ import {
   PersonalInfo,
   SelectBank,
 } from '../Src/Container/Kyc';
-import { AppSettings, PersonalDetails, Profile } from '../Src/Container/Profile';
+import {
+  AppSettings,
+  BadgeInfo,
+  LeaderBoard,
+  PersonalDetails,
+  Profile,
+} from '../Src/Container/Profile';
 import {
   AboutUs,
   BankMandate,
@@ -824,6 +830,20 @@ function SignInStack() {
       <Stack.Screen
         name="app-settings"
         component={AppSettings}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="leaderboard"
+        component={LeaderBoard}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="badge-info"
+        component={BadgeInfo}
         options={{
           headerShown: false,
         }}

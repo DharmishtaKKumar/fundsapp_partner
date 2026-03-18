@@ -21,7 +21,7 @@ type CityModalProps = {
   title?: string;
   selectedId?: number;
   label: string;
-  onSelect: () => void;
+  onSelect: (data: any) => void;
   onClose: () => void;
 };
 
@@ -110,7 +110,7 @@ const CityModal: React.FC<CityModalProps> = (props: CityModalProps) => {
                     onPress={() => _handleSelect(item)}
                   >
                     <Icon
-                      name={item.id == selectedId ? 'selected-circle' : 'un-selected-circle'}
+                      name={item.id == selectedId ? 'selected-circle' : 'unselected-radio'}
                       size={CONSTANTS.Width16}
                       color={item.id == selectedId ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                       style={[Styles.marginRight8]}
@@ -137,7 +137,7 @@ const CityModal: React.FC<CityModalProps> = (props: CityModalProps) => {
                 disabled={false}
                 is_both={false}
                 onPress={() => _handlePrimaryButton()}
-                label={'Proceed'}
+                label={props.label || 'Proceed'}
               />
             </View>
           </View>
