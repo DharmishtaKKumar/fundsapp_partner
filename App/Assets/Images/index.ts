@@ -101,6 +101,11 @@ const Images = {
   save_folder: require('./save-folder.png'),
   podium: require('./podium.png'),
   aum: require('./aum.png'),
+  investment: require('./investment.png'),
+  block: require('./block.png'),
+  bell: require('./bell.png'),
+  image: require('./image.png'),
+  card1: require('./card1.png'),
 };
 
 export default Images;

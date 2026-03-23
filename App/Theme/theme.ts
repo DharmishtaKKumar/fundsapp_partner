@@ -333,6 +333,9 @@ export default StyleSheet.create({
   backgroundColorTransparent: {
     backgroundColor: COLOURS.TRANSPARENT,
   },
+  backgroundColorMintGreen: {
+    backgroundColor: COLOURS.MINT_GREEN,
+  },
   backgroundColorLightBluishLavander: {
     backgroundColor: COLOURS.LIGHT_BLUISH_LAVANDER,
   },
@@ -1529,8 +1532,14 @@ export default StyleSheet.create({
   height64: {
     height: CONSTANTS.Width64,
   },
+  height72: {
+    height: CONSTANTS.Width72,
+  },
   height80: {
     height: CONSTANTS.Width80,
+  },
+  height83: {
+    height: CONSTANTS.Width83,
   },
   height88: {
     height: CONSTANTS.Width88,
@@ -1561,6 +1570,9 @@ export default StyleSheet.create({
   },
   height307: {
     height: CONSTANTS.Width307,
+  },
+  heigh521: {
+    height: CONSTANTS.Width521,
   },
   heigh540: {
     height: CONSTANTS.Width540,
@@ -1625,6 +1637,9 @@ export default StyleSheet.create({
   },
   width106: {
     width: CONSTANTS.Width106,
+  },
+  width108: {
+    width: CONSTANTS.Width108,
   },
   width118: {
     width: CONSTANTS.Width118,

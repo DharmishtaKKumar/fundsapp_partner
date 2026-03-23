@@ -129,6 +129,7 @@ export default {
   Width90: width * (90 / 360),
   Width80: width * (80 / 360),
   Width82: width * (82 / 360),
+  Width83: width * (83 / 360),
   Width84: width * (84 / 360),
   Width85: width * (85 / 360),
   Width86: width * (86 / 360),
@@ -276,6 +277,7 @@ export default {
   Width488: width * (488 / 360),
   Width495: width * (495 / 360),
   Width512: width * (512 / 360),
+  Width521: width * (521 / 360),
   Width540: width * (540 / 360),
   Width582: width * (582 / 360),
 

@@ -1,4 +1,11 @@
-import React, { useState } from 'react';
+/* File :leaderboard.tsx
+ * Description : leader board screen
+ * Author URI : https://evoqins.com
+ * Integrations : @react-navigation/stack,@react-navigation/native,react-native-linear-gradient,react-native-encrypted-storage
+ * Version : v1.1
+ */
+
+import React from 'react';
 import {
   View,
   Text,
@@ -7,7 +14,6 @@ import {
   ImageBackground,
   Image,
   FlatList,
-  Modal,
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +21,6 @@ import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
 import { HeaderTab } from '../../Components/Tabs';
-import Icon from '../../../Assets/icon';
 import { scaleWidth } from '../../../Helper/responsive';
 
 // Mock data
@@ -85,19 +90,6 @@ const BADGES = [
 ];
 
 const LeaderBoard: React.FC = () => {
-  const [selectedBadge, setSelectedBadge] = useState<any>(null);
-  const [badgeModalVisible, setBadgeModalVisible] = useState(false);
-
-  const _onBadgePress = (badge: any) => {
-    setSelectedBadge(badge);
-    setBadgeModalVisible(true);
-  };
-
-  const _closeBadgeModal = () => {
-    setBadgeModalVisible(false);
-    setSelectedBadge(null);
-  };
-
   const _renderLeaderBoardItem = ({ item }: { item: any }) => (
     <View style={[Styles.rowSpaceCenter, Styles.marginBottom16]}>
       <View style={[Styles.rowCenter]}>
@@ -142,7 +134,6 @@ const LeaderBoard: React.FC = () => {
     <TouchableOpacity
       key={badge.id}
       activeOpacity={CONSTANTS.activeOpacity}
-      onPress={() => _onBadgePress(badge)}
       style={[
         Styles.marginBottom16,
         Styles.padding16,
@@ -408,122 +399,6 @@ const LeaderBoard: React.FC = () => {
           </ScrollView>
         </ImageBackground>
       </View>
-
-      {/* Badge Detail Modal */}
-      <Modal
-        statusBarTranslucent
-        animationType={'fade'}
-        transparent={true}
-        visible={badgeModalVisible}
-        onRequestClose={_closeBadgeModal}
-      >
-        <View style={[Styles.flexOne, Styles.center, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
-          <View
-            style={[
-              {
-                backgroundColor: COLORS.PURE_WHITE,
-                borderRadius: scaleWidth(24),
-                width: '85%',
-                paddingVertical: scaleWidth(32),
-                paddingHorizontal: scaleWidth(24),
-              },
-              Styles.alignItemsCenter,
-            ]}
-          >
-            {selectedBadge && (
-              <>
-                <View
-                  style={[
-                    {
-                      width: scaleWidth(80),
-                      height: scaleWidth(80),
-                      borderRadius: scaleWidth(40),
-                      backgroundColor: selectedBadge.unlocked ? selectedBadge.iconColor : '#B0BEC5',
-                    },
-                    Styles.center,
-                  ]}
-                >
-                  <Icon name={'star'} size={CONSTANTS.Width40} color={COLORS.PURE_WHITE} />
-                </View>
-
-                <Text
-                  style={[
-                    Styles.rubikMedium,
-                    Styles.fontSize18,
-                    Styles.colorCynder,
-                    Styles.marginTop16,
-                  ]}
-                >
-                  {selectedBadge.title}
-                </Text>
-
-                {selectedBadge.current != null && (
-                  <View style={[Styles.marginTop16, { width: '100%' }]}>
-                    <Text
-                      style={[
-                        Styles.rubikRegular,
-                        Styles.fontSize14,
-                        { color: '#666666' },
-                        Styles.marginBottom8,
-                      ]}
-                    >
-                      Progress: {selectedBadge.current} / {selectedBadge.total} Clients
-                    </Text>
-                    <View
-                      style={[
-                        {
-                          height: scaleWidth(8),
-                          backgroundColor: '#E0E0E0',
-                          borderRadius: scaleWidth(4),
-                          width: '100%',
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          {
-                            height: scaleWidth(8),
-                            backgroundColor: COLORS.PRIMARY_COLOR,
-                            borderRadius: scaleWidth(4),
-                            width: `${selectedBadge.progress}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text
-                      style={[
-                        Styles.rubikRegular,
-                        { fontSize: scaleWidth(11), color: '#999999' },
-                        Styles.marginTop8,
-                        Styles.textAlignCenter,
-                      ]}
-                    >
-                      {selectedBadge.description}
-                    </Text>
-                  </View>
-                )}
-
-                <TouchableOpacity
-                  activeOpacity={CONSTANTS.activeOpacity}
-                  onPress={_closeBadgeModal}
-                  style={[
-                    Styles.marginTop24,
-                    Styles.backgroundColorsDarkPrimary,
-                    Styles.borderRadius24,
-                    Styles.height48,
-                    Styles.center,
-                    { width: '100%' },
-                  ]}
-                >
-                  <Text style={[Styles.rubikSemibold, Styles.fontSize14, Styles.colorPureWhite]}>
-                    Ok
-                  </Text>
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 };

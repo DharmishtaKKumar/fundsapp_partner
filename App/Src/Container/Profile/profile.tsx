@@ -242,13 +242,17 @@ function Profile(): React.JSX.Element {
                   Styles.borderRadius16,
                 ]}
               >
-                <ProfileItem label={'Digital cards'} icon={'card'} navigationId={''} />
-                <ProfileItem label={'Campaigns'} icon={'speaker'} navigationId={''} />
-                <ProfileItem label={'Banners & Brochures'} icon={'brochure'} navigationId={''} />
+                <ProfileItem label={'Digital cards'} icon={'card'} navigationId={'digital-cards'} />
+                <ProfileItem label={'Campaigns'} icon={'speaker'} navigationId={'campaigns'} />
+                <ProfileItem
+                  label={'Banners & Brochures'}
+                  icon={'brochure'}
+                  navigationId={'brochures'}
+                />
                 <ProfileItem
                   label={'NFO & Market Updates'}
                   icon={'notes'}
-                  navigationId={''}
+                  navigationId={'nfo'}
                   hideLine={true}
                 />
               </View>

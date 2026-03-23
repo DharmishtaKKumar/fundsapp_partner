@@ -161,6 +161,7 @@ const ConfirmPan: React.FC = () => {
               loading={apiLoading}
               type={2}
               disabled={false}
+              is_regular={true}
               onPress={() => _handlePrimaryButton(1)}
               label={'Continue'}
             />

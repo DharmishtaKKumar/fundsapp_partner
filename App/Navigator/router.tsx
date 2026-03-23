@@ -64,7 +64,13 @@ import {
 import {
   AppSettings,
   BadgeInfo,
+  Brochures,
+  CampaignDetails,
+  Campaigns,
+  CardPreview,
+  DigitalCards,
   LeaderBoard,
+  NFO,
   PersonalDetails,
   Profile,
 } from '../Src/Container/Profile';
@@ -837,6 +843,48 @@ function SignInStack() {
       <Stack.Screen
         name="leaderboard"
         component={LeaderBoard}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="digital-cards"
+        component={DigitalCards}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="card-preview"
+        component={CardPreview}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="campaigns"
+        component={Campaigns}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="campaign-details"
+        component={CampaignDetails}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="brochures"
+        component={Brochures}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="nfo"
+        component={NFO}
         options={{
           headerShown: false,
         }}
