@@ -6,7 +6,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { View, Text, ImageBackground, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 import { Styles } from '../../../Theme';
 import { COLORS, CONSTANTS } from '../../../Theme';
@@ -21,6 +20,7 @@ import { AuthContext } from '../../../Navigator/router';
 
 const RegistrationForm: React.FC = () => {
   const navigation = useNavigation();
+  // const [loginType] = useState<string>(props?.route?.params?.loginType);
   const [focusId, setFocusId] = useState<string>('');
   const [arnNumber, setArnNumber] = useState('');
   const [euin, setEuin] = useState('');
@@ -90,6 +90,7 @@ const RegistrationForm: React.FC = () => {
     if (!_validate()) return;
     // setShowAboutModal(true);
     signIn();
+    // navigation.navigate('application-submitted', {loginType: loginType});
   };
 
   const inputProps = {

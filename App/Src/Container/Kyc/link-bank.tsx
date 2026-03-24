@@ -55,10 +55,14 @@ const LinkBank: React.FC = () => {
   async function _handlePrimaryButton(type: number) {
     setApiLoading(true);
     if (type == 1) {
-      setTimeout(() => {
-        setApiLoading(false);
-        setVerifyUpiPaymentStatus(true);
-      }, 300);
+      setApiLoading(false);
+      if (selectLinkType == 1) {
+        setTimeout(() => {
+          setVerifyUpiPaymentStatus(true);
+        }, 300);
+      } else {
+        navigation.navigate('select-bank');
+      }
     } else if (type == 2) {
       setTimeout(() => {
         setApiLoading(false);
@@ -169,7 +173,7 @@ const LinkBank: React.FC = () => {
                     onPress={() => _handleSelectLink(1)}
                   >
                     <Icon
-                      name={selectLinkType == 1 ? 'selected-circle' : 'un-selected-circle'}
+                      name={selectLinkType == 1 ? 'selected-circle' : 'unselected-radio'}
                       size={CONSTANTS.Width20}
                       color={selectLinkType == 1 ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                       style={[Styles.marginRight4]}
@@ -247,7 +251,7 @@ const LinkBank: React.FC = () => {
                     onPress={() => _handleSelectLink(2)}
                   >
                     <Icon
-                      name={selectLinkType == 2 ? 'selected-circle' : 'un-selected-circle'}
+                      name={selectLinkType == 2 ? 'selected-circle' : 'unselected-radio'}
                       size={CONSTANTS.Width20}
                       color={selectLinkType == 2 ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                       style={[Styles.marginRight4]}

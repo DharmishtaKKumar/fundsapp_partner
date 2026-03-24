@@ -17,7 +17,7 @@ import { OtpInput } from '../../Components/TextInputs';
 import { PrimaryButton } from '../../Components/Buttons';
 // import { BiometricLoginModal } from '../../Components/Modals';
 import { myEdges } from '../../../Helper/type-models';
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation } from '@react-navigation/native';
 import { Statusbar } from '../../Components/StatusBar';
 import { Service } from '../../../Service';
 import Toast from 'react-native-toast-message';
@@ -25,7 +25,15 @@ import { Store } from '../../../Store';
 import EncryptedStorage from 'react-native-encrypted-storage';
 // import { AuthContext } from '../../../Navigator/router';
 
-const SetPin: React.FC = (props) => {
+// Define the type for navigation props
+type SetPinRouteProp = RouteProp<any, any>; // Adjust according to your navigation setup
+
+// Define the type for component props
+type SetPinRouteProps = {
+  route: SetPinRouteProp;
+};
+
+const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   const rnBiometrics = new ReactNativeBiometrics();
 
   //const { signIn } = useContext<AuthContextProps>(AuthContext);
@@ -37,6 +45,7 @@ const SetPin: React.FC = (props) => {
   const confirmPinInputRef = useRef<TextInput>(null);
 
   // useStates declarations
+  const [loginType] = useState<string>(props?.route?.params?.loginType);
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [newPin, setNewPin] = useState<string>('');
   const [confirmPin, setConfirmPin] = useState<string>('');
@@ -124,7 +133,7 @@ const SetPin: React.FC = (props) => {
     await EncryptedStorage.setItem('@REFRESH_TOKEN', 'refresh_token');
     await EncryptedStorage.setItem('@ACCESS_TOKEN', 'access_token');
     Store.dispatch({ type: 'SIGN_IN', payload: 'access_token' });
-    navigation.navigate('registration-form');
+    navigation.navigate('registration-form', { loginType: loginType });
   }
 
   const _handleVerify = async () => {

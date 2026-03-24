@@ -122,7 +122,7 @@ const PauseSwpModal: React.FC<PauseSwpProps> = (props: PauseSwpProps) => {
                     onPress={() => _handleSelectPause(item.id)}
                   >
                     <Icon
-                      name={selectedId == item.id ? 'selected-circle' : 'un-selected-circle'}
+                      name={selectedId == item.id ? 'selected-circle' : 'unselected-radio'}
                       size={CONSTANTS.Width20}
                       color={selectedId == item.id ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                       style={[Styles.marginRight8]}

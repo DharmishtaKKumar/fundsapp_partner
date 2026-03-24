@@ -86,11 +86,11 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
   const accountNumberRef = useRef<TextInput>(null);
   const confirmAccountNumberRef = useRef<TextInput>(null);
   const ifscCodeRef = useRef<TextInput>(null);
-  const [bankDetail, setBanKDetail] = useState(props.route.params.bank_detail);
+  const [bankDetail, setBanKDetail] = useState(props?.route?.params?.bank_detail);
 
   const [apiLoading, setApiLoading] = useState<boolean>(false);
 
-  const [isBankMandate, setIsBankMandate] = useState<boolean>(route.params.is_bank_mandate);
+  const [isBankMandate, setIsBankMandate] = useState<boolean>(route?.params?.is_bank_mandate);
   const [accountHolderName, setAccountHolderName] = useState<string>('');
   const [accountHolderNameError, setAccountHolderNameError] = useState<string>('');
   const [accountNumber, setAccountNumber] = useState<string>('');
@@ -108,8 +108,8 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
   console.log('setIsBankMandate:', setIsBankMandate);
 
   useEffect(() => {
-    setBanKDetail(props.route.params.bank_detail);
-  }, [props.route.params.bank_detail]);
+    setBanKDetail(props?.route.params?.bank_detail);
+  }, [props?.route?.params?.bank_detail]);
 
   useEffect(() => {
     setAccountHolderNameError('');
@@ -249,7 +249,7 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
                 ]}
               >
                 <Image
-                  source={bankDetail.icon}
+                  source={bankDetail?.icon}
                   style={[Styles.heightWidth32, Styles.marginRight8]}
                 />
                 <Text
@@ -260,7 +260,7 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
                     Styles.colorCynder,
                   ]}
                 >
-                  {bankDetail.name}
+                  {bankDetail?.name}
                 </Text>
               </View>
 

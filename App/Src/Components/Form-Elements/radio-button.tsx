@@ -69,7 +69,7 @@ const RadioGroup: React.FC<RadioGroupProps> = (props: RadioGroupProps) => {
               }}
             >
               <Icon
-                name={props.selectedItem == item.id ? 'selected-circle' : 'un-selected-circle'}
+                name={props.selectedItem == item.id ? 'selected-circle' : 'unselected-radio'}
                 size={CONSTANTS.Width20}
                 color={props.selectedItem == item.id ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                 style={[Styles.marginRight8]}

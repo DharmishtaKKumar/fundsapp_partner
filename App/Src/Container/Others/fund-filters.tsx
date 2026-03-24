@@ -259,7 +259,7 @@ const FundFilters: React.FC = () => {
                         <View style={[Styles.rowCenter]}>
                           {activeGroup.title == 'Date range' ? (
                             <Icon
-                              name={isSelected ? 'selected-circle' : 'un-selected-circle'}
+                              name={isSelected ? 'selected-circle' : 'unselected-radio'}
                               size={CONSTANTS.Width20}
                               color={isSelected ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
                               style={[Styles.marginRight4]}

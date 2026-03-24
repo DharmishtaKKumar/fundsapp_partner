@@ -13,5 +13,15 @@ import VerifyPin from './verify-pin';
 import Unlock from './unlock';
 import ConfirmEmailPhone from './confirm-email-phone';
 import RegistrationForm from './registration-form';
+import ApplicationSubmitted from './application-submitted';
 
-export { Signup, VerifyOtp, SetPin, VerifyPin, Unlock, ConfirmEmailPhone, RegistrationForm };
+export {
+  Signup,
+  VerifyOtp,
+  SetPin,
+  VerifyPin,
+  Unlock,
+  ConfirmEmailPhone,
+  RegistrationForm,
+  ApplicationSubmitted,
+};

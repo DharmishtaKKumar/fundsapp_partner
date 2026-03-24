@@ -240,7 +240,7 @@ const AddAddress: React.FC<AddAddressProps> = (props: AddAddressProps) => {
     console.log('isKyc:', isKyc);
     const is_valid = _validate();
     if (isKyc == true) {
-      navigation.navigate('kyc-steps', { current_step: 6 });
+      navigation.navigate('kyc-steps', { current_step: 3 });
     } else {
       if (is_valid == true) {
         setApiLoading(true);

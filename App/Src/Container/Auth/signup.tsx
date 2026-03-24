@@ -67,17 +67,18 @@ const Signup: React.FC = () => {
     console.log('is_valid:', is_valid);
 
     if (is_valid == true) {
-      if (loginType === 'pan') {
-        // TODO: handle PAN login flow (e.g. navigate or API)
-        setApiLoading(false);
-        return;
-      }
+      // if (loginType === 'pan') {
+      //   // TODO: handle PAN login flow (e.g. navigate or API)
+      //   setApiLoading(false);
+      //   return;
+      // }
 
       navigation.navigate('verify-otp', {
         phone: phone,
         email: email,
         countryCode: countryCode ?? '',
         pan: pan ?? '',
+        loginType: loginType,
       });
       // _getOtp();
     } else {
