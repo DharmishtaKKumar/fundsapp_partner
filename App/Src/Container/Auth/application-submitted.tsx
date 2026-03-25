@@ -52,12 +52,12 @@ const ApplicationSubmitted: React.FC<ApplicationRouteProps> = (props: Applicatio
 
   //Function to handle the home page navigation
   const _handleHomePage = () => {
-    // if (loginType == 'pan') {
-    //   signIn(true);
-    // } else {
-    //   signIn();
-    // }
-    signIn();
+    if (loginType == 'pan') {
+      signIn(true);
+    } else {
+      signIn();
+    }
+    // signIn();
   };
 
   return (

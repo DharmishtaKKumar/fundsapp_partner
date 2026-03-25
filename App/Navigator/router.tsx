@@ -13,6 +13,7 @@ import { createStackNavigator, TransitionPresets } from '@react-navigation/stack
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Introduction } from '../Src/Container/Introduction';
 import {
+  ApplicationSubmitted,
   ConfirmEmailPhone,
   RegistrationForm,
   SetPin,
@@ -356,7 +357,7 @@ function Tabs() {
 
 interface AuthContextProps {
   logIn: () => void;
-  signIn: () => void;
+  signIn: (isPan?: boolean) => void;
   unlock: () => void;
   lock: () => void;
 }
@@ -402,6 +403,14 @@ function SignUpStack() {
       <Stack.Screen
         name="registration-form"
         component={RegistrationForm}
+        options={{
+          headerShown: false,
+          ...TransitionPresets.SlideFromRightIOS,
+        }}
+      />
+      <Stack.Screen
+        name="application-submitted"
+        component={ApplicationSubmitted}
         options={{
           headerShown: false,
           ...TransitionPresets.SlideFromRightIOS,
@@ -514,9 +523,9 @@ function UnlockStack() {
   );
 }
 
-function SignInStack() {
+function SignInStack({ isPan }: { isPan?: boolean }) {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName={isPan ? 'initial-kyc-step' : 'tabs'}>
       <Stack.Screen
         name="tabs"
         component={Tabs}
@@ -1188,6 +1197,7 @@ const App: React.FC = () => {
             isLoading: false,
             appInstallationStatus: true,
             unlock: true,
+            isPan: action.isPan ?? false,
           };
         case 'SIGN_OUT':
           return {
@@ -1252,11 +1262,11 @@ const App: React.FC = () => {
 
         dispatch({ type: 'UNLOCK', unlock: true, token: refresh_token });
       },
-      signIn: async () => {
+      signIn: async (isPan = false) => {
         console.log('signed in');
 
         const auth_token = await Store.getState().Reducer.ACCESS_TOKEN;
-        dispatch({ type: 'SIGN_IN', token: auth_token });
+        dispatch({ type: 'SIGN_IN', token: auth_token, isPan });
       },
       signOut: async () => {
         try {
@@ -1300,7 +1310,7 @@ const App: React.FC = () => {
               state.userToken == null ? (
                 <SignUpStack />
               ) : (
-                <SignInStack />
+                <SignInStack isPan={state.isPan} />
               )
             ) : (
               <UnlockStack />
