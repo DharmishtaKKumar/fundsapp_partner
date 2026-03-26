@@ -106,6 +106,7 @@ const Images = {
   bell: require('./bell.png'),
   image: require('./image.png'),
   card1: require('./card1.png'),
+  success_badge: require('./success-badge.png'),
 };
 
 export default Images;

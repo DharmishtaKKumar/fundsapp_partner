@@ -383,6 +383,7 @@ export default function Products(): React.JSX.Element {
                   placeholderTextColor={'#B5B5B7'}
                   editable={true}
                   autoFocus={false}
+                  onPressItem={(val) => console.log(val)}
                   onPressFilter={() => _handleFundFilter()}
                 />
               </View>

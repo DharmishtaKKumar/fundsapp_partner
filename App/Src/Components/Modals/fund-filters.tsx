@@ -63,6 +63,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
     risk: [],
     amc: [],
   });
+  const [filteredList, setFilteredList] = useState<any[]>([]);
 
   useEffect(() => {
     if (props.selectedFilters) {
@@ -77,6 +78,10 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
     }
   }, [props.selectedFilters, props.show]);
 
+  useEffect(() => {
+    setFilteredList(activeGroup?.filters || []);
+  }, [activeGroup]);
+
   // handle onClose
   const _onClose = () => {
     props.onClose?.();
@@ -90,6 +95,19 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
       risk: null,
       amc: null,
     });
+  };
+
+  // Function - handle search
+  const _handleSearch = (text: string) => {
+    if (!text.trim()) {
+      setFilteredList(activeGroup?.filters || []);
+      return;
+    }
+    const filtered = (activeGroup?.filters || []).filter((item: any) => {
+      const label = typeof item.name === 'string' ? item.name : item?.name?.label || '';
+      return label.toLowerCase().includes(text.toLowerCase());
+    });
+    setFilteredList(filtered);
   };
 
   //Function to handle the selected filters
@@ -328,17 +346,12 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                       type={2}
                       editable={true}
                       autoFocus={false}
-                      onPressItem={(val: string) => {
-                        const filtered = activeGroup.filters.filter((f) =>
-                          f.name.toLowerCase().includes(val.toLowerCase()),
-                        );
-                        setActiveGroup({ ...activeGroup, filters: filtered });
-                      }}
+                      onPressItem={_handleSearch}
                     />
                   </View>
                 )}
                 <FlatList
-                  data={activeGroup.filters}
+                  data={activeGroup.key != 'amc' ? activeGroup.filters : filteredList}
                   showsVerticalScrollIndicator={false}
                   bounces={false}
                   overScrollMode="never"

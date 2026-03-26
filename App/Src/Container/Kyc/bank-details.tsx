@@ -339,7 +339,7 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
                   autoFocus={false}
                   onChangeText={(val) => setConfirmAccountNumber(val)}
                   onBlur={() => _onBlurAnimation()}
-                  onFocus={() => _onFocusAnimation('confirmAccountNumber')}
+                  onFocus={() => _onFocusAnimation('confirm_account_number')}
                   autoCompleteType="none"
                   onSubmitEditing={() => ifscCodeRef.current?.focus()}
                 />

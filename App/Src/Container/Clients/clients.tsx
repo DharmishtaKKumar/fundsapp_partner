@@ -6,11 +6,19 @@
  */
 
 import React, { useState } from 'react';
-import { View, StatusBar, ScrollView, ImageBackground, Text, FlatList } from 'react-native';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+  ImageBackground,
+  Text,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // manual import
-import { Styles, COLORS } from '../../../Theme';
+import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
 import { useNavigation } from '@react-navigation/native';
@@ -58,8 +66,9 @@ const CLIENT_LIST = [
 const FUND_FILTERS = [
   {
     id: 1,
-    key: 'sort',
+    key: 'sort_by',
     title: 'Sort by',
+    filterType: 'radio',
     filters: [
       {
         id: 1,
@@ -81,8 +90,9 @@ const FUND_FILTERS = [
   },
   {
     id: 2,
-    key: 'category',
+    key: 'categories',
     title: 'Categories',
+    filterType: 'checkbox',
     filters: [
       {
         id: 1,
@@ -132,6 +142,7 @@ const FUND_FILTERS = [
     id: 3,
     key: 'risk',
     title: 'Risk',
+    filterType: 'checkbox',
     filters: [
       {
         id: 1,
@@ -155,6 +166,7 @@ const FUND_FILTERS = [
     id: 4,
     key: 'amc',
     title: 'AMC',
+    filterType: 'checkbox',
     filters: [
       {
         id: 1,
@@ -208,11 +220,10 @@ export default function Clients(): React.JSX.Element {
     }
   };
 
-  //Function to handle the search
-  const _handleSearch = () => {
-    navigation.navigate('search-fund');
+  // Function - handle add client
+  const _handleAddClient = () => {
+    navigation.navigate('add-client');
   };
-
   //Function to handle the fund filter
   const _handleFundFilter = () => {
     setFundFilterModalStatus(true);
@@ -240,16 +251,39 @@ export default function Clients(): React.JSX.Element {
             overScrollMode={'never'}
           >
             <View style={[Styles.paddingHorizontal16, Styles.paddingTop16, Styles.marginBottom100]}>
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight32,
-                  Styles.rubikRegular,
-                  Styles.colorCynder,
-                ]}
-              >
-                Clients
-              </Text>
+              <View style={[Styles.rowSpaceCenter, Styles.flexOne]}>
+                <Text
+                  style={[
+                    Styles.fontSize16,
+                    Styles.lineHeight32,
+                    Styles.rubikRegular,
+                    Styles.colorCynder,
+                  ]}
+                >
+                  Clients
+                </Text>
+                <TouchableOpacity
+                  activeOpacity={CONSTANTS.activeOpacity}
+                  style={[
+                    Styles.borderWidth2,
+                    Styles.padding8,
+                    Styles.borderColorDarkPrimary,
+                    Styles.borderRadius32,
+                  ]}
+                  onPress={_handleAddClient}
+                >
+                  <Text
+                    style={[
+                      Styles.fontSize10,
+                      Styles.lineHeight10,
+                      Styles.rubicMedium,
+                      Styles.colorCynder,
+                    ]}
+                  >
+                    Add client
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <Text
                 style={[
@@ -267,9 +301,9 @@ export default function Clients(): React.JSX.Element {
                   type={1}
                   placeholder={'Search with name / PAN / Mobile no '}
                   placeholderTextColor={'#B5B5B7'}
-                  editable={false}
+                  editable={true}
                   autoFocus={false}
-                  onPressSearchFundScreen={() => _handleSearch()}
+                  onPressItem={(val) => console.log(val)}
                   onPressFilter={() => _handleFundFilter()}
                 />
               </View>

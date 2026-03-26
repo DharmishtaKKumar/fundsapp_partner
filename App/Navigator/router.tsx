@@ -34,7 +34,7 @@ import { Home } from '../Src/Container/Home';
 import { RiskProfile, RiskProfileLanding, RiskProfileList } from '../Src/Container/RiskProfile';
 import { BasketDetails, GoalDetail, GoalSummary, SetSip } from '../Src/Container/Goals';
 import { FundDetail, SearchFund } from '../Src/Container/Funds';
-import { Clients, ClientDetails } from '../Src/Container/Clients';
+import { Clients, ClientDetails, AddClient } from '../Src/Container/Clients';
 import {
   ConfirmSwitchDetail,
   Investment,
@@ -601,6 +601,13 @@ function SignInStack({ isPan }: { isPan?: boolean }) {
       <Stack.Screen
         name="client-details"
         component={ClientDetails}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-client"
+        component={AddClient}
         options={{
           headerShown: false,
         }}

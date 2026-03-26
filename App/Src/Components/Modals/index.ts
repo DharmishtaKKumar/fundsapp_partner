@@ -30,6 +30,7 @@ import EditProfileDetails from './edit-profile-details';
 import CountriesModal from './countries-modal';
 import AboutRegistrationModal from './about-registration-modal';
 import ShareModal from './share-modal';
+import KycLinkSuccessModal from './kyc-link-success';
 
 export {
   BiometricLoginModal,
@@ -56,4 +57,5 @@ export {
   CountriesModal,
   AboutRegistrationModal,
   ShareModal,
+  KycLinkSuccessModal,
 };

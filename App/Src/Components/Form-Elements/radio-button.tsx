@@ -15,6 +15,7 @@ type RadioGroupProps = {
   data: any;
   label: string;
   selectedItem: number;
+  type: number;
   isMandatory: boolean;
   onSelectItem: (id: number) => void;
 };
@@ -51,7 +52,7 @@ const RadioGroup: React.FC<RadioGroupProps> = (props: RadioGroupProps) => {
       <FlatList
         data={data}
         keyExtractor={(item, index) => `radio-${index}`}
-        horizontal={true}
+        horizontal={props?.type != 2 && true}
         bounces={false}
         scrollEnabled={false}
         overScrollMode={'never'}
@@ -59,11 +60,16 @@ const RadioGroup: React.FC<RadioGroupProps> = (props: RadioGroupProps) => {
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps={'always'}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
+          const isLast = index === data?.length - 1;
           return (
             <TouchableOpacity
               activeOpacity={CONSTANTS.activeOpacity}
-              style={[Styles.rowCenter, Styles.marginRight16]}
+              style={[
+                Styles.rowCenter,
+                Styles.marginRight16,
+                props?.type == 2 && !isLast && Styles.marginBottom4,
+              ]}
               onPress={() => {
                 _handleSelection(item.id);
               }}

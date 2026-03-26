@@ -5,5 +5,6 @@
 
 import Clients from './clients';
 import ClientDetails from './client-details';
+import AddClient from './add-client';
 
-export { Clients, ClientDetails };
+export { Clients, ClientDetails, AddClient };
