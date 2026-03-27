@@ -106,7 +106,7 @@ const KycLinkSuccessModal: React.FC<SuccessProps> = (props: SuccessProps) => {
               </Text>
             </View>
 
-            <PrimaryButton label="Ok" is_regular={true} onPress={() => props?.onPress()} />
+            <PrimaryButton label="Ok" is_regular={true} onPress={_handleOnPress} />
           </View>
         </View>
       </View>

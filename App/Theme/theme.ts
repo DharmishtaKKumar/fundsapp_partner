@@ -790,6 +790,9 @@ export default StyleSheet.create({
   marginTopMinus175: {
     marginTop: -CONSTANTS.Width175,
   },
+  marginTopMinus2: {
+    marginTop: -CONSTANTS.Width2,
+  },
   marginTopMinus4: {
     marginTop: -CONSTANTS.Width4,
   },
@@ -1409,6 +1412,9 @@ export default StyleSheet.create({
   },
   Width76: {
     width: CONSTANTS.Width76,
+  },
+  Width80: {
+    width: CONSTANTS.Width80,
   },
   Width86: {
     width: CONSTANTS.Width86,

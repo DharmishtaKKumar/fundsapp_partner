@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -22,6 +22,7 @@ import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
 import { HeaderTab } from '../../Components/Tabs';
 import { scaleWidth } from '../../../Helper/responsive';
+import BadgeInfoModal from '../../Components/Modals/badge-info';
 
 // Mock data
 const TOP_3 = [
@@ -90,6 +91,17 @@ const BADGES = [
 ];
 
 const LeaderBoard: React.FC = () => {
+  const [badgeInfoModal, setBadgeInfoModal] = useState<boolean>(false);
+
+  // Function - handle badge card
+  const _handleBadge = () => {
+    setBadgeInfoModal(true);
+  };
+
+  const _closeBadgeInfoModal = () => {
+    setBadgeInfoModal(false);
+  };
+
   const _renderLeaderBoardItem = ({ item }: { item: any }) => (
     <View style={[Styles.rowSpaceCenter, Styles.marginBottom16]}>
       <View style={[Styles.rowCenter]}>
@@ -134,6 +146,7 @@ const LeaderBoard: React.FC = () => {
     <TouchableOpacity
       key={badge.id}
       activeOpacity={CONSTANTS.activeOpacity}
+      onPress={_handleBadge}
       style={[
         Styles.marginBottom16,
         Styles.padding16,
@@ -399,6 +412,7 @@ const LeaderBoard: React.FC = () => {
           </ScrollView>
         </ImageBackground>
       </View>
+      {badgeInfoModal && <BadgeInfoModal show={badgeInfoModal} onClose={_closeBadgeInfoModal} />}
     </SafeAreaView>
   );
 };

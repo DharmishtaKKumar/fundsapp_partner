@@ -64,7 +64,6 @@ import {
 } from '../Src/Container/Kyc';
 import {
   AppSettings,
-  BadgeInfo,
   Brochures,
   CampaignDetails,
   Campaigns,
@@ -901,13 +900,6 @@ function SignInStack({ isPan }: { isPan?: boolean }) {
       <Stack.Screen
         name="nfo"
         component={NFO}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="badge-info"
-        component={BadgeInfo}
         options={{
           headerShown: false,
         }}
