@@ -5,8 +5,8 @@
  *   Integrations : null
  *   Version : v1.1
  */
-import React, { useRef } from 'react';
-import { View, TextInputProps, Text, TextInput, TouchableOpacity } from 'react-native';
+import React, { useRef, useState, useEffect } from 'react';
+import { View, TextInputProps, Text, TextInput, TouchableOpacity, Keyboard } from 'react-native';
 import Autocomplete from 'react-native-autocomplete-input';
 import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 import Icon from '../../../Assets/icon';
@@ -17,29 +17,57 @@ type SearchInputProp = {
   editable: boolean;
   autoFocus: boolean;
   onPressItem: (value: string) => void;
-  onPressSearchFundScreen?: boolean;
-  onPressFilter: number;
+  onPressSearchFundScreen?: () => void;
+  onPressFilter?: (val: any) => void;
   placeholder?: string;
   placeholderTextColor?: string;
+  onSubmit?: (val: any) => void;
+  value?: string;
 };
 
 const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
   // useRef variable
-  const searchRef = useRef<any>('');
+  // state for input value
+  const [inputValue, setInputValue] = useState<string>(props.value || '');
+
+  useEffect(() => {
+    if (props.value !== undefined) {
+      setInputValue(props.value);
+    }
+  }, [props.value]);
+  // ref for TextInput
+  const inputRef = useRef<TextInput>(null);
+
+  // Added useEffect to blur input when keyboard is dismissed (e.g. back button)
+  useEffect(() => {
+    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+      inputRef.current?.blur();
+    });
+
+    return () => {
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   //Function to navigate to search fund screen
   const _handleSearchFundScreen = () => {
-    props.onPressSearchFundScreen();
+    if (props.onPressSearchFundScreen) {
+      props.onPressSearchFundScreen();
+    }
   };
 
   // Function - clearing input
   const _handleFilter = () => {
-    props.onPressFilter('');
+    if (props.onPressFilter) {
+      props.onPressFilter('');
+    }
   };
 
   // Function - handle text change
   const _handleText = (value: string) => {
-    searchRef.current = value;
+    if (props.value === undefined) {
+      setInputValue(value);
+    }
     props.onPressItem(value);
   };
 
@@ -50,19 +78,28 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
           Styles.rowCenter,
           Styles.height40,
           props.type == 2 ? [Styles.width190] : Styles.flexOne,
+          props.type == 4 && [
+            Styles.fullWidth,
+            Styles.borderRadius12,
+            Styles.borderWidth2,
+            Styles.borderColorWhite,
+            Styles.backgroundColorWhiteOpacity70,
+            Styles.paddingHorizontal12,
+            Styles.alignItemsCenter,
+          ],
         ]}
       >
         <Icon
           name={'search'}
           size={CONSTANTS.Width17}
           color={COLORS.CYNDER}
-          style={[Styles.marginRight4]}
+          style={[Styles.marginRight6]}
         />
 
         <View style={[Styles.rowSpaceCenter, Styles.flexOne]}>
           {props.editable == true ? (
             <TextInput
-              value={searchRef.current}
+              value={inputValue}
               placeholder={props.placeholder}
               style={[
                 Styles.flexOne,
@@ -75,7 +112,7 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
                 Styles.marginTop1,
                 Styles.marginTop2,
               ]}
-              ref={searchRef}
+              ref={inputRef}
               placeholderTextColor={props.placeholderTextColor}
               selectionColor={COLORS.LAVENDER}
               returnKeyType="done"
@@ -83,6 +120,10 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
               autoFocus={props.autoFocus}
               onChangeText={(val) => {
                 _handleText(val);
+              }}
+              onSubmitEditing={() => {
+                Keyboard.dismiss();
+                inputRef.current?.blur();
               }}
             />
           ) : (
@@ -98,7 +139,7 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
                   Styles.colorDimGray,
                 ]}
               >
-                Search Here “Large Cap Funds
+                Search Here “Large Cap Funds”
               </Text>
             </TouchableOpacity>
           )}
@@ -110,13 +151,13 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
               name={'filter'}
               size={CONSTANTS.Width17}
               color={COLORS.CYNDER}
-              style={[Styles.marginRight4]}
+              // style={[Styles.marginRight4]}
             />
           </TouchableOpacity>
         )}
       </View>
     ),
-    [],
+    [inputValue, props],
   );
 
   return (
@@ -130,7 +171,7 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
       <Autocomplete
         data={[]}
         hideResults={true}
-        value={searchRef.current}
+        value={inputValue}
         autoFocus={props.autoFocus}
         editable={props.editable}
         style={[Styles.height40]}
@@ -139,7 +180,7 @@ const SearchInput: React.FC<SearchInputProp> = (props: SearchInputProp) => {
           Styles.rowSpaceCenter,
           Styles.height40,
           Styles.paddingVertical10,
-          Styles.paddingHorizontal12,
+          props.type == 4 ? Styles.paddingLeft12 : Styles.paddingHorizontal12,
           Styles.borderRadius12,
           Styles.borderWidth1,
           Styles.borderColorWhite,

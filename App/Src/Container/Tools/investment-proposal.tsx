@@ -6,25 +6,17 @@
  */
 
 import React from 'react';
-import {
-  View,
-  StatusBar,
-  ImageBackground,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { View, StatusBar, ImageBackground, FlatList, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // manual import
-import { Styles, COLORS, CONSTANTS } from '../../../Theme';
+import { Styles, COLORS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { FundCard } from '../../Components/Cards';
-import Icon from '../../../Assets/icon';
+import { HeaderTab } from '../../Components/Tabs';
 
 const PERFORMANCE_DATA = [
   {
@@ -85,46 +77,22 @@ export default function InvestmentProposals(): React.JSX.Element {
 
       <View style={[Styles.flexOne, Styles.backgroundColorBalticSea]}>
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
+          <View style={[Styles.padding16]}>
+            <HeaderTab
+              navigationEnabled={true}
+              type={2}
+              screen_name={'Investment proposals'}
+              icon={false}
+            />
+          </View>
           <ScrollView
-            style={[Styles.flexOne, Styles.padding16]}
+            style={[Styles.flexOne, Styles.paddingHorizontal16]}
+            contentContainerStyle={[Styles.paddingBottom50]}
             keyboardShouldPersistTaps={'always'}
             bounces={false}
             showsVerticalScrollIndicator={false}
             overScrollMode={'never'}
           >
-            <View
-              style={[
-                Styles.justifyFlexStart,
-                Styles.rowCenter,
-                Styles.marginBottom16,
-                Styles.paddingVertical6,
-              ]}
-            >
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={_goBack}
-                hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-                style={[Styles.marginRight8]}
-              >
-                <Icon
-                  name={'arrow-right'}
-                  size={CONSTANTS.Width16}
-                  color={COLORS.BLACK}
-                  style={[Styles.transForm180]}
-                />
-              </TouchableOpacity>
-
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight20,
-                  Styles.rubikRegular,
-                  Styles.colorChineseBlack,
-                ]}
-              >
-                Investment proposals
-              </Text>
-            </View>
             <FlatList
               data={PERFORMANCE_DATA}
               bounces={false}

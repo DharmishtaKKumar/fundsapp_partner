@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { LogBox, Platform, View } from 'react-native';
+import { Image, LogBox, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Orientation from 'react-native-orientation-locker';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -13,6 +13,7 @@ import { createStackNavigator, TransitionPresets } from '@react-navigation/stack
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Introduction } from '../Src/Container/Introduction';
 import {
+  ApplicationSubmitted,
   ConfirmEmailPhone,
   RegistrationForm,
   SetPin,
@@ -37,7 +38,6 @@ import { Clients, ClientDetails, InvestmentDetails, AddClient } from '../Src/Con
 import {
   ConfirmSwitchDetail,
   Investment,
-  Portfolio,
   PortfolioDetail,
   SwitchFundDetail,
   SwitchFunds,
@@ -62,7 +62,18 @@ import {
   PersonalInfo,
   SelectBank,
 } from '../Src/Container/Kyc';
-import { AppSettings, PersonalDetails, Profile } from '../Src/Container/Profile';
+import {
+  AppSettings,
+  Brochures,
+  CampaignDetails,
+  Campaigns,
+  CardPreview,
+  DigitalCards,
+  LeaderBoard,
+  NFO,
+  PersonalDetails,
+  Profile,
+} from '../Src/Container/Profile';
 import {
   AboutUs,
   BankMandate,
@@ -105,6 +116,14 @@ import {
   ScoreDetails,
   Tools,
 } from '../Src/Container/Tools';
+import {
+  CommissionTracker,
+  PayoutReports,
+  Reports,
+  RevenueReports,
+  SipAnalysis,
+} from '../Src/Container/Reports';
+import Images from '../Assets/Images';
 export const Icon = createIconSetFromIcoMoon(icoMoonConfig);
 
 // import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -114,19 +133,24 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
 type ToastProps = React.ComponentProps<typeof BaseToast>;
+type CustomToastProps = ToastProps & {
+  props?: {
+    icon?: boolean;
+  };
+};
 
 export const toastConfig = {
   /*
         Overwrite 'success' type,
         by modifying the existing `BaseToast` component
     */
-  success: (props: ToastProps): React.ReactElement => (
+  success: (props: CustomToastProps): React.ReactElement => (
     <View style={Styles.padding16}>
       {props.text1 != undefined && ( // block to avoid unwanted toast while initiating RP SDK. https://github.com/calintamas/react-native-toast-message/issues/428
         <View
           style={[
             Styles.row,
-            { backgroundColor: '#04B488' },
+            { backgroundColor: '#2E8E63' },
             Styles.borderRadius8,
             Styles.margin8,
             Styles.height40,
@@ -142,9 +166,9 @@ export const toastConfig = {
             style={[
               Styles.fullHeight,
               Styles.row,
-              { backgroundColor: 'green', width: scaleWidth(328) },
+              { backgroundColor: '#2E8E63', width: scaleWidth(328) },
               { borderLeftWidth: 0 },
-              Styles.borderRadius8,
+              // Styles.borderRadius8,
             ]}
             contentContainerStyle={[Styles.paddingHorizontal16, Styles.borderRadius8]}
             text1Style={[
@@ -158,12 +182,27 @@ export const toastConfig = {
               },
             ]}
             text1NumberOfLines={10}
+            renderLeadingIcon={() =>
+              props?.props?.icon ? (
+                <View
+                  style={[
+                    Styles.justifyCenter,
+                    Styles.paddingLeft16,
+                    { backgroundColor: '#2E8E63' },
+                    Styles.borderBottomLeftRadius8,
+                    Styles.borderTopLeftRadius8,
+                  ]}
+                >
+                  <Image source={Images.save_folder} style={[Styles.height16, Styles.width16]} />
+                </View>
+              ) : null
+            }
             renderTrailingIcon={() => (
               <View
                 style={[
                   Styles.justifyCenter,
                   Styles.paddingRight16,
-                  { backgroundColor: 'green' },
+                  { backgroundColor: '#2E8E63' },
                   Styles.borderBottomRightRadius8,
                   Styles.borderTopRightRadius8,
                 ]}
@@ -298,8 +337,8 @@ function Tabs() {
         })}
       />
       <Tab.Screen
-        name="portfolio"
-        component={Portfolio}
+        name="reports"
+        component={Reports}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
         })}
@@ -317,7 +356,7 @@ function Tabs() {
 
 interface AuthContextProps {
   logIn: () => void;
-  signIn: () => void;
+  signIn: (isPan?: boolean) => void;
   unlock: () => void;
   lock: () => void;
 }
@@ -363,6 +402,14 @@ function SignUpStack() {
       <Stack.Screen
         name="registration-form"
         component={RegistrationForm}
+        options={{
+          headerShown: false,
+          ...TransitionPresets.SlideFromRightIOS,
+        }}
+      />
+      <Stack.Screen
+        name="application-submitted"
+        component={ApplicationSubmitted}
         options={{
           headerShown: false,
           ...TransitionPresets.SlideFromRightIOS,
@@ -475,9 +522,9 @@ function UnlockStack() {
   );
 }
 
-function SignInStack() {
+function SignInStack({ isPan }: { isPan?: boolean }) {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName={isPan ? 'initial-kyc-step' : 'tabs'}>
       <Stack.Screen
         name="tabs"
         component={Tabs}
@@ -595,6 +642,34 @@ function SignInStack() {
       <Stack.Screen
         name="investment-proposal"
         component={InvestmentProposals}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="revenue-reports"
+        component={RevenueReports}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="payout-reports"
+        component={PayoutReports}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="sip-analysis"
+        component={SipAnalysis}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="commission-tracker"
+        component={CommissionTracker}
         options={{
           headerShown: false,
         }}
@@ -783,6 +858,55 @@ function SignInStack() {
       <Stack.Screen
         name="app-settings"
         component={AppSettings}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="leaderboard"
+        component={LeaderBoard}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="digital-cards"
+        component={DigitalCards}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="card-preview"
+        component={CardPreview}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="campaigns"
+        component={Campaigns}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="campaign-details"
+        component={CampaignDetails}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="brochures"
+        component={Brochures}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="nfo"
+        component={NFO}
         options={{
           headerShown: false,
         }}
@@ -1079,6 +1203,7 @@ const App: React.FC = () => {
             isLoading: false,
             appInstallationStatus: true,
             unlock: true,
+            isPan: action.isPan ?? false,
           };
         case 'SIGN_OUT':
           return {
@@ -1143,11 +1268,11 @@ const App: React.FC = () => {
 
         dispatch({ type: 'UNLOCK', unlock: true, token: refresh_token });
       },
-      signIn: async () => {
+      signIn: async (isPan = false) => {
         console.log('signed in');
 
         const auth_token = await Store.getState().Reducer.ACCESS_TOKEN;
-        dispatch({ type: 'SIGN_IN', token: auth_token });
+        dispatch({ type: 'SIGN_IN', token: auth_token, isPan });
       },
       signOut: async () => {
         try {
@@ -1191,7 +1316,7 @@ const App: React.FC = () => {
               state.userToken == null ? (
                 <SignUpStack />
               ) : (
-                <SignInStack />
+                <SignInStack isPan={state.isPan} />
               )
             ) : (
               <UnlockStack />

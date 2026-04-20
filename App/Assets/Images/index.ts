@@ -94,6 +94,19 @@ const Images = {
   whatsapp: require('./whatsapp.png'),
   mail: require('./mail.png'),
   message: require('./message.png'),
+  rupee: require('./rupee.png'),
+  currency_exchange: require('./currency-exchange.png'),
+  year: require('./year.png'),
+  business: require('./business.png'),
+  save_folder: require('./save-folder.png'),
+  podium: require('./podium.png'),
+  aum: require('./aum.png'),
+  investment: require('./investment.png'),
+  block: require('./block.png'),
+  bell: require('./bell.png'),
+  image: require('./image.png'),
+  card1: require('./card1.png'),
+  success_badge: require('./success-badge.png'),
 };
 
 export default Images;

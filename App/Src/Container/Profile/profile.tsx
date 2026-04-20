@@ -190,16 +190,16 @@ function Profile(): React.JSX.Element {
                     borderWidth: 1,
                   },
                   Styles.marginTop8,
-                  Styles.padding16,
+                  Styles.padding8,
                   Styles.borderRadius16,
                 ]}
               >
                 <ProfileItem
-                  label={'Personal Details'}
+                  label={'Profile Details'}
                   icon={'personal_icon'}
                   navigationId={'personal-details'}
                 />
-                <ProfileItem label={'Nominee'} icon={'user-hexagon'} navigationId={'add-nominee'} />
+                {/* <ProfileItem label={'Nominee'} icon={'user-hexagon'} navigationId={'add-nominee'} /> */}
                 <ProfileItem
                   label={'Banks & Mandate'}
                   icon={'mf-loan'}
@@ -208,51 +208,13 @@ function Profile(): React.JSX.Element {
                 <ProfileItem
                   label={'App Settings'}
                   icon={'settings_icon'}
-                  hideLine={true}
                   navigationId={'app-settings'}
                 />
-              </View>
-
-              <View style={Styles.marginTop16}>
-                <Text
-                  style={[
-                    Styles.rubikRegular,
-                    Styles.fontSize12,
-                    Styles.colorCynder,
-                    Styles.lineHeight16,
-                  ]}
-                >
-                  Investing Essentials
-                </Text>
-              </View>
-              <View
-                style={[
-                  {
-                    backgroundColor: 'rgba(255, 255, 255, 0.43)',
-                    borderColor: 'white',
-                    borderWidth: 1,
-                  },
-                  Styles.marginTop8,
-                  Styles.padding16,
-                  Styles.borderRadius16,
-                ]}
-              >
-                <ProfileItem label={'Orders'} icon={'order_icon'} navigationId={'order-list'} />
                 <ProfileItem
-                  label={'Track & Manage SIPs and SWPs'}
-                  icon={'track'}
-                  navigationId={'track-sip'}
-                />
-                <ProfileItem
-                  label={'Import Mutual Funds'}
-                  icon={'ruppee_icon'}
-                  navigationId={'external-fund'}
-                />
-                <ProfileItem
-                  label={'Manage Risk Profile'}
-                  icon={'speedometer'}
-                  navigationId={'risk-profile-landing'}
+                  label={'Leaderboard & Rewards'}
+                  icon={'settings_icon'}
                   hideLine={true}
+                  navigationId={'leaderboard'}
                 />
               </View>
 
@@ -265,7 +227,7 @@ function Profile(): React.JSX.Element {
                     Styles.lineHeight16,
                   ]}
                 >
-                  Calculator
+                  Marketing Essentials
                 </Text>
               </View>
               <View
@@ -276,25 +238,22 @@ function Profile(): React.JSX.Element {
                     borderWidth: 1,
                   },
                   Styles.marginTop8,
-                  Styles.padding16,
+                  Styles.padding8,
                   Styles.borderRadius16,
                 ]}
               >
+                <ProfileItem label={'Digital cards'} icon={'card'} navigationId={'digital-cards'} />
+                <ProfileItem label={'Campaigns'} icon={'speaker'} navigationId={'campaigns'} />
                 <ProfileItem
-                  label={'SIP Calculator'}
-                  icon={'calculator_icon'}
-                  navigationId={'sip-calculator'}
+                  label={'Banners & Brochures'}
+                  icon={'brochure'}
+                  navigationId={'brochures'}
                 />
                 <ProfileItem
-                  label={'Retirement Calculator'}
-                  icon={'retirement-calculator'}
-                  navigationId={'retirement-calculator'}
-                />
-                <ProfileItem
-                  label={'SWP Calculator'}
-                  icon={'swp-calculator'}
+                  label={'NFO & Market Updates'}
+                  icon={'notes'}
+                  navigationId={'nfo'}
                   hideLine={true}
-                  navigationId={'swp-calculator'}
                 />
               </View>
 
@@ -323,30 +282,26 @@ function Profile(): React.JSX.Element {
                 ]}
               >
                 <ProfileItem label={'App lock (Fingerprint, Face ID)'} icon={'app_lock'} />
-                <ProfileItem label={'Reports'} icon={'report'} navigationId={'report'} />
-                <ProfileItem label={'Refer'} icon={'heart'} />
                 <ProfileItem
                   label={'About Us'}
                   icon={'about_us'}
                   hideLine={true}
                   navigationId={'about-us'}
                 />
-
-                <View style={[Styles.marginTop8, Styles.center]}>
-                  <Text
-                    style={[
-                      Styles.rubikRegular,
-                      Styles.fontSize10,
-                      { color: '#666666' },
-                      Styles.lineHeight16,
-                    ]}
-                  >
-                    aaravkrykl01@gmail.com
-                  </Text>
-                </View>
               </View>
-
-              <View style={[Styles.center, Styles.paddingBottom32, Styles.marginTop16]}>
+              <View style={[Styles.marginTop16, Styles.center]}>
+                <Text
+                  style={[
+                    Styles.rubikRegular,
+                    Styles.fontSize10,
+                    { color: '#666666' },
+                    Styles.lineHeight16,
+                  ]}
+                >
+                  aaravkrykl01@gmail.com
+                </Text>
+              </View>
+              <View style={[Styles.center, Styles.paddingBottom32, Styles.marginTop4]}>
                 <TouchableOpacity
                   activeOpacity={CONSTANTS.activeOpacity}
                   style={[
@@ -369,7 +324,7 @@ function Profile(): React.JSX.Element {
                   </Text>
                 </TouchableOpacity>
 
-                <View style={[Styles.marginTop16]}>
+                <View style={[Styles.marginTop4]}>
                   <Text
                     style={[
                       Styles.rubicRegualr,

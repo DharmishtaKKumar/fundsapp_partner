@@ -27,7 +27,7 @@ type KycStepsProps = {
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
 
-const KYC_STEPS = [
+const STEPS = [
   {
     id: 1,
     name: 'Identity verified',
@@ -35,57 +35,80 @@ const KYC_STEPS = [
   },
   {
     id: 2,
-    name: 'Enter personal details',
-    value: 'Occupation, Income source & more',
-  },
-  {
-    id: 3,
-    name: 'Verify and link your bank',
-    value: 'Link via UPI and Bank details',
-  },
-  {
-    id: 4,
-    name: 'Verify and link nominee',
-    value: 'Add a nominee to your account',
-  },
-  {
-    id: 5,
-    name: 'Verify and link address',
-    value: 'Verify and add your address',
-  },
-];
-const NON_KYC_STEPS = [
-  {
-    id: 1,
-    name: 'Identity verified',
-    value: 'Aarav Krykl',
-  },
-  {
-    id: 2,
-    name: 'Enter personal details',
-    value: 'Occupation, Income source & more',
-  },
-  {
-    id: 3,
-    name: 'Verify and link your bank',
-    value: 'Link via UPI and Bank details',
-  },
-  {
-    id: 4,
-    name: 'Verify and link nominee',
-    value: 'Add a nominee to your account',
-  },
-  {
-    id: 5,
     name: 'Verify address using DigiLocker',
     value: 'Verify and add your address',
   },
   {
-    id: 6,
+    id: 3,
+    name: 'Verify and link your bank',
+    value: 'Link via UPI and Bank details',
+  },
+  {
+    id: 4,
     name: 'E-sign document',
     value: 'Verify and add your address',
   },
 ];
+
+// const KYC_STEPS = [
+//   {
+//     id: 1,
+//     name: 'Identity verified',
+//     value: 'Aarav Krykl',
+//   },
+//   {
+//     id: 2,
+//     name: 'Enter personal details',
+//     value: 'Occupation, Income source & more',
+//   },
+//   {
+//     id: 3,
+//     name: 'Verify and link your bank',
+//     value: 'Link via UPI and Bank details',
+//   },
+//   {
+//     id: 4,
+//     name: 'Verify and link nominee',
+//     value: 'Add a nominee to your account',
+//   },
+//   {
+//     id: 5,
+//     name: 'Verify and link address',
+//     value: 'Verify and add your address',
+//   },
+// ];
+// const NON_KYC_STEPS = [
+//   {
+//     id: 1,
+//     name: 'Identity verified',
+//     value: 'Aarav Krykl',
+//   },
+//   {
+//     id: 2,
+//     name: 'Enter personal details',
+//     value: 'Occupation, Income source & more',
+//   },
+//   {
+//     id: 3,
+//     name: 'Verify and link your bank',
+//     value: 'Link via UPI and Bank details',
+//   },
+//   {
+//     id: 4,
+//     name: 'Verify and link nominee',
+//     value: 'Add a nominee to your account',
+//   },
+//   {
+//     id: 5,
+//     name: 'Verify address using DigiLocker',
+//     value: 'Verify and add your address',
+//   },
+//   {
+//     id: 6,
+//     name: 'E-sign document',
+//     value: 'Verify and add your address',
+//   },
+// ];
 const KycSteps: React.FC = (props: KycStepsProps) => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
@@ -100,6 +123,7 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
 
   useEffect(() => {
     setCurrentStep(props.route.params.current_step);
+    console.log('current step:::', props.route.params.current_step);
   }, [props?.route?.params.current_step]);
 
   // handing go back
@@ -107,34 +131,61 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
     navigation.goBack();
   };
 
+  // // Function to handle the primary button
+  // async function _handlePrimaryButton() {
+  //   setApiLoading(true);
+
+  //   if (currentStep == 2) {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       navigation.navigate('personal', {
+  //         is_kycComplaint: isKycComplaint,
+  //       });
+  //     }, 300);
+  //   } else if (currentStep == 3) {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       navigation.navigate('link-bank', {
+  //         is_kycComplaint: isKycComplaint,
+  //       });
+  //     }, 300);
+  //   } else if (currentStep == 4) {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       navigation.navigate('add-nominee', {
+  //         nominee_id_number: null,
+  //         is_kycComplaint: isKycComplaint,
+  //         manage_nominee: false,
+  //       });
+  //     }, 300);
+  //   } else if (currentStep == 5) {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       if (isKycComplaint == true) {
+  //         navigation.navigate('digi-locker', {
+  //           is_kycComplaint: isKycComplaint,
+  //         });
+  //       } else {
+  //         navigation.navigate('add-address', {
+  //           is_kycComplaint: isKycComplaint,
+  //         });
+  //       }
+  //     }, 300);
+  //   } else if (currentStep == 6) {
+  //     setApiLoading(false);
+  //     if (isKycComplaint == true) {
+  //       navigation.navigate('e-sign', {
+  //         is_kycComplaint: isKycComplaint,
+  //       });
+  //     }
+  //   }
+  // }
+
   // Function to handle the primary button
   async function _handlePrimaryButton() {
     setApiLoading(true);
 
     if (currentStep == 2) {
-      setTimeout(() => {
-        setApiLoading(false);
-        navigation.navigate('personal', {
-          is_kycComplaint: isKycComplaint,
-        });
-      }, 300);
-    } else if (currentStep == 3) {
-      setTimeout(() => {
-        setApiLoading(false);
-        navigation.navigate('link-bank', {
-          is_kycComplaint: isKycComplaint,
-        });
-      }, 300);
-    } else if (currentStep == 4) {
-      setTimeout(() => {
-        setApiLoading(false);
-        navigation.navigate('add-nominee', {
-          nominee_id_number: null,
-          is_kycComplaint: isKycComplaint,
-          manage_nominee: false,
-        });
-      }, 300);
-    } else if (currentStep == 5) {
       setTimeout(() => {
         setApiLoading(false);
         if (isKycComplaint == true) {
@@ -147,7 +198,14 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
           });
         }
       }, 300);
-    } else if (currentStep == 6) {
+    } else if (currentStep == 3) {
+      setTimeout(() => {
+        setApiLoading(false);
+        navigation.navigate('link-bank', {
+          is_kycComplaint: isKycComplaint,
+        });
+      }, 300);
+    } else if (currentStep == 4) {
       setApiLoading(false);
       if (isKycComplaint == true) {
         navigation.navigate('e-sign', {
@@ -216,7 +274,7 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
               </Text>
 
               <View style={[Styles.paddingTop16]}>
-                {(isKycComplaint ? NON_KYC_STEPS : KYC_STEPS).map((item, index) => {
+                {STEPS.map((item, index) => {
                   return (
                     <View
                       key={index}

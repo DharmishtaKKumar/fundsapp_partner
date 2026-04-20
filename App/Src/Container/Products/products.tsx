@@ -383,6 +383,7 @@ export default function Products(): React.JSX.Element {
                   placeholderTextColor={'#B5B5B7'}
                   editable={true}
                   autoFocus={false}
+                  onPressItem={(val) => console.log(val)}
                   onPressFilter={() => _handleFundFilter()}
                 />
               </View>
@@ -393,6 +394,7 @@ export default function Products(): React.JSX.Element {
                 overScrollMode="never"
                 keyboardShouldPersistTaps="always"
                 showsVerticalScrollIndicator={false}
+                contentContainerStyle={[Styles.paddingBottom50]}
                 keyExtractor={(item, index) => `key-${index}`}
                 // style={Styles.flexGrowOne}
                 renderItem={({ item }) => {

@@ -294,9 +294,7 @@ const AddNominee: React.FC = () => {
                           </Text>
                           <Icon
                             name={
-                              selectedNomineeId == item.id
-                                ? 'selected-circle'
-                                : 'un-selected-circle'
+                              selectedNomineeId == item.id ? 'selected-circle' : 'unselected-radio'
                             }
                             size={CONSTANTS.Width20}
                             color={

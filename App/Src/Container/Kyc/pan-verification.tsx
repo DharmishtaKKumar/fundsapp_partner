@@ -181,7 +181,7 @@ export default function PanVerification(): React.JSX.Element {
                     Styles.fontSize14,
                     Styles.lineHeight20,
                     Styles.rubikRegular,
-                    Styles.colorIronSideGrey,
+                    Styles.colorGraniteGray,
                   ]}
                 >
                   This helps verify your identity for KYC compliance.
@@ -215,7 +215,7 @@ export default function PanVerification(): React.JSX.Element {
 
               <View style={[Styles.paddingTop16]}>
                 <CustomDatePicker
-                  label="Date of birth"
+                  label="Add your date of birth"
                   isMandatory={true}
                   error={dobError}
                   value={dob}
@@ -230,9 +230,10 @@ export default function PanVerification(): React.JSX.Element {
             <PrimaryButton
               loading={apiLoading}
               type={2}
-              disabled={false}
+              disabled={apiLoading || !panNumber || !dob}
               onPress={() => _handlePrimaryButton()}
-              label={'Complete your KYC'}
+              is_regular={true}
+              label={'Continue'}
             />
           </View>
         </ImageBackground>
@@ -249,4 +250,3 @@ export default function PanVerification(): React.JSX.Element {
     </SafeAreaView>
   );
 }
-export default PanVerification;

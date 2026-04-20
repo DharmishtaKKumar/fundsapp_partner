@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Styles } from '../../../Theme';
 import Images from '../../../Assets/Images';
 import HeaderTab from '../../Components/Tabs/header-tab';
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation } from '@react-navigation/native';
 import { OtpInput } from '../../Components/TextInputs';
 import { PrimaryButton } from '../../Components/Buttons';
 import { Keyboard } from 'react-native';
@@ -20,8 +20,23 @@ import { Service } from '../../../Service';
 import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import { AuthContext } from '../../../Navigator/router';
+import { StackNavigationProp } from '@react-navigation/stack';
 
-const VerifyOtp: React.FC = (props) => {
+type RootStackParamList = {
+  'create-pin': { refresh_token: string };
+};
+
+type NavigationType = StackNavigationProp<RootStackParamList>;
+
+// Define the type for navigation props
+type VerifyOtpRouteProp = RouteProp<any, any>; // Adjust according to your navigation setup
+
+// Define the type for component props
+type VerifyOtpRouteProps = {
+  route: VerifyOtpRouteProp;
+};
+
+const VerifyOtp: React.FC<VerifyOtpRouteProps> = (props: VerifyOtpRouteProps) => {
   // navigation variable
   const navigation = useNavigation<NavigationType>();
 
@@ -31,6 +46,7 @@ const VerifyOtp: React.FC = (props) => {
   const OtpRef = useRef<{ clear: () => void; focus: () => void; blur: () => void } | null>(null);
 
   // useStates declarations
+  const [loginType] = useState<string>(props?.route?.params?.loginType);
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [otp, setOtp] = useState<string>('');
   const [otpError, setOtpError] = useState<string>('');
@@ -100,6 +116,7 @@ const VerifyOtp: React.FC = (props) => {
         token: 'temp_token',
         type: '',
         temp_token: 'temp_token',
+        loginType: loginType,
       });
     } else {
       setApiLoading(false);
@@ -131,6 +148,7 @@ const VerifyOtp: React.FC = (props) => {
               token: response?.data?.refresh_token,
               type: params?.otp_type,
               temp_token: response?.data?.temp_token,
+              loginType: loginType,
             });
           } else {
             navigation.popToTop();
@@ -141,6 +159,7 @@ const VerifyOtp: React.FC = (props) => {
           navigation.replace('set-pin', {
             token: response?.data?.refresh_token,
             type: params?.otp_type,
+            loginType: loginType,
           });
         }
       } else {

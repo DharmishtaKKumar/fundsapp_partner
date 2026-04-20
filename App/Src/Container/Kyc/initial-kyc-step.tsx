@@ -197,7 +197,8 @@ export default function InitialKycStep(): React.JSX.Element {
               type={2}
               disabled={false}
               onPress={() => _handlePrimaryButton()}
-              label={'Complete your KYC'}
+              is_regular={true}
+              label={'Continue'}
             />
           </View>
         </ImageBackground>
@@ -205,4 +206,3 @@ export default function InitialKycStep(): React.JSX.Element {
     </SafeAreaView>
   );
 }
-export default InitialKycStep;

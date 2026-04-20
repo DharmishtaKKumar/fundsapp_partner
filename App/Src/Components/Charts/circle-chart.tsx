@@ -12,9 +12,10 @@ import { Styles } from '../../../Theme';
 // Define props type
 type CircleChartProps = {
   data: { value: number; color: string; text?: string }[];
+  type: number;
 };
 
-const CircleChart: React.FC<CircleChartProps> = ({ data }) => {
+const CircleChart: React.FC<CircleChartProps> = ({ data, type }) => {
   return (
     <View style={[Styles.flexOne, Styles.justifyCenter, Styles.alignItemsCenter]}>
       <PieChart
@@ -23,8 +24,8 @@ const CircleChart: React.FC<CircleChartProps> = ({ data }) => {
         isRound={true}
         donut
         textColor="#000"
-        radius={50}
-        innerRadius={30}
+        radius={type == 2 ? 60 : 50}
+        innerRadius={type == 2 ? 35 : 30}
       />
     </View>
   );

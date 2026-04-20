@@ -55,7 +55,8 @@ const ConfirmPan: React.FC = () => {
     if (type == 1) {
       setTimeout(() => {
         setApiLoading(false);
-        setKycVerifiedStatus(true);
+        // setKycVerifiedStatus(true);
+        navigation.navigate('kyc-steps', { current_step: 2 });
       }, 300);
     } else {
       setTimeout(() => {
@@ -161,6 +162,7 @@ const ConfirmPan: React.FC = () => {
               loading={apiLoading}
               type={2}
               disabled={false}
+              is_regular={true}
               onPress={() => _handlePrimaryButton(1)}
               label={'Continue'}
             />

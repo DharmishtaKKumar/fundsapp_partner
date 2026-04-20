@@ -41,7 +41,10 @@ const KycComplete: React.FC = () => {
 
   //Function to handle the home page navigation
   const _handleHomePage = () => {
-    navigation.popToTop();
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'tabs' }],
+    });
   };
 
   return (

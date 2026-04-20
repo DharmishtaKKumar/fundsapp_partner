@@ -10,5 +10,6 @@ import BarAreaChart from './bar-chart';
 import CircleChart from './circle-chart';
 import lineChart from './line-chart';
 import ProgressBar from './progress-bar';
+import TwoLineChart from './two-line-chart';
 
-export { AreaChart, BarAreaChart, CircleChart, lineChart, ProgressBar };
+export { AreaChart, BarAreaChart, CircleChart, lineChart, ProgressBar, TwoLineChart };

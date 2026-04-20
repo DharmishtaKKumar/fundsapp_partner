@@ -54,15 +54,20 @@ const HeaderTab: React.FC<HeaderTabProp> = (props: HeaderTabProp) => {
             onPress={_goBack}
             hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
             disabled={backButtonRef.current}
-            style={[props.screen_name != null && Styles.marginRight8]}
+            style={[props.screen_name != null && Styles.marginRight16]}
           >
-            <Icon name={'arrow-left'} size={CONSTANTS.Width24} color={COLORS.BLACK} />
+            <Icon
+              name={'arrow-right'}
+              size={CONSTANTS.Width16}
+              color={COLORS.BLACK}
+              style={[Styles.transForm180]}
+            />
           </TouchableOpacity>
 
           {props.screen_name != null && (
             <Text
               style={[
-                Styles.fontSize14,
+                props?.type == 2 ? Styles.fontSize16 : Styles.fontSize14,
                 Styles.lineHeight20,
                 Styles.rubikRegular,
                 Styles.colorCynder,

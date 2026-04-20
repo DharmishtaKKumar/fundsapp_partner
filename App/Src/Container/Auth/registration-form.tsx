@@ -3,10 +3,9 @@
  * Author URI : https://evoqins.com
  * Version : v1.0
  */
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, ImageBackground, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 import { Styles } from '../../../Theme';
 import { COLORS, CONSTANTS } from '../../../Theme';
@@ -17,10 +16,20 @@ import { PrimaryButton } from '../../Components/Buttons';
 import { AboutRegistrationModal } from '../../Components/Modals';
 import { myEdges } from '../../../Helper/type-models';
 import { Statusbar } from '../../Components/StatusBar';
-import { AuthContext } from '../../../Navigator/router';
+// import { AuthContext } from '../../../Navigator/router';
+import { RouteProp, useNavigation } from '@react-navigation/native';
 
-const RegistrationForm: React.FC = () => {
+// Define the type for navigation props
+type RegistrationRouteProp = RouteProp<any, any>; // Adjust according to your navigation setup
+
+// Define the type for component props
+type RegistrationRouteProps = {
+  route: RegistrationRouteProp;
+};
+
+const RegistrationForm: React.FC<RegistrationRouteProps> = (props: RegistrationRouteProps) => {
   const navigation = useNavigation();
+  const [loginType] = useState<string>(props?.route?.params?.loginType);
   const [focusId, setFocusId] = useState<string>('');
   const [arnNumber, setArnNumber] = useState('');
   const [euin, setEuin] = useState('');
@@ -38,7 +47,7 @@ const RegistrationForm: React.FC = () => {
 
   const _onBlurAnimation = () => setFocusId('');
   const _onFocusAnimation = (val: string) => setFocusId(val);
-  const { signIn } = useContext(AuthContext);
+  // const { signIn } = useContext(AuthContext);
 
   const isFormValid =
     arnNumber.trim().length >= 1 &&
@@ -89,7 +98,8 @@ const RegistrationForm: React.FC = () => {
   const _handleContinue = () => {
     if (!_validate()) return;
     // setShowAboutModal(true);
-    signIn();
+    // signIn();
+    navigation.navigate('application-submitted', { loginType: loginType });
   };
 
   const inputProps = {
