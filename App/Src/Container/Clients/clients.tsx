@@ -6,11 +6,19 @@
  */
 
 import React, { useState } from 'react';
-import { View, StatusBar, ScrollView, ImageBackground, Text, FlatList } from 'react-native';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+  ImageBackground,
+  Text,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // manual import
-import { Styles, COLORS } from '../../../Theme';
+import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
 import { useNavigation } from '@react-navigation/native';
@@ -208,6 +216,10 @@ export default function Clients(): React.JSX.Element {
     }
   };
 
+  const _handleAddClient = () => {
+    (navigation as any).navigate('add-client');
+  };
+
   //Function to handle the search
   const _handleSearch = () => {
     navigation.navigate('search-fund');
@@ -240,27 +252,52 @@ export default function Clients(): React.JSX.Element {
             overScrollMode={'never'}
           >
             <View style={[Styles.paddingHorizontal16, Styles.paddingTop16, Styles.marginBottom100]}>
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight32,
-                  Styles.rubikRegular,
-                  Styles.colorCynder,
-                ]}
-              >
-                Clients
-              </Text>
-
-              <Text
-                style={[
-                  Styles.fontSize14,
-                  Styles.lineHeight20,
-                  Styles.rubicLight,
-                  Styles.colorCynder,
-                ]}
-              >
-                Track, onboard, and support clients
-              </Text>
+              <View style={[Styles.rowSpaceCenter, Styles.alignItemsCenter]}>
+                <View>
+                  <Text
+                    style={[
+                      Styles.fontSize16,
+                      Styles.lineHeight32,
+                      Styles.rubikRegular,
+                      Styles.colorCynder,
+                    ]}
+                  >
+                    Clients
+                  </Text>
+                  <Text
+                    style={[
+                      Styles.fontSize14,
+                      Styles.lineHeight20,
+                      Styles.rubicLight,
+                      Styles.colorCynder,
+                    ]}
+                  >
+                    Track, onboard, and support clients
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  activeOpacity={CONSTANTS.activeOpacity}
+                  onPress={_handleAddClient}
+                  style={[
+                    Styles.paddingVertical8,
+                    Styles.paddingHorizontal16,
+                    Styles.borderRadius32,
+                    Styles.borderWidth1,
+                    Styles.borderColorPrimary,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      Styles.rubikMedium,
+                      Styles.fontSize12,
+                      Styles.lineHeight16,
+                      Styles.colorPrimary,
+                    ]}
+                  >
+                    Add client
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
               <View style={[Styles.marginTop16, Styles.marginBottom16]}>
                 <SearchInput

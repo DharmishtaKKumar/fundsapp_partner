@@ -12,6 +12,7 @@ import {
   Text,
   TouchableOpacity,
   Image,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -19,6 +20,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 
 import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
+import { scaleWidth } from '../../../Helper/responsive';
 import Images from '../../../Assets/Images';
 import Icon from '../../../Assets/icon';
 import { Icon as IcoMoonIcon } from '../../../Navigator/router';
@@ -267,6 +269,137 @@ type SipCardItem = {
   nextSipDate: string;
 };
 
+// Investments with goals tab data
+type GoalInvestmentItem = {
+  id: number;
+  image: any;
+  name: string;
+  targetAmount: string;
+  currentValue: string;
+  investedValue: string;
+  xirrReturns: string;
+  absoluteReturns: string;
+  isProfit: boolean;
+};
+
+const GOAL_INVESTMENTS: GoalInvestmentItem[] = [
+  {
+    id: 1,
+    image: Images.house,
+    name: 'Dream House',
+    targetAmount: '₹1 L',
+    currentValue: '₹1.4 L',
+    investedValue: '₹1 L',
+    xirrReturns: '₹70,000',
+    absoluteReturns: '+20.16%',
+    isProfit: true,
+  },
+  {
+    id: 2,
+    image: Images.custom,
+    name: 'Dream Car',
+    targetAmount: '₹5 L',
+    currentValue: '₹3.2 L',
+    investedValue: '₹2.5 L',
+    xirrReturns: '₹70,000',
+    absoluteReturns: '+28.00%',
+    isProfit: true,
+  },
+  {
+    id: 3,
+    image: Images.house,
+    name: 'Retirement Fund',
+    targetAmount: '₹10 L',
+    currentValue: '₹4.5 L',
+    investedValue: '₹5 L',
+    xirrReturns: '-₹50,000',
+    absoluteReturns: '-10.00%',
+    isProfit: false,
+  },
+];
+
+// Risk assessment edit log data
+type RiskEditLogItem = {
+  id: number;
+  editedOn: string;
+  question: string;
+  currentValue: string;
+  previousValue: string;
+};
+
+const RISK_EDIT_LOGS: RiskEditLogItem[] = [
+  {
+    id: 1,
+    editedOn: '23 Jun 2024',
+    question: 'How experienced are you with investing?',
+    currentValue: 'New to investing',
+    previousValue: 'Some experience (1 to 3 years)',
+  },
+  {
+    id: 2,
+    editedOn: '15 Mar 2024',
+    question: 'How comfortable are you with risk for higher returns?',
+    currentValue: 'Low risk',
+    previousValue: 'Moderate risk',
+  },
+  {
+    id: 3,
+    editedOn: '02 Jan 2024',
+    question: 'How many people rely on you for financial support?',
+    currentValue: '2 to 4 people',
+    previousValue: '1 person',
+  },
+];
+
+// Standalone investments tab data
+type StandaloneInvestmentItem = {
+  id: number;
+  image: any;
+  name: string;
+  invest_type: string;
+  currentValue: string;
+  investedValue: string;
+  xirrReturns: string;
+  absoluteReturns: string;
+  isProfit: boolean;
+};
+
+const STANDALONE_INVESTMENTS: StandaloneInvestmentItem[] = [
+  {
+    id: 1,
+    image: Images.icici,
+    name: 'ICICI Prudential Large Cap Fund Direct Growth',
+    invest_type: 'SIP',
+    currentValue: '₹1.4 L',
+    investedValue: '₹1 L',
+    xirrReturns: '₹70,000',
+    absoluteReturns: '+20.16%',
+    isProfit: true,
+  },
+  {
+    id: 2,
+    image: Images.parag,
+    name: 'Parag Parikh Flexi Cap Fund Direct Growth',
+    invest_type: 'LUMPSUM',
+    currentValue: '₹2.1 L',
+    investedValue: '₹1.5 L',
+    xirrReturns: '₹60,000',
+    absoluteReturns: '+40.00%',
+    isProfit: true,
+  },
+  {
+    id: 3,
+    image: Images.bandhan,
+    name: 'Bandhan Small Cap Fund Direct Growth',
+    invest_type: 'SIP',
+    currentValue: '₹90,000',
+    investedValue: '₹1 L',
+    xirrReturns: '-₹10,000',
+    absoluteReturns: '-10.00%',
+    isProfit: false,
+  },
+];
+
 const CLIENT_SIP_FUNDS: SipCardItem[] = [
   {
     id: 1,
@@ -322,6 +455,18 @@ function ClientDetails(): React.JSX.Element {
   const _onMenu = () => {};
   const _handleOrderDetail = () => navigation.navigate('order-detail', { sub_order_list: true });
   const _handleSipFund = (id: number) => navigation.navigate('fund-details', { id });
+  const _handleGoalInvestment = (item: GoalInvestmentItem) =>
+    (navigation as any).navigate('investment-details', {
+      goal: {
+        id: item.id,
+        image: item.image,
+        name: item.name,
+        investedValue: item.investedValue,
+        currentValue: item.currentValue,
+        xirrValue: item.absoluteReturns,
+        isProfit: item.isProfit,
+      },
+    });
 
   // Same as order-list.tsx - OrderInfo for order card rows
   const OrderInfo = (data: { title: string; value: string; status?: boolean; end?: boolean }) => (
@@ -836,13 +981,693 @@ function ClientDetails(): React.JSX.Element {
                   ))}
                 </View>
               )}
+              {activeTab === 'Investments with goals' && (
+                <FlatList
+                  data={GOAL_INVESTMENTS}
+                  keyExtractor={(item) => item.id.toString()}
+                  scrollEnabled={false}
+                  contentContainerStyle={[Styles.marginTop16, Styles.marginBottom40]}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      activeOpacity={CONSTANTS.activeOpacity}
+                      onPress={() => _handleGoalInvestment(item)}
+                      style={[Styles.marginTop16]}
+                    >
+                      <ImageBackground
+                        source={Images.blur_bg}
+                        style={[
+                          Styles.padding8,
+                          Styles.borderRadius16,
+                          Styles.borderWidth1,
+                          Styles.borderColorWhite,
+                          Styles.overFlow,
+                        ]}
+                        imageStyle={[Styles.borderRadius16] as any}
+                      >
+                        {/* Top: icon + goal name + arrow */}
+                        <View
+                          style={[
+                            Styles.rowCenter,
+                            Styles.spaceBetween,
+                            Styles.borderWidth1,
+                            Styles.borderColorWhite,
+                            Styles.backgroundColorGreyOpacity50,
+                            Styles.padding12,
+                            Styles.borderRadius12,
+                          ]}
+                        >
+                          <View style={[Styles.rowCenter]}>
+                            <Image
+                              source={item.image}
+                              resizeMode="contain"
+                              style={[Styles.heightWidth24, Styles.marginRight8] as any}
+                            />
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {item.name}
+                            </Text>
+                          </View>
+                          <Icon
+                            name="arrow-left"
+                            size={CONSTANTS.Width16}
+                            color={COLORS.PRIMARY_COLOR}
+                            style={[Styles.transForm180]}
+                          />
+                        </View>
+
+                        {/* Target amount & Current */}
+                        <View
+                          style={[
+                            Styles.row,
+                            Styles.spaceBetween,
+                            Styles.marginTop16,
+                            Styles.paddingTop12,
+                            { borderTopWidth: 1, borderTopColor: '#EEEEEE' },
+                          ]}
+                        >
+                          <View>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              Target amount
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                                Styles.marginTop4,
+                              ]}
+                            >
+                              {item.targetAmount}
+                            </Text>
+                          </View>
+                          <View style={[Styles.alignItemsFlexEnd]}>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              Current
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                                Styles.marginTop4,
+                              ]}
+                            >
+                              {item.currentValue}
+                            </Text>
+                          </View>
+                        </View>
+
+                        {/* Invested & XIRR returns */}
+                        <View style={[Styles.row, Styles.spaceBetween, Styles.marginTop12]}>
+                          <View>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              Invested
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                                Styles.marginTop4,
+                              ]}
+                            >
+                              {item.investedValue}
+                            </Text>
+                          </View>
+                          <View style={[Styles.alignItemsFlexEnd]}>
+                            <Text
+                              style={[
+                                Styles.rubikRegular,
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.colorIronSideGrey,
+                              ]}
+                            >
+                              XIRR returns
+                            </Text>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.marginTop4,
+                                item.isProfit ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                              ]}
+                            >
+                              {item.xirrReturns}
+                            </Text>
+                          </View>
+                        </View>
+
+                        {/* Absolute returns */}
+                        <View style={[Styles.marginTop12]}>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Absolute returns
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.marginTop4,
+                              item.isProfit ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                            ]}
+                          >
+                            {item.absoluteReturns}
+                          </Text>
+                        </View>
+                      </ImageBackground>
+                    </TouchableOpacity>
+                  )}
+                />
+              )}
+
+              {activeTab === 'Standalone investments ' && (
+                <FlatList
+                  data={STANDALONE_INVESTMENTS}
+                  keyExtractor={(item) => item.id.toString()}
+                  scrollEnabled={false}
+                  contentContainerStyle={[Styles.marginTop16, Styles.marginBottom40]}
+                  renderItem={({ item }) => (
+                    <ImageBackground
+                      source={Images.blur_bg}
+                      style={[
+                        Styles.padding8,
+                        Styles.borderRadius16,
+                        Styles.borderWidth1,
+                        Styles.borderColorWhite,
+                        Styles.overFlow,
+                        Styles.marginTop16,
+                      ]}
+                      imageStyle={[Styles.borderRadius16] as any}
+                    >
+                      {/* Top: icon + fund name + type badge */}
+                      <View
+                        style={[
+                          Styles.rowCenter,
+                          Styles.spaceBetween,
+                          Styles.borderWidth1,
+                          Styles.borderColorWhite,
+                          Styles.backgroundColorGreyOpacity50,
+                          Styles.padding12,
+                          Styles.borderRadius12,
+                        ]}
+                      >
+                        <View style={[Styles.rowCenter, Styles.flexOne]}>
+                          <View
+                            style={[
+                              Styles.heightWidth40,
+                              Styles.borderRadius8,
+                              Styles.center,
+                              { backgroundColor: '#1E3A52' },
+                            ]}
+                          >
+                            <Image
+                              source={item.image}
+                              resizeMode="contain"
+                              style={[Styles.heightWidth24]}
+                            />
+                          </View>
+                          <View style={[Styles.flexOne, Styles.marginLeft12, Styles.marginRight8]}>
+                            <Text
+                              style={[
+                                Styles.rubikMedium,
+                                Styles.fontSize14,
+                                Styles.lineHeight20,
+                                Styles.colorCynder,
+                              ]}
+                              numberOfLines={2}
+                            >
+                              {item.name}
+                            </Text>
+                          </View>
+                        </View>
+                        <View
+                          style={[
+                            Styles.paddingVertical4,
+                            Styles.paddingHorizontal8,
+                            Styles.backgroundColorPrimaryOpacity30,
+                            Styles.borderRadius16,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              Styles.fontSize10,
+                              Styles.lineHeight12,
+                              Styles.rubikRegular,
+                              Styles.colorPrimary,
+                            ]}
+                          >
+                            {item.invest_type}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Current & Invested */}
+                      <View
+                        style={[
+                          Styles.row,
+                          Styles.spaceBetween,
+                          Styles.marginTop16,
+                          Styles.paddingTop12,
+                          { borderTopWidth: 1, borderTopColor: '#EEEEEE' },
+                        ]}
+                      >
+                        <View>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Current
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.currentValue}
+                          </Text>
+                        </View>
+                        <View style={[Styles.alignItemsFlexEnd]}>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Invested
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.investedValue}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* XIRR returns & Absolute returns */}
+                      <View style={[Styles.row, Styles.spaceBetween, Styles.marginTop12]}>
+                        <View>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            XIRR returns
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.marginTop4,
+                              item.isProfit ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                            ]}
+                          >
+                            {item.xirrReturns}
+                          </Text>
+                        </View>
+                        <View style={[Styles.alignItemsFlexEnd]}>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Absolute returns
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.marginTop4,
+                              item.isProfit ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                            ]}
+                          >
+                            {item.absoluteReturns}
+                          </Text>
+                        </View>
+                      </View>
+                    </ImageBackground>
+                  )}
+                />
+              )}
+
               {activeTab === 'Risk profile' && (
-                <View
-                  style={[Styles.flexOne, Styles.center, Styles.marginTop40, Styles.marginBottom40]}
-                >
-                  <Text style={[Styles.rubikRegular, Styles.fontSize14, Styles.colorIronSideGrey]}>
-                    No risk profile data available
+                <View style={[Styles.marginTop16, Styles.marginBottom40]}>
+                  <View style={[Styles.center]}>
+                    <ImageBackground
+                      source={Images.rp_chart7}
+                      resizeMode="contain"
+                      style={[
+                        Styles.riskProfileImage,
+                        Styles.spaceBetween,
+                        Styles.padding16,
+                        Styles.borderRadius32,
+                        {
+                          backgroundColor: 'rgba(255, 255, 255, 0.43)',
+                          borderWidth: scaleWidth(1),
+                          borderColor: 'white',
+                        },
+                      ]}
+                    >
+                      <View style={[Styles.center]}>
+                        <Text
+                          style={[Styles.rubicRegualr, Styles.fontSize16, { color: '#151515' }]}
+                        >
+                          Your Investment Score
+                        </Text>
+                      </View>
+
+                      <View style={[Styles.center]}>
+                        <Text
+                          style={[
+                            Styles.rubicMedium,
+                            { color: '#151515', fontSize: scaleWidth(40) },
+                          ]}
+                        >
+                          7
+                        </Text>
+                        <Text
+                          style={[
+                            Styles.RubicBold,
+                            { color: '#F76900', marginRight: 4 },
+                            Styles.fontSize24,
+                          ]}
+                        >
+                          Aggressive
+                        </Text>
+                      </View>
+                    </ImageBackground>
+                  </View>
+
+                  {/* Risk assessment details */}
+                  <Text
+                    style={[
+                      Styles.rubikMedium,
+                      Styles.fontSize16,
+                      Styles.lineHeight24,
+                      Styles.colorCynder,
+                      Styles.marginTop24,
+                    ]}
+                  >
+                    Risk assessment details
                   </Text>
+                  <View
+                    style={[
+                      Styles.marginTop12,
+                      Styles.padding16,
+                      Styles.borderRadius16,
+                      {
+                        backgroundColor: 'rgba(235, 235, 245, 0.35)',
+                        borderWidth: 1,
+                        borderColor: '#EEEEEE',
+                      },
+                    ]}
+                  >
+                    {/* Q1 */}
+                    <View
+                      style={[
+                        Styles.paddingVertical12,
+                        { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          Styles.rubikRegular,
+                          Styles.fontSize12,
+                          Styles.lineHeight16,
+                          Styles.colorIronSideGrey,
+                        ]}
+                      >
+                        How experienced are you with investing?
+                      </Text>
+                      <Text
+                        style={[
+                          Styles.rubikMedium,
+                          Styles.fontSize14,
+                          Styles.lineHeight20,
+                          Styles.colorCynder,
+                          Styles.marginTop4,
+                        ]}
+                      >
+                        New to investing
+                      </Text>
+                    </View>
+                    {/* Q2 */}
+                    <View
+                      style={[
+                        Styles.paddingVertical12,
+                        { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          Styles.rubikRegular,
+                          Styles.fontSize12,
+                          Styles.lineHeight16,
+                          Styles.colorIronSideGrey,
+                        ]}
+                      >
+                        How comfortable are you with risk for higher returns?
+                      </Text>
+                      <Text
+                        style={[
+                          Styles.rubikMedium,
+                          Styles.fontSize14,
+                          Styles.lineHeight20,
+                          Styles.colorCynder,
+                          Styles.marginTop4,
+                        ]}
+                      >
+                        Low risk
+                      </Text>
+                    </View>
+                    {/* Q3 */}
+                    <View style={[Styles.paddingVertical12]}>
+                      <Text
+                        style={[
+                          Styles.rubikRegular,
+                          Styles.fontSize12,
+                          Styles.lineHeight16,
+                          Styles.colorIronSideGrey,
+                        ]}
+                      >
+                        How many people rely on you for financial support?
+                      </Text>
+                      <Text
+                        style={[
+                          Styles.rubikMedium,
+                          Styles.fontSize14,
+                          Styles.lineHeight20,
+                          Styles.colorCynder,
+                          Styles.marginTop4,
+                        ]}
+                      >
+                        2 to 4 people
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Risk assessment edit log */}
+                  <Text
+                    style={[
+                      Styles.rubikMedium,
+                      Styles.fontSize16,
+                      Styles.lineHeight24,
+                      Styles.colorCynder,
+                      Styles.marginTop24,
+                    ]}
+                  >
+                    Risk assessment edit log
+                  </Text>
+                  <FlatList
+                    data={RISK_EDIT_LOGS}
+                    keyExtractor={(item) => item.id.toString()}
+                    scrollEnabled={false}
+                    renderItem={({ item }) => (
+                      <View
+                        style={[
+                          Styles.marginTop12,
+                          Styles.padding16,
+                          Styles.borderRadius16,
+                          {
+                            backgroundColor: 'rgba(235, 235, 245, 0.35)',
+                            borderWidth: 1,
+                            borderColor: '#EEEEEE',
+                          },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            Styles.paddingVertical12,
+                            { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Edited on
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.editedOn}
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            Styles.paddingVertical12,
+                            { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Question
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.question}
+                          </Text>
+                        </View>
+                        <View
+                          style={[
+                            Styles.paddingVertical12,
+                            { borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Curent value
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.currentValue}
+                          </Text>
+                        </View>
+                        <View style={[Styles.paddingVertical12]}>
+                          <Text
+                            style={[
+                              Styles.rubikRegular,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            Previous value
+                          </Text>
+                          <Text
+                            style={[
+                              Styles.rubikMedium,
+                              Styles.fontSize14,
+                              Styles.lineHeight20,
+                              Styles.colorCynder,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.previousValue}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                  />
                 </View>
               )}
             </View>
