@@ -3,13 +3,14 @@
  * Version : v1.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, ImageBackground, TouchableOpacity } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 
-import { Styles } from '../../../Theme';
+import { Styles, COLORS } from '../../../Theme';
 import Images from '../../../Assets/Images';
-import { scaleWidth } from '../../../Helper/responsive';
+import { scaleHeight, scaleWidth } from '../../../Helper/responsive';
+import Icon from '../../../Assets/icon';
 
 export type BarDatum = {
   value: number;
@@ -41,8 +42,22 @@ type PerformanceChartCardProps = {
 const CHART_WIDTH = scaleWidth(280);
 const BAR_WIDTH = 28;
 
+const RANGE_OPTIONS = [
+  { id: 1, name: 'This week' },
+  { id: 2, name: 'This month' },
+  { id: 3, name: 'This year' },
+];
+
 export default function PerformanceChartCard(props: PerformanceChartCardProps): React.JSX.Element {
   const { title, summarySegments, data = DEFAULT_BAR_DATA } = props;
+  const [selectedRange, setSelectedRange] = useState<{ id: number; name: string }>(
+    RANGE_OPTIONS[0],
+  );
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const _handleSelectRange = (item: { id: number; name: string }) => {
+    setSelectedRange(item);
+  };
 
   return (
     <View>
@@ -69,30 +84,79 @@ export default function PerformanceChartCard(props: PerformanceChartCardProps): 
           >
             {title}
           </Text>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[
-              Styles.rowCenter,
-              Styles.paddingHorizontal12,
-              Styles.paddingVertical8,
-              Styles.borderRadius8,
-              Styles.borderWidth3,
-              Styles.borderColorDarkGainsboro,
-              Styles.backgroundColorLightSilver,
-            ]}
-          >
-            <Text
+          <View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setIsOpen((prev) => !prev)}
               style={[
-                Styles.rubikRegular,
-                Styles.fontSize12,
-                Styles.colorCynder,
-                Styles.marginRight4,
+                Styles.rowSpaceCenter,
+                Styles.paddingHorizontal12,
+                Styles.paddingVertical8,
+                Styles.borderRadius16,
+                Styles.borderWidth3,
+                Styles.borderColorWhite,
+                { backgroundColor: COLORS.WHITE_OPACITY_48 },
               ]}
             >
-              This week
-            </Text>
-            <Text style={[Styles.fontSize10, Styles.colorCynder]}>▼</Text>
-          </TouchableOpacity>
+              <Text
+                style={[
+                  Styles.rubikRegular,
+                  Styles.fontSize12,
+
+                  Styles.colorCynder,
+                  Styles.marginRight4,
+                ]}
+              >
+                {selectedRange.name}
+              </Text>
+              <Icon
+                name={'downward-two-arrow'}
+                color={COLORS.PRIMARY_COLOR}
+                size={(scaleWidth(10), scaleHeight(10))}
+              />
+            </TouchableOpacity>
+            {isOpen && (
+              <View
+                style={[
+                  Styles.borderRadius8,
+                  Styles.borderWidth3,
+                  Styles.borderColorWhite,
+                  {
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: 4,
+                    minWidth: 120,
+                    backgroundColor: COLORS.PURE_WHITE,
+                    zIndex: 10,
+                    elevation: 4,
+                  },
+                ]}
+              >
+                {RANGE_OPTIONS.map((option) => (
+                  <TouchableOpacity
+                    key={option.id}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      _handleSelectRange(option);
+                      setIsOpen(false);
+                    }}
+                    style={[Styles.paddingHorizontal12, Styles.paddingVertical8]}
+                  >
+                    <Text
+                      style={[
+                        option.id === selectedRange.id ? Styles.rubikMedium : Styles.rubikRegular,
+                        Styles.fontSize12,
+                        Styles.colorCynder,
+                      ]}
+                    >
+                      {option.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
         </View>
 
         <View style={[Styles.marginTop16, Styles.alignItemsCenter]}>

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Image, LogBox, Platform, View } from 'react-native';
+import { Image, LogBox, Platform, TouchableOpacity, View, Text } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Orientation from 'react-native-orientation-locker';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -11,6 +12,7 @@ import Toast, { BaseToast } from 'react-native-toast-message';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { PlatformPressable } from '@react-navigation/elements';
 import { Introduction } from '../Src/Container/Introduction';
 import {
   ApplicationSubmitted,
@@ -47,6 +49,9 @@ import {
 } from '../Src/Container/Portfolio';
 import {
   AddAddress,
+  AddArnDetails,
+  AddEmailAddress,
+  AddMobileNumber,
   AddNominee,
   BankDetails,
   BankVerified,
@@ -281,76 +286,105 @@ export const toastConfig = {
 
 // INLINE - bottom tab component
 function Tabs() {
+  const navigation = useNavigation<any>();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarHideOnKeyboard: true,
+    <View style={{ flex: 1 }}>
+      <Tab.Navigator
+        screenOptions={{
+          headerShown: false,
+          tabBarShowLabel: false,
+          tabBarHideOnKeyboard: true,
 
-        tabBarStyle: {
-          height: 76,
-          backgroundColor: 'transparent',
-          borderTopColor: '#FFFFFF',
-          borderTopWidth: 1,
-          borderTopLeftRadius: CONSTANTS.Width12,
-          borderTopRightRadius: CONSTANTS.Width12,
-          overflow: 'hidden',
-          position: 'absolute',
-        },
+          tabBarStyle: {
+            height: 76,
+            backgroundColor: 'transparent',
+            borderTopColor: '#FFFFFF',
+            borderTopWidth: 1,
+            borderTopLeftRadius: CONSTANTS.Width12,
+            borderTopRightRadius: CONSTANTS.Width12,
+            overflow: 'hidden',
+            position: 'absolute',
+          },
 
-        tabBarBackground: () => (
-          <BlurView
-            style={[Styles.fullHeight, Styles.fullWidth]}
-            blurType="light"
-            blurAmount={3.5}
-          />
-        ),
-      }}
-    >
-      <Tab.Screen
-        name="home"
-        component={Home}
-        options={() => ({
-          tabBarIcon: ({ focused }) => <TabElement index={0} isFocused={focused} />,
-        })}
-      />
-      <Tab.Screen
-        name="clients"
-        component={Clients}
-        options={() => ({
-          tabBarIcon: ({ focused }) => <TabElement index={1} isFocused={focused} />,
-        })}
-      />
-      <Tab.Screen
-        name="products"
-        component={Products}
-        options={() => ({
-          tabBarIcon: ({ focused }) => <TabElement index={2} isFocused={focused} />,
-        })}
-      />
-      <Tab.Screen
-        name="tools"
-        component={Tools}
-        options={() => ({
-          tabBarIcon: ({ focused }) => <TabElement index={3} isFocused={focused} />,
-        })}
-      />
-      <Tab.Screen
-        name="reports"
-        component={Reports}
-        options={() => ({
-          tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
-        })}
-      />
-      {/* <Tab.Screen
+          tabBarButton: (props) => (
+            <PlatformPressable {...props} android_ripple={{ color: 'transparent' }} />
+          ),
+
+          tabBarBackground: () => (
+            <BlurView
+              style={[Styles.fullHeight, Styles.fullWidth]}
+              blurType="light"
+              blurAmount={3.5}
+            />
+          ),
+        }}
+      >
+        <Tab.Screen
+          name="home"
+          component={Home}
+          options={() => ({
+            tabBarIcon: ({ focused }) => <TabElement index={0} isFocused={focused} />,
+          })}
+        />
+        <Tab.Screen
+          name="clients"
+          component={Clients}
+          options={() => ({
+            tabBarIcon: ({ focused }) => <TabElement index={1} isFocused={focused} />,
+          })}
+        />
+        <Tab.Screen
+          name="products"
+          component={Products}
+          options={() => ({
+            tabBarIcon: ({ focused }) => <TabElement index={2} isFocused={focused} />,
+          })}
+        />
+        <Tab.Screen
+          name="tools"
+          component={Tools}
+          options={() => ({
+            tabBarIcon: ({ focused }) => <TabElement index={3} isFocused={focused} />,
+          })}
+        />
+        <Tab.Screen
+          name="reports"
+          component={Reports}
+          options={() => ({
+            tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
+          })}
+        />
+        {/* <Tab.Screen
         name="mf-loan"
         component={Test}
         options={() => ({
           tabBarIcon: ({ focused }) => <TabElement index={4} isFocused={focused} />,
         })}
       /> */}
-    </Tab.Navigator>
+      </Tab.Navigator>
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('need-help')}
+        style={{
+          position: 'absolute',
+          right: 16,
+          bottom: 92,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          borderRadius: 24,
+          backgroundColor: COLORS.PRIMARY_COLOR,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.2,
+          shadowRadius: 4,
+          elevation: 6,
+        }}
+      >
+        <Text style={[Styles.rubikMedium, Styles.fontSize12, { color: COLORS.PURE_WHITE }]}>
+          Need Help?
+        </Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
@@ -722,6 +756,27 @@ function SignInStack({ isPan }: { isPan?: boolean }) {
       <Stack.Screen
         name="initial-kyc-step"
         component={InitialKycStep}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-mobile-number"
+        component={AddMobileNumber}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-email-address"
+        component={AddEmailAddress}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-arn-details"
+        component={AddArnDetails}
         options={{
           headerShown: false,
         }}

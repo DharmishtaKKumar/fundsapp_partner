@@ -17,7 +17,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { CustomDatePicker, CustomTextInput } from '../../Components/TextInputs';
 import { _formatDate } from '../../../Helper/converter';
-import { OtpInputTextModal } from '../../Components/Modals';
+import { KycOtpModal, OtpInputTextModal } from '../../Components/Modals';
 
 // Define the parameter types for each screen in the stack
 type RootStackParamList = {
@@ -240,9 +240,9 @@ export default function PanVerification(): React.JSX.Element {
       </View>
 
       {OtpInputTextStatus && (
-        <OtpInputTextModal
-          button_label={'Verify'}
+        <KycOtpModal
           show={OtpInputTextStatus}
+          email={'+91 9999999999'}
           onClose={() => setOtpInputTextStatus(false)}
           onSubmit={() => _handleOtpModal()}
         />

@@ -1,5 +1,7 @@
 {
   "extends": "@react-native/typescript-config",
-  "jsx": "react",
-  "types": ["react"]
+  "compilerOptions": {
+    "jsx": "react-native",
+    "types": ["react-native", "react", "jest"]
+  }
 }

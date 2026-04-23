@@ -1,11 +1,18 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, ImageBackground, Image, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  ImageBackground,
+  Image,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from '@sbaiahmed1/react-native-blur';
 
 // manual imports
-import { CONSTANTS, Styles } from '../../../Theme';
-import { scaleWidth } from '../../../Helper/responsive';
+import { Styles } from '../../../Theme';
+import { scaleWidth, scaleHeight } from '../../../Helper/responsive';
 import SwiperFlatList from 'react-native-swiper-flatlist';
 import { Statusbar } from '../../Components/StatusBar';
 import { AuthContext } from '../../../Navigator/router';
@@ -41,6 +48,7 @@ const ONBOARD_DATA = [
 
 const Introduction: React.FC = () => {
   const [UIIndex, setUIIndex] = useState<number>(0);
+  const { width } = useWindowDimensions();
 
   const { signOut } = useContext<AuthContextProps>(AuthContext);
 
@@ -48,140 +56,124 @@ const Introduction: React.FC = () => {
     signOut();
   }
 
+  const cardWidth = scaleWidth(312);
+  const cardHeight = cardWidth * (208 / 312);
+
   return (
     <SafeAreaView style={Styles.flexGrowOne} edges={[]}>
       <Statusbar type={1} />
-      <ScrollView>
-        <ImageBackground
-          source={Images.intro_bg}
-          style={[{ width: CONSTANTS.Width, height: CONSTANTS.Height }]}
-        >
-          <View style={{ marginTop: 80 }} />
-          <View style={[Styles.center, Styles.fullWidth]}>
-            <Image
-              source={Images.logo_with_name}
-              resizeMode="contain"
-              style={[Styles.width118, Styles.height23]}
-            />
-          </View>
+      <ImageBackground source={Images.intro_bg} style={Styles.flexOne}>
+        <View style={[Styles.center, Styles.fullWidth, { marginTop: scaleHeight(80) }]}>
+          <Image
+            source={Images.logo_with_name}
+            resizeMode="contain"
+            style={[Styles.width118, Styles.height23]}
+          />
+        </View>
 
-          <View
-            style={[Styles.spaceBetween, Styles.flexOne, Styles.marginTop20, Styles.marginBottom12]}
-          >
-            <View style={[{ width: scaleWidth(360), height: scaleWidth(530) }]}>
-              <SwiperFlatList
-                autoplay={true}
-                autoplayLoop={true}
-                autoplayDelay={3}
-                index={UIIndex}
-                data={ONBOARD_DATA}
-                scrollEnabled={true}
-                overScrollMode={'never'}
-                bounces={false}
-                style={[Styles.flexOne]}
-                onChangeIndex={({ index }) => setUIIndex(index)}
-                renderItem={({ item }) => (
-                  <View
-                    style={[{ width: scaleWidth(360) }, Styles.flexOne, Styles.alignItemsCenter]}
+        <View style={[Styles.flexOne, { marginTop: scaleHeight(8) }]}>
+          <SwiperFlatList
+            autoplay={true}
+            autoplayLoop={true}
+            autoplayDelay={3}
+            index={UIIndex}
+            data={ONBOARD_DATA}
+            scrollEnabled={true}
+            overScrollMode={'never'}
+            bounces={false}
+            style={Styles.flexOne}
+            onChangeIndex={({ index }) => setUIIndex(index)}
+            renderItem={({ item }) => (
+              <View
+                style={[
+                  { width, paddingVertical: scaleHeight(12) },
+                  Styles.flexOne,
+                  Styles.alignItemsCenter,
+                  Styles.spaceBetween,
+                ]}
+              >
+                <Text
+                  style={[
+                    Styles.rubicMedium,
+                    Styles.colorCynder,
+                    { width: scaleWidth(328) },
+                    Styles.textAlignCenter,
+                    Styles.lineHeight36,
+                    Styles.fontSize28,
+                  ]}
+                >
+                  {item.title}
+                </Text>
+
+                <View
+                  style={{
+                    width: cardWidth,
+                    height: cardHeight,
+                    borderRadius: 22,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <BlurView
+                    style={{
+                      width: cardWidth,
+                      height: cardHeight,
+                      position: 'absolute',
+                      overflow: 'hidden',
+                    }}
+                    blurType="light"
+                    blurAmount={5}
                   >
-                    <View style={[{ marginTop: scaleWidth(32), marginBottom: scaleWidth(80) }]}>
-                      <Text
-                        style={[
-                          Styles.rubicMedium,
-                          Styles.colorCynder,
-                          { width: scaleWidth(328) },
-                          Styles.textAlignCenter,
-                          Styles.lineHeight36,
-                          Styles.fontSize28,
-                        ]}
-                      >
-                        {item.title}
-                      </Text>
-                    </View>
-
-                    <View
-                      style={[
-                        Styles.width312,
-                        Styles.borderRadius22,
-                        Styles.height208,
-                        {
-                          overflow: 'hidden',
-                        },
-                      ]}
-                    >
-                      <BlurView
-                        style={[
-                          Styles.width312,
-                          Styles.positionAbsolute,
-                          Styles.height208,
-                          {
-                            overflow: 'hidden',
-                          },
-                        ]}
-                        blurType="light"
-                        blurAmount={5}
-                      >
-                        <Image
-                          source={item.image}
-                          style={[Styles.width312, Styles.height208]}
-                          resizeMode="contain"
-                        />
-                      </BlurView>
-                    </View>
-
-                    <View style={[Styles.marginTop32]}>
-                      <Text
-                        style={[
-                          Styles.rubicRegualr,
-                          { width: scaleWidth(258), color: '#666666' },
-                          Styles.textAlignCenter,
-                          Styles.fontSize14,
-                          Styles.lineHeight24,
-                        ]}
-                      >
-                        {item.desc}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-              />
-
-              <View style={[Styles.row, Styles.center]}>
-                {[1, 2, 3, 4].map((item, index) => {
-                  return (
-                    <View
-                      key={index}
-                      style={[
-                        {
-                          width: UIIndex == index ? scaleWidth(8) : scaleWidth(4),
-                          height: scaleWidth(4),
-                          borderRadius: 8,
-                          backgroundColor: UIIndex == index ? '#001C80' : '#D3CFE2',
-                          marginRight: 3,
-                        },
-                      ]}
+                    <Image
+                      source={item.image}
+                      style={{ width: cardWidth, height: cardHeight }}
+                      resizeMode="contain"
                     />
-                  );
-                })}
-              </View>
-            </View>
+                  </BlurView>
+                </View>
 
-            <View style={[Styles.padding16]}>
-              <View style={[Styles.marginTop16, Styles.marginBottom20]}>
-                <PrimaryButton type={2} onPress={() => _skip()} label={'Get Started'} />
+                <Text
+                  style={[
+                    Styles.rubicRegualr,
+                    { width: scaleWidth(300), color: '#666666' },
+                    Styles.textAlignCenter,
+                    Styles.fontSize14,
+                    Styles.lineHeight24,
+                  ]}
+                >
+                  {item.desc}
+                </Text>
               </View>
+            )}
+          />
 
-              <View style={[Styles.center, Styles.marginBottom12]}>
-                <TouchableOpacity activeOpacity={0.8} onPress={() => _skip()}>
-                  <Text style={[Styles.RubicSemiBold, Styles.fontSize14, { color: '#001C80' }]}>
-                    Skip
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+          <View style={[Styles.row, Styles.center, { marginTop: scaleHeight(8) }]}>
+            {ONBOARD_DATA.map((_, index) => (
+              <View
+                key={index}
+                style={{
+                  width: UIIndex === index ? scaleWidth(8) : scaleWidth(4),
+                  height: scaleWidth(4),
+                  borderRadius: 8,
+                  backgroundColor: UIIndex === index ? '#001C80' : '#D3CFE2',
+                  marginHorizontal: 2,
+                }}
+              />
+            ))}
           </View>
-        </ImageBackground>
-      </ScrollView>
+        </View>
+
+        <View style={Styles.padding16}>
+          <PrimaryButton type={2} label={'Get Started'} onPress={() => _skip()} />
+
+          <View style={[Styles.center, { marginTop: scaleHeight(12) }]}>
+            <TouchableOpacity activeOpacity={0.8} onPress={() => _skip()}>
+              <Text style={[Styles.RubicSemiBold, Styles.fontSize14, { color: '#001C80' }]}>
+                Skip
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ImageBackground>
     </SafeAreaView>
   );
 };

@@ -1192,7 +1192,9 @@ export default function FundDetail(): React.JSX.Element {
                       Styles.fontSize16,
                       Styles.lineHeight24,
                       Styles.rubikMedium,
-                      fund.returns_percentage >= 0 ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                      (fund?.returns_percentage ?? 0) >= 0
+                        ? Styles.colorSeaGreen
+                        : Styles.colorLavaRed,
                     ]}
                   >
                     <Text
@@ -1200,7 +1202,9 @@ export default function FundDetail(): React.JSX.Element {
                         Styles.fontSize16,
                         Styles.lineHeight24,
                         Styles.rubikMedium,
-                        fund.returns_percentage >= 0 ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                        (fund?.returns_percentage ?? 0) >= 0
+                          ? Styles.colorSeaGreen
+                          : Styles.colorLavaRed,
                       ]}
                     >
                       {fund.returns_percentage >= 0 ? '+' : '-'}

@@ -4,7 +4,16 @@
  */
 
 import React, { useState } from 'react';
-import { View, StatusBar, ScrollView, ImageBackground, Text, TouchableOpacity } from 'react-native';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+  ImageBackground,
+  Text,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -139,7 +148,10 @@ function AddClient(): React.JSX.Element {
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.PURE_WHITE} />
 
-      <View style={[Styles.flexOne]}>
+      <KeyboardAvoidingView
+        style={[Styles.flexOne]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
           <ScrollView
             style={[Styles.flexOne]}
@@ -147,6 +159,7 @@ function AddClient(): React.JSX.Element {
             bounces={false}
             showsVerticalScrollIndicator={false}
             overScrollMode="never"
+            contentContainerStyle={{ flexGrow: 1 }}
           >
             <View style={[Styles.flexOne, Styles.paddingTop20, Styles.paddingHorizontal16]}>
               {/* Header */}
@@ -188,6 +201,7 @@ function AddClient(): React.JSX.Element {
                 <RadioGroup
                   label="Choose investor type"
                   data={INVESTOR_TYPES}
+                  type={2}
                   selectedItem={investorType}
                   isMandatory={true}
                   onSelectItem={(id: number) => {
@@ -367,7 +381,7 @@ function AddClient(): React.JSX.Element {
             })}
           </View>
         </ImageBackground>
-      </View>
+      </KeyboardAvoidingView>
       {showSuccessModal && (
         <OrderSuccessModal
           show={showSuccessModal}

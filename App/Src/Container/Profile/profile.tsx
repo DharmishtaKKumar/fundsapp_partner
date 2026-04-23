@@ -14,6 +14,7 @@ import {
   Text,
   TouchableOpacity,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -63,7 +64,15 @@ function Profile(): React.JSX.Element {
 
   //Function to handle the logout
   const _handleLogOut = () => {
-    signOut();
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Logout', style: 'destructive', onPress: () => signOut() },
+      ],
+      { cancelable: true },
+    );
   };
 
   const ProfileItem = (props: any) => {

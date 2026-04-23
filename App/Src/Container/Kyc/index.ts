@@ -20,6 +20,9 @@ import AddAddress from './add-address';
 import KycComplete from './kyc-complete';
 import DigiLocker from './digi-locker';
 import Esign from './e-sign';
+import AddMobileNumber from './add-mobile-number';
+import AddEmailAddress from './add-email-address';
+import AddArnDetails from './add-arn-details';
 
 export {
   InitialKycStep,
@@ -37,4 +40,7 @@ export {
   KycComplete,
   DigiLocker,
   Esign,
+  AddMobileNumber,
+  AddEmailAddress,
+  AddArnDetails,
 };

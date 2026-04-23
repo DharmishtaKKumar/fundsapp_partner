@@ -23,13 +23,16 @@ const ChangePin: React.FC = () => {
   const navigation = useNavigation();
 
   // reference declarations
-  const pinInputRef = useRef<TextInput>(null);
+  const currentPinInputRef = useRef<TextInput>(null);
+  const newPinInputRef = useRef<TextInput>(null);
   const confirmPinInputRef = useRef<TextInput>(null);
 
   // useStates declarations
   const [apiLoading, setApiLoading] = useState<boolean>(false);
+  const [currentPin, setCurrentPin] = useState<string>('');
   const [newPin, setNewPin] = useState<string>('');
   const [confirmPin, setConfirmPin] = useState<string>('');
+  const [currentPinError, setCurrentPinError] = useState<string>('');
   const [newPinError, setNewPinError] = useState<string>('');
   const [confirmPinError, setConfirmPinError] = useState<string>('');
   const [successModalStatus, setSuccessModalStatus] = useState<boolean>(false);
@@ -41,6 +44,10 @@ const ChangePin: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    setCurrentPinError('');
+  }, [currentPin]);
+
+  useEffect(() => {
     setNewPinError('');
   }, [newPin]);
 
@@ -50,6 +57,14 @@ const ChangePin: React.FC = () => {
       Keyboard.dismiss();
     }
   }, [confirmPin]);
+
+  // handling current pin
+  const _handleCurrentPin = (status: boolean, pin: string) => {
+    setCurrentPin(pin);
+    if (status) {
+      newPinInputRef.current?.focus();
+    }
+  };
 
   // handling new pin
   const _handleNewPin = (status: boolean, pin: string) => {
@@ -71,12 +86,20 @@ const ChangePin: React.FC = () => {
 
   //  pins validation
   const _validatePins = () => {
+    if (currentPin.length !== 4) {
+      setCurrentPinError('Invalid PIN');
+      return false;
+    }
     if (newPin.length !== 4) {
       setNewPinError('Invalid PIN');
       return false;
     }
     if (confirmPin.length !== 4) {
       setConfirmPinError('Invalid PIN');
+      return false;
+    }
+    if (newPin === currentPin) {
+      setNewPinError('New PIN must be different from current PIN');
       return false;
     }
     if (newPin !== confirmPin) {
@@ -147,20 +170,29 @@ const ChangePin: React.FC = () => {
               <OtpInput
                 label={'Enter Current MPIN'}
                 isMandatory={true}
-                error={newPinError}
-                //    pinInvalid={invalidPin}     //? props to handle clear otp-Input-field
-                inputRef={pinInputRef}
+                error={currentPinError}
+                inputRef={currentPinInputRef}
                 onFocus={() => null}
                 autoFocus={true}
                 is_timer={false}
-                onChangeValue={_handleNewPin}
+                onChangeValue={_handleCurrentPin}
               />
 
               <OtpInput
                 label={'Enter New MPIN'}
                 isMandatory={true}
+                error={newPinError}
+                inputRef={newPinInputRef}
+                onFocus={() => null}
+                autoFocus={false}
+                is_timer={false}
+                onChangeValue={_handleNewPin}
+              />
+
+              <OtpInput
+                label={'Confirm New MPIN'}
+                isMandatory={true}
                 error={confirmPinError}
-                //    pinInvalid={invalidPin}     //? props to handle clear otp-Input-field
                 inputRef={confirmPinInputRef}
                 onFocus={() => null}
                 autoFocus={false}
@@ -173,7 +205,7 @@ const ChangePin: React.FC = () => {
               <PrimaryButton
                 loading={apiLoading}
                 type={2}
-                disabled={(newPin && confirmPin).length < 4}
+                disabled={currentPin.length < 4 || newPin.length < 4 || confirmPin.length < 4}
                 onPress={() => _handlePrimaryButton()}
                 label={'Update'}
               />

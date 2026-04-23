@@ -107,6 +107,10 @@ const Images = {
   image: require('./image.png'),
   card1: require('./card1.png'),
   success_badge: require('./success-badge.png'),
+  check_mark_circle: require('./checkmark.png'),
+  info_circle: require('./info-circle.png'),
+  secure: require('./secure.png'),
+  attach_arn: require('./attach-arn.png'),
 };
 
 export default Images;

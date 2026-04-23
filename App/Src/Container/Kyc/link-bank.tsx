@@ -49,6 +49,15 @@ const LinkBank: React.FC = () => {
   //Function to handle the bank link
   const _handleSelectLink = (id: number) => {
     setSelectLinkType(id);
+    if (id == 1) {
+      // UPI option → open the UPI payment modal immediately
+      setTimeout(() => {
+        setVerifyUpiPaymentStatus(true);
+      }, 300);
+    } else if (id == 2) {
+      // Manual option → navigate to select-bank immediately
+      navigation.navigate('select-bank');
+    }
   };
 
   // Function to handle the primary button
@@ -262,7 +271,7 @@ const LinkBank: React.FC = () => {
             </View>
           </ScrollView>
 
-          {selectLinkType != null && (
+          {/* {selectLinkType != null && (
             <View style={[Styles.marginTop16, Styles.paddingHorizontal16, Styles.paddingBottom24]}>
               <PrimaryButton
                 loading={apiLoading}
@@ -272,7 +281,7 @@ const LinkBank: React.FC = () => {
                 label={'Continue'}
               />
             </View>
-          )}
+          )} */}
         </ImageBackground>
       </View>
 

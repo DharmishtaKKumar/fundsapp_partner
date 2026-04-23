@@ -58,9 +58,13 @@ const CustomTextInput: React.FC<TextInputProps> = (props: TextInputProps) => {
   }, [props.value, props.amountFormatted, props.maxLength]);
 
   useEffect(() => {
+    if (!props.amountFormatted || !props.maxLength) {
+      setMaxLength(null);
+      return;
+    }
     const extended_length = props.maxLength == 7 ? 2 : 3;
     setMaxLength(props.maxLength + extended_length);
-  }, [props.maxLength]);
+  }, [props.maxLength, props.amountFormatted]);
 
   const handleChangeText = (val: string) => {
     const trimmedVal = val.trim();

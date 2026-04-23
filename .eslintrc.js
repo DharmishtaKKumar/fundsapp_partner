@@ -238,7 +238,7 @@ module.exports = {
           'dsn',
           'Aws',
           'axios',
-          'nri'
+          'nri',
         ],
         skipIfMatch: ['^[-\\w]+/[-\\w.]+$', '^http://[^s]*'],
         minLength: 3,
@@ -254,7 +254,13 @@ module.exports = {
       },
     },
     {
-      files: ['metro.config.js', 'babel.config.js', 'jest.config.js', 'index.ts', 'countries-list.ts'],
+      files: [
+        'metro.config.js',
+        'babel.config.js',
+        'jest.config.js',
+        'index.ts',
+        'countries-list.ts',
+      ],
       rules: {
         '@typescript-eslint/no-require-imports': 'off',
       },

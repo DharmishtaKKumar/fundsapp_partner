@@ -6,17 +6,17 @@ This doc describes how to reuse **fundsapp-mobile** UI components in the separat
 
 All shared UI lives under `App/Src/Components/`:
 
-| Folder           | Contents |
-|-----------------|----------|
-| `Buttons`       | PrimaryButton, SwipeButtonPrimary, GradientSwitch |
-| `Cards`         | FundCard, PortfolioInvested, SwpCard, DashboardCard |
-| `Carousels`     | KycBannerCarousel, GoalInvestmentsCarousel |
-| `Charts`        | progress-bar, line-chart, circle-chart, bar-chart, area-chart |
-| `Form-Elements` | radio-button, file-selector, drop-down |
-| `Modals`        | Multiple modals (otp-modal, fund-detail, image-selector, etc.) |
-| `Other`         | slider, create-mandate |
-| `StatusBar`     | status-bar |
-| `Tabs`          | tab, header-tab |
+| Folder          | Contents                                                                         |
+| --------------- | -------------------------------------------------------------------------------- |
+| `Buttons`       | PrimaryButton, SwipeButtonPrimary, GradientSwitch                                |
+| `Cards`         | FundCard, PortfolioInvested, SwpCard, DashboardCard                              |
+| `Carousels`     | KycBannerCarousel, GoalInvestmentsCarousel                                       |
+| `Charts`        | progress-bar, line-chart, circle-chart, bar-chart, area-chart                    |
+| `Form-Elements` | radio-button, file-selector, drop-down                                           |
+| `Modals`        | Multiple modals (otp-modal, fund-detail, image-selector, etc.)                   |
+| `Other`         | slider, create-mandate                                                           |
+| `StatusBar`     | status-bar                                                                       |
+| `Tabs`          | tab, header-tab                                                                  |
 | `TextInputs`    | text-input, slider-text-input, search-input, phone-input, otp-input, date-picker |
 
 Components depend on:
@@ -68,13 +68,20 @@ Example:
 
 ```tsx
 // Buttons
-import { PrimaryButton, SwipeButtonPrimary, GradientSwitch } from 'fundsapp-mobile/App/Src/Components/Buttons';
+import {
+  PrimaryButton,
+  SwipeButtonPrimary,
+  GradientSwitch,
+} from 'fundsapp-mobile/App/Src/Components/Buttons';
 
 // Cards
 import { FundCard, DashboardCard } from 'fundsapp-mobile/App/Src/Components/Cards';
 
 // Carousels
-import { KycBannerCarousel, GoalInvestmentsCarousel } from 'fundsapp-mobile/App/Src/Components/Carousels';
+import {
+  KycBannerCarousel,
+  GoalInvestmentsCarousel,
+} from 'fundsapp-mobile/App/Src/Components/Carousels';
 
 // Theme (if you need shared styles/constants)
 import { Styles, COLORS, CONSTANTS } from 'fundsapp-mobile/App/Theme';
@@ -92,13 +99,9 @@ Metro should resolve `node_modules/fundsapp-mobile` like any other package. If y
 const path = require('path');
 
 module.exports = {
-  watchFolders: [
-    path.resolve(__dirname, '../fundsapp-mobile'),
-  ],
+  watchFolders: [path.resolve(__dirname, '../fundsapp-mobile')],
   resolver: {
-    nodeModulesPaths: [
-      path.resolve(__dirname, 'node_modules'),
-    ],
+    nodeModulesPaths: [path.resolve(__dirname, 'node_modules')],
     extraNodeModules: {
       'fundsapp-mobile': path.resolve(__dirname, '../fundsapp-mobile'),
     },

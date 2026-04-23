@@ -22,6 +22,8 @@ import VerifyKycModal from './verify-kyc-modal';
 import CityModal from './city-modal';
 import ImageSelectModal from './image-selector';
 import OtpModal from './otp-modal';
+import KycOtpModal from './kyc-otp-modal';
+import ArnAttachmentModal from './arn-attachment-modal';
 import BankMandateModal from './bank-mandate-modal';
 import ModifySwpModal from './modify-swp';
 import PauseSwpModal from './pause-swp';
@@ -49,6 +51,8 @@ export {
   CityModal,
   ImageSelectModal,
   OtpModal,
+  KycOtpModal,
+  ArnAttachmentModal,
   BankMandateModal,
   ModifySwpModal,
   PauseSwpModal,

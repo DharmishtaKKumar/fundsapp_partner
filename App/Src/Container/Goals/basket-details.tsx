@@ -887,14 +887,22 @@ const BasketDetails: React.FC = () => {
               blurAmount={30}
               reducedTransparencyFallbackColor="white"
             >
-              <PrimaryButton
-                is_both={true}
-                secLabel="Download as PDF"
-                primaryLabel="Share with client"
-                is_regular={true}
-                is_margin16={true}
-                onPress={() => console.log('downloading...')}
-              />
+              {type === undefined ? (
+                <PrimaryButton
+                  is_both={false}
+                  label="Share with client"
+                  is_margin16={true}
+                  onPress={() => console.log('sharing...')}
+                />
+              ) : (
+                <PrimaryButton
+                  is_both={true}
+                  secLabel="Download as PDF"
+                  primaryLabel="Share with client"
+                  is_margin16={true}
+                  onPress={() => console.log('downloading...')}
+                />
+              )}
             </BlurView>
           </View>
         </ImageBackground>

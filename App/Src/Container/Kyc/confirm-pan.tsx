@@ -50,21 +50,29 @@ const ConfirmPan: React.FC = () => {
   };
 
   // Function to handle the primary button
-  async function _handlePrimaryButton(type: number) {
+  // async function _handlePrimaryButton(type: number) {
+  //   setApiLoading(true);
+  //   if (type == 1) {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       // setKycVerifiedStatus(true);
+  //       navigation.navigate('kyc-steps', { current_step: 2 });
+  //     }, 300);
+  //   } else {
+  //     setTimeout(() => {
+  //       setApiLoading(false);
+  //       setKycVerifiedStatus(false);
+  //       navigation.navigate('kyc-steps', { current_step: 2 });
+  //     }, 300);
+  //   }
+  // }
+
+  async function _handlePrimaryButton() {
     setApiLoading(true);
-    if (type == 1) {
-      setTimeout(() => {
-        setApiLoading(false);
-        // setKycVerifiedStatus(true);
-        navigation.navigate('kyc-steps', { current_step: 2 });
-      }, 300);
-    } else {
-      setTimeout(() => {
-        setApiLoading(false);
-        setKycVerifiedStatus(false);
-        navigation.navigate('kyc-steps', { current_step: 2 });
-      }, 300);
-    }
+    setTimeout(() => {
+      setApiLoading(false);
+      navigation.navigate('kyc-steps', { current_step: 4 });
+    }, 300);
   }
 
   return (
@@ -163,7 +171,7 @@ const ConfirmPan: React.FC = () => {
               type={2}
               disabled={false}
               is_regular={true}
-              onPress={() => _handlePrimaryButton(1)}
+              onPress={() => _handlePrimaryButton()}
               label={'Continue'}
             />
           </View>
@@ -181,7 +189,7 @@ const ConfirmPan: React.FC = () => {
               : 'You are a KYC verified user. Please complete other steps to start investing,'
           }
           label={isKyc ? 'Complete e-sign' : 'Complete application'}
-          onClose={() => _handlePrimaryButton(2)}
+          onClose={() => _handlePrimaryButton()}
         />
       )}
     </SafeAreaView>

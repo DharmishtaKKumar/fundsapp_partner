@@ -18,7 +18,8 @@ import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
 
 // define types
-type RootStackParamList = Record<string, undefined>;
+type RootStackParamList = Record<string, object | undefined>;
+// type RootStackParamList = Record<string, undefined>;
 
 // Define the type for component props
 type KycStepsProps = {
@@ -30,85 +31,31 @@ type NavigationType = StackNavigationProp<RootStackParamList>;
 const STEPS = [
   {
     id: 1,
-    name: 'Identity verified',
-    value: 'Aarav Krykl',
+    name: 'Mobile number verified',
+    value: '9098765456',
   },
   {
     id: 2,
-    name: 'Verify address using DigiLocker',
-    value: 'Verify and add your address',
+    name: 'Verify email address using OTP',
+    value: 'Verify your email address',
   },
   {
     id: 3,
-    name: 'Verify and link your bank',
-    value: 'Link via UPI and Bank details',
+    name: 'Verify PAN number',
+    value: '',
   },
   {
     id: 4,
-    name: 'E-sign document',
-    value: 'Verify and add your address',
+    name: 'Upload ARN details',
+    value: '',
+  },
+  {
+    id: 5,
+    name: 'Verify and link your bank',
+    value: '',
   },
 ];
 
-// const KYC_STEPS = [
-//   {
-//     id: 1,
-//     name: 'Identity verified',
-//     value: 'Aarav Krykl',
-//   },
-//   {
-//     id: 2,
-//     name: 'Enter personal details',
-//     value: 'Occupation, Income source & more',
-//   },
-//   {
-//     id: 3,
-//     name: 'Verify and link your bank',
-//     value: 'Link via UPI and Bank details',
-//   },
-//   {
-//     id: 4,
-//     name: 'Verify and link nominee',
-//     value: 'Add a nominee to your account',
-//   },
-//   {
-//     id: 5,
-//     name: 'Verify and link address',
-//     value: 'Verify and add your address',
-//   },
-// ];
-// const NON_KYC_STEPS = [
-//   {
-//     id: 1,
-//     name: 'Identity verified',
-//     value: 'Aarav Krykl',
-//   },
-//   {
-//     id: 2,
-//     name: 'Enter personal details',
-//     value: 'Occupation, Income source & more',
-//   },
-//   {
-//     id: 3,
-//     name: 'Verify and link your bank',
-//     value: 'Link via UPI and Bank details',
-//   },
-//   {
-//     id: 4,
-//     name: 'Verify and link nominee',
-//     value: 'Add a nominee to your account',
-//   },
-//   {
-//     id: 5,
-//     name: 'Verify address using DigiLocker',
-//     value: 'Verify and add your address',
-//   },
-//   {
-//     id: 6,
-//     name: 'E-sign document',
-//     value: 'Verify and add your address',
-//   },
-// ];
 const KycSteps: React.FC = (props: KycStepsProps) => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
@@ -131,56 +78,6 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
     navigation.goBack();
   };
 
-  // // Function to handle the primary button
-  // async function _handlePrimaryButton() {
-  //   setApiLoading(true);
-
-  //   if (currentStep == 2) {
-  //     setTimeout(() => {
-  //       setApiLoading(false);
-  //       navigation.navigate('personal', {
-  //         is_kycComplaint: isKycComplaint,
-  //       });
-  //     }, 300);
-  //   } else if (currentStep == 3) {
-  //     setTimeout(() => {
-  //       setApiLoading(false);
-  //       navigation.navigate('link-bank', {
-  //         is_kycComplaint: isKycComplaint,
-  //       });
-  //     }, 300);
-  //   } else if (currentStep == 4) {
-  //     setTimeout(() => {
-  //       setApiLoading(false);
-  //       navigation.navigate('add-nominee', {
-  //         nominee_id_number: null,
-  //         is_kycComplaint: isKycComplaint,
-  //         manage_nominee: false,
-  //       });
-  //     }, 300);
-  //   } else if (currentStep == 5) {
-  //     setTimeout(() => {
-  //       setApiLoading(false);
-  //       if (isKycComplaint == true) {
-  //         navigation.navigate('digi-locker', {
-  //           is_kycComplaint: isKycComplaint,
-  //         });
-  //       } else {
-  //         navigation.navigate('add-address', {
-  //           is_kycComplaint: isKycComplaint,
-  //         });
-  //       }
-  //     }, 300);
-  //   } else if (currentStep == 6) {
-  //     setApiLoading(false);
-  //     if (isKycComplaint == true) {
-  //       navigation.navigate('e-sign', {
-  //         is_kycComplaint: isKycComplaint,
-  //       });
-  //     }
-  //   }
-  // }
-
   // Function to handle the primary button
   async function _handlePrimaryButton() {
     setApiLoading(true);
@@ -188,31 +85,54 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
     if (currentStep == 2) {
       setTimeout(() => {
         setApiLoading(false);
-        if (isKycComplaint == true) {
-          navigation.navigate('digi-locker', {
-            is_kycComplaint: isKycComplaint,
-          });
-        } else {
-          navigation.navigate('add-address', {
-            is_kycComplaint: isKycComplaint,
-          });
-        }
+        navigation.navigate('add-email-address');
       }, 300);
     } else if (currentStep == 3) {
+      setTimeout(() => {
+        setApiLoading(false);
+        navigation.navigate('pan-verification');
+      }, 300);
+    } else if (currentStep == 4) {
+      setTimeout(() => {
+        setApiLoading(false);
+        navigation.navigate('add-arn-details');
+      }, 300);
+    } else if (currentStep == 5) {
       setTimeout(() => {
         setApiLoading(false);
         navigation.navigate('link-bank', {
           is_kycComplaint: isKycComplaint,
         });
       }, 300);
-    } else if (currentStep == 4) {
-      setApiLoading(false);
-      if (isKycComplaint == true) {
-        navigation.navigate('e-sign', {
-          is_kycComplaint: isKycComplaint,
-        });
-      }
     }
+
+    //   setTimeout(() => {
+    //     setApiLoading(false);
+    //     if (isKycComplaint == true) {
+    //       navigation.navigate('digi-locker', {
+    //         is_kycComplaint: isKycComplaint,
+    //       });
+    //     } else {
+    //       navigation.navigate('add-address', {
+    //         is_kycComplaint: isKycComplaint,
+    //       });
+    //     }
+    //   }, 300);
+    // } else if (currentStep == 3) {
+    //   setTimeout(() => {
+    //     setApiLoading(false);
+    //     navigation.navigate('link-bank', {
+    //       is_kycComplaint: isKycComplaint,
+    //     });
+    //   }, 300);
+    // } else if (currentStep == 4) {
+    //   setApiLoading(false);
+    //   if (isKycComplaint == true) {
+    //     navigation.navigate('e-sign', {
+    //       is_kycComplaint: isKycComplaint,
+    //     });
+    //   }
+    // }
   }
 
   return (
@@ -266,11 +186,11 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
                 style={[
                   Styles.fontSize16,
                   Styles.lineHeight24,
-                  Styles.rubikRegular,
+                  Styles.rubikSemibold,
                   Styles.colorCynder,
                 ]}
               >
-                Get going in {isKycComplaint ? 5 : 6} steps
+                Get going in 4 steps
               </Text>
 
               <View style={[Styles.paddingTop16]}>
@@ -305,43 +225,19 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
                           {item.name}
                         </Text>
 
-                        <View style={[Styles.rowCenter]}>
-                          {item.id <= currentStep && (
-                            <Text
-                              style={[
-                                Styles.fontSize12,
-                                Styles.lineHeight16,
-                                Styles.rubikRegular,
-                                Styles.colorIronSideGrey,
-                              ]}
-                            >
-                              {item.value}
-                            </Text>
-                          )}
-
-                          {item.id == 1 && (
-                            <View style={[Styles.rowCenter]}>
-                              <View
-                                style={[
-                                  Styles.heightWidth6,
-                                  Styles.borderRadius40,
-                                  Styles.marginHorizontal4,
-                                  Styles.backgroundColorGainsboro,
-                                ]}
-                              />
-                              <Text
-                                style={[
-                                  Styles.fontSize12,
-                                  Styles.lineHeight16,
-                                  Styles.rubikRegular,
-                                  Styles.colorIronSideGrey,
-                                ]}
-                              >
-                                ABSPQ1234R
-                              </Text>
-                            </View>
-                          )}
-                        </View>
+                        {item.id <= currentStep && item.value.length > 0 && (
+                          <Text
+                            style={[
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.rubikRegular,
+                              Styles.colorIronSideGrey,
+                              Styles.marginTop4,
+                            ]}
+                          >
+                            {item.value}
+                          </Text>
+                        )}
                       </View>
                       <View style={[Styles.paddingHorizontal16]}>
                         {item.id < currentStep ? (

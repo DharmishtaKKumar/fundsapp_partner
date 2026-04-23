@@ -117,13 +117,13 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
 
   // configure-pin API
   async function _handlePrimaryButton() {
-    //setApiLoading(true);
     const is_valid = _validatePins();
     if (is_valid == true) {
-      //_setPin();
-      // navigation.navigate('riskProfile');
-      // setApiLoading(false);
-      _mockSignIn();
+      if (isEnabled && isBiometricAvailable) {
+        _handleVerify();
+      } else {
+        _mockSignIn();
+      }
     } else {
       setApiLoading(false);
     }
@@ -132,7 +132,6 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   async function _mockSignIn() {
     await EncryptedStorage.setItem('@REFRESH_TOKEN', 'refresh_token');
     await EncryptedStorage.setItem('@ACCESS_TOKEN', 'access_token');
-    Store.dispatch({ type: 'SIGN_IN', payload: 'access_token' });
     navigation.navigate('registration-form', { loginType: loginType });
   }
 
