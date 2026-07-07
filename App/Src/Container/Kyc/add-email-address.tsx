@@ -28,6 +28,9 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { KycOtpModal } from '../../Components/Modals';
 import { CustomTextInput } from '../../Components/TextInputs';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, object | undefined>;
@@ -72,7 +75,8 @@ const AddEmailAddress: React.FC = () => {
     if (!_validation()) {
       return;
     }
-    setOtpInputTextStatus(true);
+    _getVerificationOtp();
+    // setOtpInputTextStatus(true);
   };
 
   // update email value
@@ -87,13 +91,14 @@ const AddEmailAddress: React.FC = () => {
   };
 
   // Handle OTP submit
-  const _onOtpSubmit = () => {
-    setOtpInputTextStatus(false);
-    setApiLoading(true);
-    setTimeout(() => {
-      setApiLoading(false);
-      navigation.navigate('kyc-steps', { current_step: 3 });
-    }, 300);
+  const _onOtpSubmit = (otp: string) => {
+    _verifyVerificationOtp(otp);
+    // setOtpInputTextStatus(false);
+    // setApiLoading(true);
+    // setTimeout(() => {
+    //   setApiLoading(false);
+    //   navigation.navigate('kyc-steps', { current_step: 3 });
+    // }, 300);
   };
 
   const _validation = () => {
@@ -108,6 +113,61 @@ const AddEmailAddress: React.FC = () => {
     }
     return true;
   };
+
+  async function _getVerificationOtp() {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setApiLoading(true);
+    const get = false;
+    const api = 'kyc/get-verification-otp';
+    const token = accessToken; // no token required for this request
+    const params = {
+      type: 'email', // "mobile" or "email"
+      country_code: '',
+      phone_number: null,
+      email: email,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(true); // open the OTP modal once the OTP is sent
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
+
+  async function _verifyVerificationOtp(otp: string) {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setApiLoading(true);
+    const get = false;
+    const api = 'kyc/verify-verification-otp';
+    const token = accessToken;
+    const params = {
+      type: 'email', // "mobile" or "email"
+      phone_number: null,
+      email: email,
+      otp: otp,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(false); // close OTP modal
+        navigation.navigate('kyc-steps', { current_step: 3 });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   return (
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>

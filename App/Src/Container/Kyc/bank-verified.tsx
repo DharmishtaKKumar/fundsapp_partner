@@ -20,13 +20,16 @@ import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 import Images from '../../../Assets/Images';
 import { myEdges } from '../../../Helper/type-models';
 import Icon from '../../../Assets/icon';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
-type RootStackParamList = Record<string, undefined>;
+type RootStackParamList = Record<string, object | undefined>;
 
 type BankVerifiedProps = {
   type?: number;
@@ -38,30 +41,45 @@ type NavigationType = StackNavigationProp<RootStackParamList>;
 const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
+  const route = useRoute<any>();
+
+  // ===== NEW: bank details passed from the kyc/save-bank response =====
+  const bankData = route?.params?.bank_data ?? {};
 
   const [apiLoading, setApiLoading] = useState<boolean>(false);
+  const [isKycComplaint, setIsKycComplaint] = useState<boolean>(true);
 
   // handing go back
   const _goBack = () => {
     navigation.goBack();
   };
 
-  // Function to handle the primary button
+  // ===== NEW: GET kyc/esign/initiate (Bearer access_token) → navigate to e-sign =====
   async function _handlePrimaryButton() {
     setApiLoading(true);
-    if (props.route.params.type == 1) {
-      setTimeout(() => {
-        setApiLoading(false);
-        navigation.navigate('select-bank', {
-          bank_mandate: false,
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = true;
+    const api = 'kyc/esign/initiate';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {};
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), 'token : ', token);
+      if (response.status_code == 200) {
+        navigation.navigate('e-sign', {
+          is_kycComplaint: isKycComplaint,
+          digio_url: response?.data?.digio_url,
         });
-      }, 300);
-    } else if (props.route.params.type == 2) {
-      setTimeout(() => {
-        setApiLoading(false);
-        navigation.navigate('kyc-steps', { current_step: 4 });
-      }, 300);
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
     }
+    // ===== ORIGINAL CODE (commented out) =====
+    // navigation.navigate('e-sign', { is_kycComplaint: isKycComplaint });
   }
 
   return (
@@ -150,7 +168,7 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
               >
                 <View style={[Styles.row]}>
                   <Image
-                    source={Images.axis_icon}
+                    source={bankData?.icon ? bankData.icon : Images.axis_icon}
                     style={[Styles.heightWidth32, Styles.marginRight8]}
                   />
 
@@ -164,7 +182,7 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
                         Styles.paddingBottom8,
                       ]}
                     >
-                      Axis Bank
+                      {bankData?.bank_name ?? ''}
                     </Text>
                     <View style={[Styles.rowCenter]}>
                       <View
@@ -199,7 +217,11 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
                           Styles.borderRadius10,
                         ]}
                       />
-                      <Text>9204</Text>
+                      <Text>
+                        {(bankData?.masked_account_number ?? bankData?.account_number ?? '')
+                          .toString()
+                          .slice(-4)}
+                      </Text>
                     </View>
 
                     <View style={[Styles.rowCenter]}>
@@ -211,7 +233,7 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
                           Styles.colorIronSideGrey,
                         ]}
                       >
-                        Aman Qureshi{' '}
+                        {bankData?.account_holder_name ?? ''}{' '}
                       </Text>
                       <View
                         style={[
@@ -230,7 +252,7 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
                           Styles.colorIronSideGrey,
                         ]}
                       >
-                        IFSC:AXBK00001234
+                        IFSC:{bankData?.ifsc ?? ''}
                       </Text>
                     </View>
                   </View>

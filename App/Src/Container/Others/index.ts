@@ -34,6 +34,8 @@ import RaiseTicket from './raise-ticket';
 import RaiseTicketSuccess from './raise-ticket-success';
 import ChangePin from './change-pin';
 import ChatWIthUs from './chat';
+import ViewTrainingResources from './view-training-recouses';
+import TrainingResourceDetail from './training-resource-detail';
 
 export {
   SIPdate,
@@ -65,4 +67,6 @@ export {
   RaiseTicketSuccess,
   ChangePin,
   ChatWIthUs,
+  ViewTrainingResources,
+  TrainingResourceDetail,
 };

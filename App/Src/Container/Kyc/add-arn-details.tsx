@@ -20,6 +20,7 @@ import {
   Image,
   Linking,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +34,9 @@ import { PrimaryButton } from '../../Components/Buttons';
 import { CustomTextInput } from '../../Components/TextInputs';
 import { ArnAttachmentModal } from '../../Components/Modals';
 import { scaleHeight, scaleWidth } from '../../../Helper/responsive';
+import { Service, AwsService } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, object | undefined>;
@@ -61,6 +65,8 @@ const AddArnDetails: React.FC = () => {
   const [showAttachModal, setShowAttachModal] = useState<boolean>(false);
   const [attachedFile, setAttachedFile] = useState<AttachedFile | null>(null);
   const [attachmentError, setAttachmentError] = useState<string>('');
+  const [uploading, setUploading] = useState<boolean>(false);
+  const [uploadedUrl, setUploadedUrl] = useState<string>('');
 
   useEffect(() => {
     setArnError('');
@@ -87,17 +93,22 @@ const AddArnDetails: React.FC = () => {
     setFocusId(val);
   };
 
-  // Validate + continue to next kyc step
-  const _handleContinue = () => {
+  // Validate → upload the ARN certificate to S3 → continue to next kyc step
+  const _handleContinue = async () => {
     Keyboard.dismiss();
     if (!_validation()) {
       return;
     }
-    setApiLoading(true);
-    setTimeout(() => {
-      setApiLoading(false);
-      navigation.navigate('kyc-steps', { current_step: 5 });
-    }, 300);
+    console.log('uploaded url : ', uploadedUrl);
+
+    _saveArn();
+    // the ARN letter was already uploaded on pick — uploadedUrl holds the S3 URL
+    // console.log('ARN certificate url:', uploadedUrl);
+    // setApiLoading(true);
+    // setTimeout(() => {
+    //   setApiLoading(false);
+    //   navigation.navigate('kyc-steps', { current_step: 5 });
+    // }, 300);
   };
 
   // update arn value (auto-uppercase for consistency)
@@ -136,11 +147,13 @@ const AddArnDetails: React.FC = () => {
       console.log('File too large');
       return;
     }
-    setAttachedFile({
+    const file = {
       name: asset.fileName || 'arn-letter.jpg',
       uri: asset.uri,
       type: asset.type || 'image/jpeg',
-    });
+    };
+    setAttachedFile(file);
+    _uploadArnFile(file); // upload as soon as the image is chosen
   }
 
   // launch gallery
@@ -158,11 +171,13 @@ const AddArnDetails: React.FC = () => {
         console.log('File too large');
         return;
       }
-      setAttachedFile({
+      const file = {
         name: asset.fileName || 'arn-letter.jpg',
         uri: asset.uri,
         type: asset.type || 'image/jpeg',
-      });
+      };
+      setAttachedFile(file);
+      _uploadArnFile(file); // upload as soon as the image is chosen
     };
     // iOS needs a small delay after modal closes before opening the picker
     if (Platform.OS === 'ios') {
@@ -183,7 +198,55 @@ const AddArnDetails: React.FC = () => {
 
   const _removeAttachment = () => {
     setAttachedFile(null);
+    setUploadedUrl('');
   };
+
+  // ===== NEW: upload the ARN letter — general/upload (get S3 info) + AwsService (upload to S3) =====
+  async function _uploadArnFile(file: AttachedFile) {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setUploading(true);
+    setUploadedUrl('');
+    const get = false;
+    const api = 'general/upload';
+    const token = accessToken;
+    const params = {
+      type: 'PARTNER',
+      file: file.name,
+      is_public: true,
+    };
+    try {
+      // 1) ask the backend for the S3 upload info
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response.status_code === 200) {
+        const awsFields = response?.data?.upload_info?.fields;
+        const awsUrl = response?.data?.upload_info?.url;
+        const viewUrl = response?.data?.view_info;
+        // 2) upload the file directly to S3
+        const awsFile = {
+          uri: file.uri,
+          type: file.type || 'image/jpeg',
+          name: file.name || `arn_${Date.now()}.jpg`,
+        };
+        const awsResponse = await AwsService(awsFields, awsFile, awsUrl);
+        if (awsResponse.status === 'ok') {
+          setUploadedUrl(viewUrl); // keep the readable URL for submission
+        } else {
+          Toast.show({ type: 'failure', text1: awsResponse.message ?? 'File upload failed' });
+          setAttachedFile(null);
+        }
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+        setAttachedFile(null);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      Toast.show({ type: 'failure', text1: 'File upload failed' });
+      setAttachedFile(null);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   const _validation = () => {
     // AMFI ARN format: "ARN-NNNNNN" (5-7 digits)
@@ -202,6 +265,31 @@ const AddArnDetails: React.FC = () => {
     }
     return true;
   };
+
+  async function _saveArn() {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setApiLoading(true);
+    const get = false;
+    const api = 'kyc/save-arn';
+    const token = accessToken;
+    const params = {
+      arn_number: arn,
+      file_url: uploadedUrl.toString(),
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        navigation.navigate('kyc-steps', { current_step: 5 });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   return (
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
@@ -349,6 +437,22 @@ const AddArnDetails: React.FC = () => {
                     }}
                     resizeMode="cover"
                   />
+                  {/* loader while the file is uploading to S3 */}
+                  {uploading && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        width: scaleWidth(120),
+                        height: scaleHeight(120),
+                        borderRadius: 8,
+                        backgroundColor: 'rgba(255,255,255,0.6)',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <ActivityIndicator size="large" color={COLORS.PRIMARY_COLOR} />
+                    </View>
+                  )}
                   <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={_removeAttachment}
@@ -410,7 +514,7 @@ const AddArnDetails: React.FC = () => {
             <PrimaryButton
               loading={apiLoading}
               type={2}
-              disabled={false}
+              disabled={uploading}
               is_regular={true}
               onPress={_handleContinue}
               label={'Continue'}

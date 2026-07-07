@@ -26,6 +26,11 @@ import Icon from '../../../Assets/icon';
 import { Icon as IcoMoonIcon } from '../../../Navigator/router';
 import { ClientCard } from '../../Components/Cards';
 import type { ClientCardData } from '../../Components/Cards/client-card';
+import {
+  ClientActionsModal,
+  EditInvestorTypeModal,
+  ArchiveClientModal,
+} from '../../Components/Modals';
 
 type ClientDetailsParams = {
   'client-details': { client: ClientCardData };
@@ -433,6 +438,10 @@ function ClientDetails(): React.JSX.Element {
   const client = route.params?.client;
 
   const [activeTab, setActiveTab] = useState('profile');
+  const [showActionsModal, setShowActionsModal] = useState(false);
+  const [showEditInvestorType, setShowEditInvestorType] = useState(false);
+  const [investorType, setInvestorType] = useState(1);
+  const [showArchiveClient, setShowArchiveClient] = useState(false);
 
   const profile = client
     ? MOCK_PROFILE[client.id] ?? { ...DEFAULT_PROFILE, joinedOn: '—' }
@@ -452,7 +461,23 @@ function ClientDetails(): React.JSX.Element {
   }
 
   const _goBack = () => navigation.goBack();
-  const _onMenu = () => {};
+  const _onMenu = () => setShowActionsModal(true);
+  const _closeActionsModal = () => setShowActionsModal(false);
+  const _onEditInvestorType = () => {
+    setShowActionsModal(false);
+    setShowEditInvestorType(true);
+  };
+  const _closeEditInvestorType = () => setShowEditInvestorType(false);
+  const _onSaveInvestorType = (typeId: number) => {
+    setInvestorType(typeId);
+    setShowEditInvestorType(false);
+  };
+  const _onArchiveClient = () => {
+    setShowActionsModal(false);
+    setShowArchiveClient(true);
+  };
+  const _closeArchiveClient = () => setShowArchiveClient(false);
+  const _confirmArchiveClient = () => setShowArchiveClient(false);
   const _handleOrderDetail = () => navigation.navigate('order-detail', { sub_order_list: true });
   const _handleSipFund = (id: number) => navigation.navigate('fund-details', { id });
   const _handleGoalInvestment = (item: GoalInvestmentItem) =>
@@ -538,7 +563,12 @@ function ClientDetails(): React.JSX.Element {
                   </Text>
                 </View>
                 <TouchableOpacity activeOpacity={CONSTANTS.activeOpacity} onPress={_onMenu}>
-                  <IcoMoonIcon name="more" size={CONSTANTS.Width24} color={COLORS.CYNDER} />
+                  {/* <IcoMoonIcon name="more" size={CONSTANTS.Width12} color={COLORS.CYNDER} /> */}
+                  <Image
+                    source={Images.more}
+                    style={{ width: CONSTANTS.Width12, height: CONSTANTS.Width12 }}
+                    resizeMode="contain"
+                  />
                 </TouchableOpacity>
               </View>
 
@@ -1668,12 +1698,49 @@ function ClientDetails(): React.JSX.Element {
                       </View>
                     )}
                   />
+                  <TouchableOpacity
+                    activeOpacity={CONSTANTS.activeOpacity}
+                    onPress={() => (navigation as any).navigate('previous-risk-profile')}
+                    style={[Styles.center, Styles.marginHorizontal16, Styles.marginTop32]}
+                  >
+                    <View
+                      style={{
+                        borderBottomWidth: 1,
+                        borderStyle: 'dotted',
+                        borderColor: COLORS.PRIMARY_COLOR,
+                      }}
+                    >
+                      <Text style={[Styles.rubicMedium, Styles.colorPrimary, Styles.fontSize12]}>
+                        View previous risk profile
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               )}
             </View>
           </ScrollView>
         </ImageBackground>
       </View>
+
+      <ClientActionsModal
+        show={showActionsModal}
+        onClose={_closeActionsModal}
+        onEditInvestorType={_onEditInvestorType}
+        onArchiveClient={_onArchiveClient}
+      />
+
+      <EditInvestorTypeModal
+        show={showEditInvestorType}
+        initialType={investorType}
+        onClose={_closeEditInvestorType}
+        onSave={_onSaveInvestorType}
+      />
+
+      <ArchiveClientModal
+        show={showArchiveClient}
+        onClose={_closeArchiveClient}
+        onConfirm={_confirmArchiveClient}
+      />
     </SafeAreaView>
   );
 }

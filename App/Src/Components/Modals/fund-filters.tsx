@@ -89,11 +89,17 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
 
   //Function to clear all the filters
   const _handleClearAll = () => {
+    // setSelectedFilters({
+    //   sort_by: null,
+    //   categories: null,
+    //   risk: null,
+    //   amc: null,
+    // });
     setSelectedFilters({
       sort_by: null,
-      categories: null,
-      risk: null,
-      amc: null,
+      categories: [],
+      risk: [],
+      amc: [],
     });
   };
 
@@ -301,6 +307,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
               >
                 <FlatList
                   data={props.filters}
+                  extraData={activeGroup}
                   showsVerticalScrollIndicator={false}
                   keyExtractor={(item) => item.id.toString()}
                   renderItem={({ item }) => {
@@ -352,6 +359,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 )}
                 <FlatList
                   data={activeGroup.key != 'amc' ? activeGroup.filters : filteredList}
+                  extraData={selectedFilters}
                   showsVerticalScrollIndicator={false}
                   bounces={false}
                   overScrollMode="never"

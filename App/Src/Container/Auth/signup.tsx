@@ -18,7 +18,6 @@ import { PrimaryButton } from '../../Components/Buttons';
 import { myEdges } from '../../../Helper/type-models';
 import { Statusbar } from '../../Components/StatusBar';
 import { Service } from '../../../Service';
-import Config from 'react-native-config';
 import Toast from 'react-native-toast-message';
 
 const Signup: React.FC = () => {
@@ -62,27 +61,10 @@ const Signup: React.FC = () => {
   };
 
   const _handlePrimaryButton = () => {
-    //setApiLoading(true);
     const is_valid = loginType === 'mobile' ? _validatePhone() : _validatePan();
-    console.log('is_valid:', is_valid);
 
-    if (is_valid == true) {
-      // if (loginType === 'pan') {
-      //   // TODO: handle PAN login flow (e.g. navigate or API)
-      //   setApiLoading(false);
-      //   return;
-      // }
-
-      navigation.navigate('verify-otp', {
-        phone: phone,
-        email: email,
-        countryCode: countryCode ?? '',
-        pan: pan ?? '',
-        loginType: loginType,
-      });
-      // _getOtp();
-    } else {
-      setApiLoading(false);
+    if (is_valid === true) {
+      _getOtp();
     }
   };
 
@@ -157,30 +139,40 @@ const Signup: React.FC = () => {
   };
 
   async function _getOtp() {
-    console.log(' --- ', Config.API_URL);
+    setApiLoading(true);
     const get = false;
-    const api = 'auth/send-otp';
+    const api = 'auth/get-otp';
+    // const api = 'auth/send-otp';
     const token = null;
+    // ===== NEW: backend body for auth/get-otp =====
+    // { country_code, phone_number, pan_number, auth_type }  (auth_type: "mobile" | "pan")
     const params = {
       country_code: countryCode,
-      phone_number: phone,
-      otp_type: 'AUTH',
-      email: email ?? null,
+      phone_number: loginType === 'mobile' ? phone : null,
+      pan_number: loginType === 'pan' ? pan.trim().toUpperCase() : null,
+      auth_type: loginType, // "mobile" or "pan"
     };
+    // ===== ORIGINAL CODE (commented out) =====
+    // const params =
+    //   loginType === 'mobile'
+    //     ? { "mobile": phone, "auth_type": "mobile" }
+    //     : { pan: pan.trim().toUpperCase(), "auth_type": "pan" };
     try {
       const response = await Service(get, api, params, token);
       console.log(api, '===>', JSON.stringify(response), params);
       if (response.status_code == 200) {
-        setFlow(response.data.flow);
+        setFlow(response?.data?.flow ?? '');
         if (response?.data?.flow === 'SIGNUP' && countryCode !== '+91' && email?.length === 0) {
           setApiLoading(false);
           return;
         } else {
           navigation.navigate('verify-otp', {
             phone: phone,
+            pan: pan,
             data: response?.data?.flow ?? '',
             email: email,
             countryCode: countryCode ?? '',
+            loginType: loginType,
           });
         }
       } else {

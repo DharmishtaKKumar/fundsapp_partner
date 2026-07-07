@@ -111,6 +111,8 @@ const Images = {
   info_circle: require('./info-circle.png'),
   secure: require('./secure.png'),
   attach_arn: require('./attach-arn.png'),
+  more: require('./more.png'),
+  pan_empty: require('./pan-empty.png'),
 };
 
 export default Images;

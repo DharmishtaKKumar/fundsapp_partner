@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 
 import { BlurView } from '@sbaiahmed1/react-native-blur';
@@ -23,6 +23,7 @@ type VerifyUpiPaymentProps = {
   type?: number;
   label?: string;
   onClose?: () => void;
+  onSubmit?: (upiId: string) => void;
 };
 const VerifyUpiPaymentModal: React.FC<VerifyUpiPaymentProps> = (props: VerifyUpiPaymentProps) => {
   const upiIdValueRef = useRef<TextInput>(null);
@@ -62,7 +63,7 @@ const VerifyUpiPaymentModal: React.FC<VerifyUpiPaymentProps> = (props: VerifyUpi
   const _handleNext = () => {
     const is_valid = _validate();
     if (is_valid == true) {
-      props.onSubmit();
+      props.onSubmit?.(upiIdValue);
     }
   };
 
@@ -82,7 +83,10 @@ const VerifyUpiPaymentModal: React.FC<VerifyUpiPaymentProps> = (props: VerifyUpi
           reducedTransparencyFallbackColor="white"
         />
       </View>
-      <View style={[Styles.flexOne, Styles.alignItemsCenter, Styles.justifyFlexEnd]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[Styles.flexOne, Styles.alignItemsCenter, Styles.justifyFlexEnd]}
+      >
         <View
           style={[
             Styles.borderWidth2,
@@ -208,7 +212,7 @@ const VerifyUpiPaymentModal: React.FC<VerifyUpiPaymentProps> = (props: VerifyUpi
             </View>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

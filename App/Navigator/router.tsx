@@ -36,7 +36,13 @@ import { Home } from '../Src/Container/Home';
 import { RiskProfile, RiskProfileLanding, RiskProfileList } from '../Src/Container/RiskProfile';
 import { BasketDetails, GoalDetail, GoalSummary, SetSip } from '../Src/Container/Goals';
 import { FundDetail, SearchFund } from '../Src/Container/Funds';
-import { Clients, ClientDetails, InvestmentDetails, AddClient } from '../Src/Container/Clients';
+import {
+  Clients,
+  ClientDetails,
+  InvestmentDetails,
+  AddClient,
+  PreviousRiskProfile,
+} from '../Src/Container/Clients';
 import {
   ConfirmSwitchDetail,
   Investment,
@@ -108,6 +114,8 @@ import {
   TrackSip,
   TrackSipDetail,
   TrackSwpDetail,
+  ViewTrainingResources,
+  TrainingResourceDetail,
 } from '../Src/Container/Others';
 import { CreateMandate } from '../Src/Components/Other';
 import FundFilters from '../Src/Container/Others/fund-filters';
@@ -362,7 +370,7 @@ function Tabs() {
         })}
       /> */}
       </Tab.Navigator>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => navigation.navigate('need-help')}
         style={{
@@ -383,7 +391,7 @@ function Tabs() {
         <Text style={[Styles.rubikMedium, Styles.fontSize12, { color: COLORS.PURE_WHITE }]}>
           Need Help?
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 }
@@ -648,6 +656,13 @@ function SignInStack({ isPan }: { isPan?: boolean }) {
       <Stack.Screen
         name="add-client"
         component={AddClient}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="previous-risk-profile"
+        component={PreviousRiskProfile}
         options={{
           headerShown: false,
         }}
@@ -1150,6 +1165,20 @@ function SignInStack({ isPan }: { isPan?: boolean }) {
         }}
       />
       <Stack.Screen
+        name="view-training-resources"
+        component={ViewTrainingResources}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="training-resource-detail"
+        component={TrainingResourceDetail}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
         name="tickets"
         component={Tickets}
         options={{
@@ -1298,6 +1327,13 @@ const App: React.FC = () => {
       try {
         app_installation_status = await EncryptedStorage.getItem('@NEW_USER');
         user_token = await EncryptedStorage.getItem('@REFRESH_TOKEN');
+
+        // ===== NEW: rehydrate the access token into Redux so API calls work after a cold start =====
+        // (EncryptedStorage persists across close/reopen and is cleared only on uninstall / clear-data)
+        const access_token = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+        if (access_token) {
+          Store.dispatch({ type: 'SIGN_IN', payload: access_token });
+        }
 
         if (app_installation_status == null && user_token == null) {
           dispatch({ type: 'RESTORE_TOKEN', appInstallationStatus: null });

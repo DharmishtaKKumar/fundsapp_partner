@@ -30,6 +30,9 @@ import { AboutRegistrationModal } from '../../Components/Modals';
 import { myEdges } from '../../../Helper/type-models';
 import { Statusbar } from '../../Components/StatusBar';
 import { RouteProp, useNavigation } from '@react-navigation/native';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 type RegistrationRouteProp = RouteProp<any, any>;
 
@@ -38,8 +41,9 @@ type RegistrationRouteProps = {
 };
 
 const RegistrationForm: React.FC<RegistrationRouteProps> = (props: RegistrationRouteProps) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const [loginType] = useState<string>(props?.route?.params?.loginType);
+  const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [focusId, setFocusId] = useState<string>('');
   const [arnNumber, setArnNumber] = useState('');
   const [euin, setEuin] = useState('');
@@ -106,8 +110,40 @@ const RegistrationForm: React.FC<RegistrationRouteProps> = (props: RegistrationR
 
   const _handleContinue = () => {
     if (!_validate()) return;
-    navigation.navigate('application-submitted', { loginType: loginType });
+    _register();
+    // ===== ORIGINAL CODE (commented out) =====
+    // navigation.navigate('application-submitted', { loginType: loginType });
   };
+
+  // ===== NEW: backend call — POST form/register (Bearer access_token) =====
+  async function _register() {
+    setApiLoading(true);
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'form/register';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {
+      arn: arnNumber,
+      euin: euin,
+      gst: gstNumber,
+      name: partnerName,
+      code: code,
+      email: emailId,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response.status_code == 200) {
+        navigation.navigate('application-submitted', { loginType: loginType });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   const inputProps = {
     type: 0 as const,
@@ -260,7 +296,7 @@ const RegistrationForm: React.FC<RegistrationRouteProps> = (props: RegistrationR
 
             <View style={[Styles.marginBottom24, Styles.marginTop16]}>
               <PrimaryButton
-                loading={false}
+                loading={apiLoading}
                 type={2}
                 disabled={!isFormValid}
                 onPress={_handleContinue}

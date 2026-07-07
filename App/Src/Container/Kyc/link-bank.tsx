@@ -22,9 +22,11 @@ import { myEdges } from '../../../Helper/type-models';
 import Icon from '../../../Assets/icon';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
 import { VerifyKycModal, VerifyUpiPaymentModal } from '../../Components/Modals';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, undefined>;
@@ -36,10 +38,11 @@ const LinkBank: React.FC = () => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
 
-  const [apiLoading, setApiLoading] = useState<boolean>(false);
+  const [_apiLoading, setApiLoading] = useState(false);
   const [VerifyUpiPaymentStatus, setVerifyUpiPaymentStatus] = useState<boolean>(false);
   const [selectLinkType, setSelectLinkType] = useState<number>(null);
   const [VerifyKycStatus, setVerifyKycStatus] = useState<boolean>(false);
+  const [savedBankData, setSavedBankData] = useState<any>(null);
 
   // handing go back
   const _goBack = () => {
@@ -59,6 +62,40 @@ const LinkBank: React.FC = () => {
       navigation.navigate('select-bank');
     }
   };
+
+  // ===== NEW: UPI verification — POST kyc/save-bank with only upi_id (Bearer access_token) =====
+  async function _saveBankUpi(upiId: string) {
+    setApiLoading(true);
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'kyc/save-bank';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {
+      upi_id: upiId, // entered UPI id → backend verifies via UPI
+      account_details: {
+        bank_id: 0,
+        account_holder_name: '',
+        account_number: '',
+        bank_account_type: 0,
+        ifsc: '',
+      },
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response.status_code == 200) {
+        setSavedBankData(response?.data ?? null); // pass through to bank-verified
+        setVerifyUpiPaymentStatus(false); // close UPI modal
+        setVerifyKycStatus(true); // show "Verifying your UPI ID"
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   // Function to handle the primary button
   async function _handlePrimaryButton(type: number) {
@@ -293,7 +330,7 @@ const LinkBank: React.FC = () => {
           content={'₹1 will be debited from your account '}
           label={'Complete application'}
           onClose={() => _handlePrimaryButton(2)}
-          onSubmit={() => _handlePrimaryButton(3)}
+          onSubmit={(upiId) => _saveBankUpi(upiId)}
         />
       )}
 
@@ -304,6 +341,7 @@ const LinkBank: React.FC = () => {
           title={'Verifying your UPI ID'}
           content={'This usually takes a few seconds. Do not press back or close the app.'}
           label={'Complete application'}
+          bank_data={savedBankData}
         />
       )}
     </SafeAreaView>

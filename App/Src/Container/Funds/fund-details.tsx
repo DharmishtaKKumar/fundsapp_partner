@@ -1207,7 +1207,8 @@ export default function FundDetail(): React.JSX.Element {
                           : Styles.colorLavaRed,
                       ]}
                     >
-                      {fund.returns_percentage >= 0 ? '+' : '-'}
+                      {/* {fund.returns_percentage >= 0 ? '+' : '-'} */}
+                      {(fund?.returns_percentage ?? 0) >= 0 ? '+' : '-'}
                     </Text>
                     2.1%
                   </Text>

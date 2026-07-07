@@ -37,7 +37,7 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   const rnBiometrics = new ReactNativeBiometrics();
 
   //const { signIn } = useContext<AuthContextProps>(AuthContext);
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   // const { signIn } = useContext(AuthContext);
 
   // reference declarations
@@ -119,21 +119,16 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   async function _handlePrimaryButton() {
     const is_valid = _validatePins();
     if (is_valid == true) {
-      if (isEnabled && isBiometricAvailable) {
-        _handleVerify();
-      } else {
-        _mockSignIn();
-      }
-    } else {
-      setApiLoading(false);
+      _setPin();
     }
   }
 
-  async function _mockSignIn() {
-    await EncryptedStorage.setItem('@REFRESH_TOKEN', 'refresh_token');
-    await EncryptedStorage.setItem('@ACCESS_TOKEN', 'access_token');
-    navigation.navigate('registration-form', { loginType: loginType });
-  }
+  // ===== ORIGINAL CODE (commented out) — mock sign-in, replaced by real biometric enable =====
+  // async function _mockSignIn() {
+  //   await EncryptedStorage.setItem('@REFRESH_TOKEN', 'refresh_token');
+  //   await EncryptedStorage.setItem('@ACCESS_TOKEN', 'access_token');
+  //   navigation.navigate('registration-form', { loginType: loginType });
+  // }
 
   const _handleVerify = async () => {
     const { available, biometryType } = await rnBiometrics.isSensorAvailable();
@@ -170,35 +165,55 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   }
 
   async function _enableBiometric() {
-    _mockSignIn();
-    // const get = true;
+    // ===== NEW: real backend call — auth/enable-biometric (Bearer token) =====
+    const get = true;
+    const api = 'auth/enable-biometric';
+    const token = props.route?.params?.token ?? '';
+    const params = null;
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response?.status_code == 200) {
+        // store secure_string on device — used later for biometric/verify on login
+        await EncryptedStorage.setItem('@BIOMETRIC', response?.data?.secure_string);
+        if (response?.data?.is_risk_completed == false) {
+          navigation.navigate('riskProfile');
+        }
+        setApiLoading(false);
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+        setApiLoading(false);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+    // ===== ORIGINAL CODE (commented out) =====
+    // _mockSignIn();
     // const api = 'auth/enable-biometric-auth';
-    // const token = props.route?.params?.token ?? '';
-    // const params = null;
-    // try {
-    //   const response = await Service(get, api, params, token);
-    //   console.log(api, '===>', JSON.stringify(response), params);
-    //   if (response?.status_code == 200) {
-    //     await EncryptedStorage.setItem('@BIOMETRIC', response?.data?.secure_string);
-    //     if (response?.data?.is_risk_completed == false) {
-    //       navigation.navigate('riskProfile');
-    //     }
-    //     setApiLoading(false);
-    //   }
-    // } catch (err) {
-    //   console.log('Something went wrong', err);
-    //   setApiLoading(false);
-    // }
   }
 
   async function _setPin() {
+    setApiLoading(true);
     const get = false;
-    const api = props.route?.params?.type === 'RESET_PIN' ? 'auth/reset-pin' : 'auth/set-pin';
+    const api = 'auth/set-mpin';
+    // const api = props.route?.params?.type === 'RESET_PIN' ? 'auth/reset-pin' : 'auth/set-pin';
     const token = props.route?.params?.token ?? '';
+    // ===== NEW: backend body for auth/set-mpin =====
+    // { mpin }
     const params = {
-      pin: confirmPin,
-      temp_token: props.route?.params?.temp_token ?? '',
+      mpin: confirmPin,
     };
+    // ===== ORIGINAL CODE (commented out) =====
+    // const params = {
+    //   mpin: newPin,
+    //   confirm_mpin: confirmPin,
+    //   enable_biometric: isEnabled,
+    // };
+    // const params = {
+    //   pin: confirmPin,
+    //   temp_token: props.route?.params?.temp_token ?? '',
+    // };
     try {
       const response = await Service(get, api, params, token);
       console.log(api, '===>', JSON.stringify(response), params);
@@ -211,13 +226,15 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
         Store.dispatch({ type: 'SIGN_IN', payload: response?.data?.access_token });
         Keyboard.dismiss();
         if (isEnabled) {
+          // keep the loader on — the biometric flow manages it from here
           _handleVerify();
+          return;
+        }
+        if (props.route?.params?.type === 'RESET_PIN') {
+          navigation.popToTop();
         } else {
-          if (props.route?.params?.type === 'RESET_PIN') {
-            navigation.popToTop();
-          } else {
-            navigation.replace('riskProfile');
-          }
+          navigation.replace('registration-form');
+          // navigation.replace('riskProfile');
         }
       } else {
         Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });

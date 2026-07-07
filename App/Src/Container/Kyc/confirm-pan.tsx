@@ -5,16 +5,8 @@
  * Version : v1.1
  */
 
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StatusBar,
-  TouchableOpacity,
-  ImageBackground,
-  Image,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ScrollView, StatusBar, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 import Images from '../../../Assets/Images';
@@ -25,6 +17,9 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
 import { WhyBasket } from '../../Components/Modals';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, undefined>;
@@ -40,9 +35,34 @@ const ConfirmPan: React.FC = () => {
 
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [isKyc, setIsKyc] = useState<boolean>(route.params.is_kyc);
-  const [kycVerifiedStatus, setKycVerifiedStatus] = useState<boolean>(false);
+  const [kycVerifiedStatus] = useState<boolean>(false);
+  const [panData, setPanData] = useState<any>({});
 
   console.log('setIsKyc', setIsKyc);
+
+  // ===== NEW: fetch signup-progress on mount → PAN details for the card =====
+  useEffect(() => {
+    _getSignupProgress();
+  }, []);
+
+  async function _getSignupProgress() {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = true;
+    const api = 'kyc/signup-progress';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {};
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response));
+      if (response.status_code == 200) {
+        setPanData(response?.data?.onboarding_data?.pan_data ?? {});
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+    }
+  }
 
   // handing go back
   const _goBack = () => {
@@ -145,11 +165,52 @@ const ConfirmPan: React.FC = () => {
                 </Text>
               </View>
 
-              <Image
-                source={Images.pan}
-                style={[Styles.height188, Styles.width312, Styles.marginTop32]}
+              {/* ===== NEW: overlay name / PAN / DOB from pan_data onto the card ===== */}
+              <ImageBackground
+                source={Images.pan_empty}
+                style={[
+                  Styles.height188,
+                  Styles.width312,
+                  Styles.marginTop32,
+                  Styles.alignSelfCenter,
+                ]}
                 resizeMode="contain"
-              />
+              >
+                <View style={{ flex: 1, paddingTop: 60, paddingLeft: 40, paddingRight: 96 }}>
+                  <Text
+                    style={[
+                      Styles.fontSize12,
+                      Styles.lineHeight16,
+                      Styles.rubikRegular,
+                      Styles.colorCynder,
+                    ]}
+                  >
+                    {panData?.name ?? ''}
+                  </Text>
+                  <Text
+                    style={[
+                      Styles.fontSize12,
+                      Styles.lineHeight16,
+                      Styles.rubikRegular,
+                      Styles.colorCynder,
+                      Styles.marginTop16,
+                    ]}
+                  >
+                    {(panData?.dob ?? '').replace(/-/g, '/')}
+                  </Text>
+                  <Text
+                    style={[
+                      Styles.fontSize16,
+                      Styles.lineHeight16,
+                      Styles.rubikRegular,
+                      Styles.colorCynder,
+                      Styles.marginTop24,
+                    ]}
+                  >
+                    {panData?.pan_number ?? ''}
+                  </Text>
+                </View>
+              </ImageBackground>
 
               <Text
                 style={[

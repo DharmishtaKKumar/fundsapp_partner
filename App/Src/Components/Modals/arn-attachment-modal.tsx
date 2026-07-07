@@ -127,7 +127,7 @@ const ArnAttachmentModal: React.FC<ArnAttachmentModalProps> = (props: ArnAttachm
             <View style={[Styles.height1, { backgroundColor: COLORS.DARK_GAINSBORO }]} />
 
             {/* options */}
-            {OPTIONS.map((opt, idx) => {
+            {OPTIONS.map((opt, _idx) => {
               const isSelected = selected === opt.id;
               return (
                 <React.Fragment key={opt.id}>

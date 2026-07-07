@@ -24,11 +24,12 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { scaleHeight, scaleWidth } from '../../../Helper/responsive';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // Define the parameter types for each screen in the stack
-type RootStackParamList = {
-  list: undefined;
-};
+type RootStackParamList = Record<string, object | undefined>;
 
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
@@ -60,13 +61,46 @@ export default function InitialKycStep(): React.JSX.Element {
     navigation.goBack();
   };
 
-  // configure-pin API
+  // ===== NEW: GET kyc/signup-progress (Bearer access_token) → skip already-verified steps =====
   async function _handlePrimaryButton() {
     setApiLoading(true);
-    setTimeout(() => {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = true;
+    const api = 'kyc/signup-progress';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {};
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response));
+      if (response.status_code == 200) {
+        const data = response?.data ?? {};
+        // jump to the FIRST step that is NOT yet verified; skip the completed ones
+        if (!data.mobile_verified) {
+          navigation.navigate('add-mobile-number');
+        } else if (!data.email_verified) {
+          navigation.navigate('kyc-steps', { current_step: 2, progress: data });
+        } else if (!data.pan_verified) {
+          navigation.navigate('kyc-steps', { current_step: 3, progress: data });
+        } else if (!data.arn_verified) {
+          navigation.navigate('kyc-steps', { current_step: 4, progress: data });
+        } else if (!data.bank_verified) {
+          navigation.navigate('kyc-steps', { current_step: 5, progress: data });
+        } else {
+          navigation.navigate('kyc-complete');
+        }
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
       setApiLoading(false);
-      navigation.navigate('add-mobile-number');
-    }, 300);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+    // ===== ORIGINAL CODE (commented out) =====
+    // setTimeout(() => {
+    //   setApiLoading(false);
+    //   navigation.navigate('add-mobile-number');
+    // }, 300);
   }
 
   return (
@@ -229,158 +263,4 @@ export default function InitialKycStep(): React.JSX.Element {
       </View>
     </SafeAreaView>
   );
-
-  // return (
-  //   <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
-  //     {/* status bar */}
-  //     <StatusBar barStyle={'dark-content'} backgroundColor={COLORS.PURE_WHITE} />
-
-  //     <View style={[Styles.flexOne]}>
-  //       <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
-  //         <ScrollView
-  //           style={[Styles.flexOne]}
-  //           keyboardShouldPersistTaps={'always'}
-  //           bounces={false}
-  //           showsVerticalScrollIndicator={false}
-  //           overScrollMode={'never'}
-  //         >
-  //           <View style={[Styles.paddingHorizontal16]}>
-  //             <View
-  //               style={[
-  //                 Styles.rowCenter,
-  //                 Styles.spaceBetween,
-  //                 Styles.marginTop16,
-  //                 Styles.marginBottom16,
-  //               ]}
-  //             >
-  //               <TouchableOpacity
-  //                 activeOpacity={0.8}
-  //                 onPress={_goBack}
-  //                 hitSlop={{ top: 10, left: 10, right: 10, bottom: 10 }}
-  //               >
-  //                 <Icon name={'arrow-left'} size={CONSTANTS.Width16} color={COLORS.BLACK} />
-  //               </TouchableOpacity>
-  //               <View
-  //                 style={[
-  //                   Styles.borderWidth1,
-  //                   Styles.borderColorAmericanSilver,
-  //                   Styles.padding6,
-  //                   Styles.borderRadius40,
-  //                 ]}
-  //               >
-  //                 <Icon
-  //                   name={'question-info'}
-  //                   size={CONSTANTS.Width19}
-  //                   color={COLORS.BLACK}
-  //                   style={[Styles.alignItemsCenter]}
-  //                 />
-  //               </View>
-  //             </View>
-
-  //             <Text
-  //               style={[
-  //                 Styles.fontSize18,
-  //                 Styles.lineHeight26,
-  //                 Styles.rubikSemibold,
-  //                 Styles.colorCynder,
-  //               ]}
-  //             >
-  //               Complete your KYC in under few minutes to get started
-  //             </Text>
-
-  //             <View style={[Styles.paddingTop12, Styles.row, Styles.paddingBottom24]}>
-  //               <View
-  //                 style={[
-  //                   Styles.paddingHorizontal6,
-  //                   Styles.paddingVertical2,
-  //                   Styles.backgroundColorWater,
-  //                   Styles.borderRadius6,
-  //                 ]}
-  //               >
-  //                 <Text
-  //                   style={[
-  //                     Styles.fontSize10,
-  //                     Styles.lineHeight14,
-  //                     Styles.rubikRegular,
-  //                     Styles.colorPrimary,
-  //                   ]}
-  //                 >
-  //                   Instant Account Creation
-  //                 </Text>
-  //               </View>
-
-  //               <View
-  //                 style={[
-  //                   Styles.paddingHorizontal6,
-  //                   Styles.paddingVertical2,
-  //                   Styles.backgroundColorWater,
-  //                   Styles.borderRadius6,
-  //                   Styles.marginLeft8,
-  //                 ]}
-  //               >
-  //                 <Text
-  //                   style={[
-  //                     Styles.fontSize10,
-  //                     Styles.lineHeight14,
-  //                     Styles.rubikRegular,
-  //                     Styles.colorPrimary,
-  //                   ]}
-  //                 >
-  //                   Digital Verification
-  //                 </Text>
-  //               </View>
-  //             </View>
-
-  //             <Text
-  //               style={[
-  //                 Styles.fontSize12,
-  //                 Styles.lineHeight16,
-  //                 Styles.rubikMedium,
-  //                 Styles.colorCynder,
-  //               ]}
-  //             >
-  //               Keep these information handy
-  //             </Text>
-
-  //             <View>
-  //               {KYC_LIST.map((item, index) => {
-  //                 return (
-  //                   <View key={index} style={[Styles.paddingTop16, Styles.rowCenter]}>
-  //                     <Icon
-  //                       name={'check-mark'}
-  //                       size={CONSTANTS.Width16}
-  //                       color={COLORS.BLACK}
-  //                       style={[Styles.marginRight4]}
-  //                     />
-  //                     <Text
-  //                       style={[
-  //                         Styles.fontSize12,
-  //                         Styles.lineHeight16,
-  //                         Styles.rubikRegular,
-  //                         Styles.colorIronSideGrey,
-  //                       ]}
-  //                     >
-  //                       {item.name}
-  //                     </Text>
-  //                   </View>
-  //                 );
-  //               })}
-  //             </View>
-  //           </View>
-  //         </ScrollView>
-
-  //         <View style={[Styles.marginTop16, Styles.paddingHorizontal16, Styles.paddingBottom24]}>
-  //           <PrimaryButton
-  //             loading={apiLoading}
-  //             type={2}
-  //             disabled={false}
-  //             onPress={() => _handlePrimaryButton()}
-  //             is_regular={true}
-  //             label={'Continue'}
-  //           />
-  //         </View>
-  //       </ImageBackground>
-  //     </View>
-  //   </SafeAreaView>
-  // );
 }

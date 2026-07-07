@@ -24,72 +24,16 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { _formatDate } from '../../../Helper/converter';
 import { SearchInput } from '../../Components/TextInputs';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
-type RootStackParamList = Record<string, undefined>;
+type RootStackParamList = Record<string, object | undefined>;
 
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
 
-const ACTIVE_BANKS = [
-  {
-    id: 1,
-    name: 'Federal Bank',
-    icon: Images.federal_icon,
-  },
-  {
-    id: 2,
-    name: 'State Bank of india',
-    icon: Images.sbi_icon,
-  },
-  {
-    id: 3,
-    name: 'IDBI Bank',
-    icon: Images.idbi,
-  },
-  {
-    id: 4,
-    name: 'ICICI Bank Limited',
-    icon: Images.icici,
-  },
-  {
-    id: 5,
-    name: 'Axis Bank',
-    icon: Images.axis_icon,
-  },
-  {
-    id: 6,
-    name: 'HSBC Bank',
-    icon: Images.hsbc_icon,
-  },
-];
-
-BANKS = [
-  {
-    id: 1,
-    name: 'Eastern Metropolitan Banking Group',
-  },
-  {
-    id: 2,
-    name: 'Continental Allied Banking Corporation',
-  },
-  {
-    id: 3,
-    name: 'National Wealth Management & Finance Co.',
-  },
-  {
-    id: 4,
-    name: 'Pinnacle Heritage Capital Banking Ltd.',
-  },
-  {
-    id: 5,
-    name: 'First Continental Investment & Trust Co.',
-  },
-  {
-    id: 6,
-    name: 'United Sovereign Trust & Investment Bank',
-  },
-];
 const SelectBank: React.FC = () => {
   const route = useRoute<RouteType>();
 
@@ -98,12 +42,42 @@ const SelectBank: React.FC = () => {
 
   const [searchText, setSearchText] = useState<string>('');
   const [isBankMandate, setIsBankMandate] = useState<boolean>(route?.params?.bank_mandate);
-
-  useEffect(() => {
-    console.log('searchText', searchText.length);
-  }, [searchText]);
+  const [banks, setBanks] = useState<any[]>([]);
+  const [activeBanks, setActiveBanks] = useState<any[]>([]);
 
   console.log('setIsBankMandate:', setIsBankMandate);
+
+  // ===== NEW: load banks from kyc/bank/list; re-fetch with the search text as `query` =====
+  useEffect(() => {
+    const id = setTimeout(() => {
+      _getBankList(searchText.trim() || null);
+    }, 400); // debounce the search input
+    return () => clearTimeout(id);
+  }, [searchText]);
+
+  async function _getBankList(query: string | null) {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'kyc/bank/list';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {
+      query: query,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response.status_code == 200) {
+        const data = response?.data;
+        const bankList = data?.banks ?? (Array.isArray(data) ? data : []);
+        setBanks(bankList);
+        setActiveBanks(bankList); // TODO: use real active mandates field later
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+    }
+  }
 
   // handing go back
   const _goBack = () => {
@@ -116,11 +90,9 @@ const SelectBank: React.FC = () => {
   };
 
   //Function to handle the bank
-  const _handleSelectBank = (id: number) => {
-    const selected_bank = ACTIVE_BANKS.filter((item) => item.id == id);
-
+  const _handleSelectBank = (bank: any) => {
     navigation.navigate('bank-details', {
-      bank_detail: selected_bank[0],
+      bank_detail: bank,
       is_bank_mandate: isBankMandate,
     });
   };
@@ -185,7 +157,7 @@ const SelectBank: React.FC = () => {
               </Text>
 
               <View style={[Styles.row, Styles.flexWrap, Styles.marginBottom16]}>
-                {ACTIVE_BANKS.map((item, index) => {
+                {activeBanks.map((item: any, index: number) => {
                   return (
                     <TouchableOpacity
                       activeOpacity={CONSTANTS.activeOpacity}
@@ -202,12 +174,25 @@ const SelectBank: React.FC = () => {
                         Styles.width160,
                         index % 2 === 0 && Styles.marginRight8,
                       ]}
-                      onPress={() => _handleSelectBank(item.id)}
+                      onPress={() => _handleSelectBank(item)}
                     >
-                      <Image
-                        source={item.icon}
-                        style={[Styles.heightWidth32, Styles.marginRight8]}
-                      />
+                      {item?.logo || item?.icon ? (
+                        <Image
+                          source={item?.logo ? { uri: item.logo } : item.icon}
+                          style={[Styles.heightWidth32, Styles.marginRight8]}
+                        />
+                      ) : (
+                        <Icon
+                          name={'mf-loan'}
+                          size={CONSTANTS.Width16}
+                          style={[
+                            Styles.padding8,
+                            Styles.borderRadius8,
+                            Styles.backgroundColorWhiteOpacity30,
+                            Styles.marginRight8,
+                          ]}
+                        />
+                      )}
 
                       <Text
                         style={[
@@ -237,10 +222,12 @@ const SelectBank: React.FC = () => {
               </Text>
 
               <View style={[]}>
-                {BANKS.map((item, index) => {
+                {banks.map((item, index) => {
                   return (
-                    <View
+                    <TouchableOpacity
+                      activeOpacity={CONSTANTS.activeOpacity}
                       key={index}
+                      onPress={() => _handleSelectBank(item)}
                       style={[
                         Styles.rowCenter,
                         Styles.borderWidth1,
@@ -272,7 +259,7 @@ const SelectBank: React.FC = () => {
                       >
                         {item.name}
                       </Text>
-                    </View>
+                    </TouchableOpacity>
                   );
                 })}
               </View>

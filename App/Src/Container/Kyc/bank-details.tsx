@@ -27,6 +27,9 @@ import { _formatDate } from '../../../Helper/converter';
 import { OrderSuccessModal, VerifyKycModal } from '../../Components/Modals';
 import { CustomTextInput } from '../../Components/TextInputs';
 import { RadioGroup } from '../../Components/Form-Elements';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, undefined>;
@@ -105,6 +108,7 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
   const [isPrimary, setIsPrimary] = useState<boolean>(false);
 
   const [successModalStatus, setSuccessModalStatus] = useState<boolean>(false);
+  const [savedBankData, setSavedBankData] = useState<any>(null);
   console.log('setIsBankMandate:', setIsBankMandate);
 
   useEffect(() => {
@@ -177,19 +181,53 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
   async function _handlePrimaryButton() {
     const is_valid = _validation();
     if (is_valid == true) {
-      setApiLoading(true);
-      if (isBankMandate == true) {
-        setTimeout(() => {
-          setApiLoading(false);
-          // setVerifyKycStatus(true);
+      _saveBank();
+    }
+  }
+
+  // ===== NEW: save bank account — POST kyc/save-bank (Bearer access_token) =====
+  // UPI is ignored on this screen; verification is done via the bank account details
+  async function _saveBank() {
+    setApiLoading(true);
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'kyc/save-bank';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {
+      upi_id: '',
+      account_details: {
+        bank_id: bankDetail?.id ?? 0,
+        account_holder_name: accountHolderName,
+        account_number: accountNumber,
+        bank_account_type: selectedAccountType,
+        ifsc: ifscCode,
+      },
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response.status_code == 200) {
+        // bank details to show on bank-verified (response data, falling back to entered values)
+        const data = response?.data ?? {};
+        setSavedBankData({
+          bank_name: data.bank_name ?? bankDetail?.name ?? '',
+          icon: bankDetail?.icon,
+          account_holder_name: data.account_holder_name ?? data.account_holder ?? accountHolderName,
+          account_number: data.account_number ?? accountNumber,
+          ifsc: data.ifsc ?? ifscCode,
+        });
+        if (isBankMandate == true) {
           setSuccessModalStatus(true);
-        }, 300);
-      } else {
-        setTimeout(() => {
-          setApiLoading(false);
+        } else {
           setVerifyKycStatus(true);
-        }, 300);
+        }
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
       }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
     }
   }
 
@@ -463,6 +501,7 @@ const BankDetails: React.FC = (props: BankDetailsProps) => {
           title={'Verifying your bank. Please wait'}
           content={'This usually takes a few seconds. Do not press back or close the app.'}
           label={'Complete application'}
+          bank_data={savedBankData}
         />
       )}
 

@@ -25,11 +25,11 @@ export default function TicketDetail(): React.JSX.Element {
 
   const scrollRef = useRef<ScrollView>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      setActiveSections([0]);
-    }, []),
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     setActiveSections([0]);
+  //   }, []),
+  // );
 
   // handing go back
   const _goBack = () => {

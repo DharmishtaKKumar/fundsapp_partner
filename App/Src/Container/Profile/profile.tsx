@@ -14,7 +14,6 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -27,6 +26,7 @@ import { HeaderTab } from '../../Components/Tabs';
 import Icon from '../../../Assets/icon';
 import { GradientSwitch } from '../../Components/Buttons';
 import { FileSelector } from '../../Components/Form-Elements';
+import { LogoutModal } from '../../Components/Modals';
 import { AuthContext } from '../../../Navigator/router';
 
 function Profile(): React.JSX.Element {
@@ -38,6 +38,7 @@ function Profile(): React.JSX.Element {
   // const [profileImage] = useState(Images.profile_picture);
   const [isEnabled, setIsEnabled] = useState<boolean>(false);
   const [profileImage, setProfileImage] = useState(Images.profile_picture);
+  const [showLogoutModal, setShowLogoutModal] = useState<boolean>(false);
 
   const _handleNavigation = (id: string) => {
     console.log('id', id);
@@ -62,17 +63,15 @@ function Profile(): React.JSX.Element {
 
   const _onImageClose = () => {};
 
-  //Function to handle the logout
+  //Function to open the logout confirmation modal
   const _handleLogOut = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', style: 'destructive', onPress: () => signOut() },
-      ],
-      { cancelable: true },
-    );
+    setShowLogoutModal(true);
+  };
+
+  //Function to confirm logout from the modal
+  const _onConfirmLogout = () => {
+    setShowLogoutModal(false);
+    signOut();
   };
 
   const ProfileItem = (props: any) => {
@@ -310,7 +309,7 @@ function Profile(): React.JSX.Element {
                   aaravkrykl01@gmail.com
                 </Text>
               </View>
-              <View style={[Styles.center, Styles.paddingBottom32, Styles.marginTop4]}>
+              <View style={[Styles.center, Styles.marginTop4, { paddingBottom: 96 }]}>
                 <TouchableOpacity
                   activeOpacity={CONSTANTS.activeOpacity}
                   style={[
@@ -345,44 +344,55 @@ function Profile(): React.JSX.Element {
                     App Version 0.11.1.1
                   </Text>
                 </View>
-
-                <TouchableOpacity
-                  activeOpacity={CONSTANTS.activeOpacity}
-                  onPress={() => _handleNeedHelp()}
-                  style={[
-                    Styles.center,
-                    Styles.height40,
-                    Styles.marginTop16,
-                    Styles.paddingHorizontal31,
-                    Styles.backgroundColorsDarkPrimary,
-                    Styles.borderRadius40,
-                    Styles.rowCenter,
-                    { justifyContent: 'center' },
-                  ]}
-                >
-                  <Icon
-                    name="customer_call"
-                    size={CONSTANTS.Width16}
-                    color={COLORS.PURE_WHITE}
-                    style={[Styles.marginRight5]}
-                  />
-                  <Text
-                    style={[
-                      Styles.colorPureWhite,
-                      Styles.rubikSemibold,
-                      Styles.fontSize14,
-                      Styles.lineHeight16,
-                      Styles.paddingTop2,
-                    ]}
-                  >
-                    Need Help
-                  </Text>
-                </TouchableOpacity>
               </View>
             </View>
           </ScrollView>
+
+          {/* Floating Need Help button — always visible */}
+          <TouchableOpacity
+            activeOpacity={CONSTANTS.activeOpacity}
+            onPress={() => _handleNeedHelp()}
+            style={{
+              position: 'absolute',
+              bottom: 24,
+              alignSelf: 'center',
+              width: 120,
+              height: 40,
+              borderRadius: 40,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: COLORS.DARK_PRIMARY,
+            }}
+          >
+            <Icon
+              name="customer_call"
+              size={CONSTANTS.Width16}
+              color={COLORS.PURE_WHITE}
+              style={[Styles.marginRight5]}
+            />
+            <Text
+              style={[
+                Styles.colorPureWhite,
+                Styles.rubikSemibold,
+                Styles.fontSize14,
+                Styles.lineHeight16,
+                Styles.paddingTop2,
+              ]}
+            >
+              Need Help
+            </Text>
+          </TouchableOpacity>
         </ImageBackground>
       </View>
+
+      {showLogoutModal && (
+        <LogoutModal
+          show={showLogoutModal}
+          onClose={() => setShowLogoutModal(false)}
+          onConfirm={_onConfirmLogout}
+        />
+      )}
     </SafeAreaView>
   );
 }

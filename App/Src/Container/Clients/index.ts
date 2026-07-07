@@ -7,5 +7,6 @@ import Clients from './clients';
 import ClientDetails from './client-details';
 import InvestmentDetails from './investment-details';
 import AddClient from './add-client';
+import PreviousRiskProfile from './previous-risk-profile';
 
-export { Clients, ClientDetails, InvestmentDetails, AddClient };
+export { Clients, ClientDetails, InvestmentDetails, AddClient, PreviousRiskProfile };

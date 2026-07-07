@@ -23,6 +23,7 @@ type VerifyKycModalProps = {
   sub_title?: string;
   content?: string;
   label?: string;
+  bank_data?: object;
   onClose?: () => void;
 };
 const VerifyKycModal: React.FC<VerifyKycModalProps> = (props: VerifyKycModalProps) => {
@@ -34,9 +35,9 @@ const VerifyKycModal: React.FC<VerifyKycModalProps> = (props: VerifyKycModalProp
       timer = setTimeout(() => {
         props.onClose?.();
         if (props.type == 1) {
-          navigation.replace('bank-verified', { type: props.type });
+          navigation.replace('bank-verified', { type: props.type, bank_data: props.bank_data });
         } else if (props.type == 2) {
-          navigation.replace('bank-verified', { type: props.type });
+          navigation.replace('bank-verified', { type: props.type, bank_data: props.bank_data });
         }
       }, 3000);
     }

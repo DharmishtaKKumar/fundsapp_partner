@@ -108,60 +108,73 @@ const VerifyOtp: React.FC<VerifyOtpRouteProps> = (props: VerifyOtpRouteProps) =>
 
   //handling button
   const _handlePrimaryButton = () => {
-    //setApiLoading(true);
     const valid = _validatePin();
     if (valid) {
-      //_verifyOtp();
-      navigation.replace('set-pin', {
-        token: 'temp_token',
-        type: '',
-        temp_token: 'temp_token',
-        loginType: loginType,
-      });
-    } else {
-      setApiLoading(false);
+      _verifyOtp();
     }
   };
 
   async function _verifyOtp() {
+    setApiLoading(true);
     const get = false;
     const api = 'auth/verify-otp';
     const token = null;
     const params = {
-      country_code: props.route.params.countryCode,
-      phone_number: props.route?.params?.phone ?? '',
+      country_code: props.route?.params?.countryCode ?? '+91',
+      phone_number: loginType === 'mobile' ? props.route?.params?.phone ?? '' : null,
+      pan_number: loginType === 'pan' ? (props.route?.params?.pan ?? '').toUpperCase() : null,
+      auth_type: loginType, // "mobile" or "pan"
       otp: otp ?? '',
-      otp_type: props.route?.params?.data ?? '',
-      is_nri: false,
-      email: props.route?.params?.email ?? '',
+      otp_type: props.route?.params?.data === 'RESET_PIN' ? 'RESET' : 'AUTH', // "AUTH" or "RESET"
     };
     try {
       const response = await Service(get, api, params, token);
       console.log(api, '===>', JSON.stringify(response), params);
       if (response.status_code == 200) {
-        if (response?.data?.is_auth_configured) {
-          console.log('[VerifyOtp] Setting Refresh Token');
-          await EncryptedStorage.setItem('@REFRESH_TOKEN', response?.data?.refresh_token);
-          await EncryptedStorage.setItem('@ACCESS_TOKEN', response?.data?.access_token);
-          if (params.otp_type === 'RESET_PIN') {
-            navigation.replace('set-pin', {
-              token: response?.data?.refresh_token,
-              type: params?.otp_type,
-              temp_token: response?.data?.temp_token,
-              loginType: loginType,
-            });
-          } else {
-            navigation.popToTop();
-            lock();
-          }
-        } else {
-          console.log('[VerifyOtp] Navigating to set-pin (is_auth_configured=false)');
+        // ===== NEW: route on mpin_created / otp_type from the verify-otp response =====
+        // store the token returned by verify-otp (used for set-mpin / verify-mpin)
+        await EncryptedStorage.setItem('@REFRESH_TOKEN', response?.data?.refresh_token);
+        const mpinCreated = response?.data?.mpin_created;
+        if (params.otp_type === 'RESET') {
+          // forgot-PIN flow → set a new MPIN
           navigation.replace('set-pin', {
             token: response?.data?.refresh_token,
-            type: params?.otp_type,
+            type: 'RESET_PIN',
+            loginType: loginType,
+          });
+        } else if (mpinCreated) {
+          // returning user who already has an MPIN → go to verify MPIN
+          navigation.popToTop();
+          lock();
+        } else {
+          // first-time user → create MPIN
+          navigation.replace('set-pin', {
+            token: response?.data?.refresh_token,
             loginType: loginType,
           });
         }
+        // ===== ORIGINAL CODE (commented out) =====
+        // if (response?.data?.is_auth_configured) {
+        //   await EncryptedStorage.setItem('@REFRESH_TOKEN', response?.data?.refresh_token);
+        //   await EncryptedStorage.setItem('@ACCESS_TOKEN', response?.data?.access_token);
+        //   if (params.otp_type === 'RESET_PIN') {
+        //     navigation.replace('set-pin', {
+        //       token: response?.data?.refresh_token,
+        //       type: params?.otp_type,
+        //       temp_token: response?.data?.temp_token,
+        //       loginType: loginType,
+        //     });
+        //   } else {
+        //     navigation.popToTop();
+        //     lock();
+        //   }
+        // } else {
+        //   navigation.replace('set-pin', {
+        //     token: response?.data?.refresh_token,
+        //     type: params?.otp_type,
+        //     loginType: loginType,
+        //   });
+        // }
       } else {
         OtpRef.current?.clear();
         setOtp('');
@@ -176,13 +189,18 @@ const VerifyOtp: React.FC<VerifyOtpRouteProps> = (props: VerifyOtpRouteProps) =>
 
   async function _getOtp() {
     const get = false;
-    const api = 'auth/send-otp';
+    const api = 'auth/resend-otp';
     const token = null;
     const params = {
-      country_code: props.route.params.countryCode ?? '',
-      phone_number: props.route?.params?.phone ?? '',
-      otp_type: props.route?.params?.data,
-      email: props.route?.params?.email ?? '',
+      country_code: props.route?.params?.countryCode ?? '+91',
+      phone_number: loginType === 'mobile' ? props.route?.params?.phone ?? '' : null,
+      pan_number: loginType === 'pan' ? (props.route?.params?.pan ?? '').toUpperCase() : null,
+      auth_type: loginType, // "mobile" or "pan"
+      otp_type: props.route?.params?.data === 'RESET_PIN' ? 'RESET' : 'AUTH', // "AUTH" or "RESET"
+      // country_code: props.route?.params?.countryCode ?? '+91',
+      // phone_number: props.route?.params?.phone ?? '',
+      // otp_type: props.route?.params?.data,
+      // email: props.route?.params?.email ?? '',
     };
     try {
       const response = await Service(get, api, params, token);

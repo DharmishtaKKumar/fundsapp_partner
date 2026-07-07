@@ -84,13 +84,21 @@ const ForgotPin: React.FC = () => {
   async function _getOtp() {
     console.log(' --- ', Config.API_URL);
     const get = false;
-    const api = 'auth/send-otp';
+    // ===== NEW: v1.0 spec — POST /partner/auth/forgot-mpin/get-otp =====
+    const api = 'auth/forgot-mpin/get-otp';
+    // const api = 'auth/send-otp';
     const token = null;
+    // ===== NEW: v1.0 spec body — { country_code, mobile } =====
     const params = {
       country_code: countryCode,
-      phone_number: phone,
-      otp_type: 'RESET_PIN',
+      mobile: phone,
     };
+    // ===== ORIGINAL CODE (commented out) =====
+    // const params = {
+    //   country_code: countryCode,
+    //   phone_number: phone,
+    //   otp_type: 'RESET_PIN',
+    // };
     try {
       const response = await Service(get, api, params, token);
       console.log(api, '===>', JSON.stringify(response), params);

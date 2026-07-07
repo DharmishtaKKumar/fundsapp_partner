@@ -17,7 +17,10 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { CustomDatePicker, CustomTextInput } from '../../Components/TextInputs';
 import { _formatDate } from '../../../Helper/converter';
-import { KycOtpModal, OtpInputTextModal } from '../../Components/Modals';
+import { KycOtpModal } from '../../Components/Modals';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // Define the parameter types for each screen in the stack
 type RootStackParamList = {
@@ -86,9 +89,10 @@ export default function PanVerification(): React.JSX.Element {
   }
 
   //Function to handle the success otp modal
-  const _handleOtpModal = () => {
-    setOtpInputTextStatus(false);
-    navigation.navigate('confirm-pan', { is_kyc: isKycVerified });
+  const _handleOtpModal = (otp: string) => {
+    _panVerifyOtp(otp);
+    // setOtpInputTextStatus(false);
+    // navigation.navigate('confirm-pan', { is_kyc: isKycVerified });
   };
 
   const _validation = () => {
@@ -109,11 +113,59 @@ export default function PanVerification(): React.JSX.Element {
   // configure-pin API
   async function _handlePrimaryButton() {
     const is_valid = _validation();
-    if (is_valid == true) {
-      setTimeout(() => {
-        setApiLoading(false);
-        setOtpInputTextStatus(true);
-      }, 300);
+    if (!_validation()) {
+      return;
+    }
+    _panGetOtp();
+  }
+
+  async function _panGetOtp() {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setApiLoading(true);
+    const get = false;
+    const api = 'kyc/pan/get-otp';
+    const token = accessToken; // no token required for this request
+    const params = {
+      pan: panNumber.trim().toUpperCase(),
+      dob: dob.toString(),
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(true); // open the OTP modal once the OTP is sent
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
+
+  async function _panVerifyOtp(otp: string) {
+    setApiLoading(true);
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'kyc/pan/verify-otp';
+    const token = accessToken;
+    const params = {
+      otp: otp,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(false);
+        navigation.navigate('confirm-pan', { is_kyc: isKycVerified });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
     }
   }
 
@@ -244,7 +296,7 @@ export default function PanVerification(): React.JSX.Element {
           show={OtpInputTextStatus}
           email={'+91 9999999999'}
           onClose={() => setOtpInputTextStatus(false)}
-          onSubmit={() => _handleOtpModal()}
+          onSubmit={(otp) => _handleOtpModal(otp)}
         />
       )}
     </SafeAreaView>

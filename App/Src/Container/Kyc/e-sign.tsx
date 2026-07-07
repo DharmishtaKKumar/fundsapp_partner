@@ -24,9 +24,12 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
-type RootStackParamList = Record<string, undefined>;
+type RootStackParamList = Record<string, object | undefined>;
 
 // Define the type for component props
 type EsignProps = {
@@ -51,15 +54,34 @@ const Esign: React.FC = (props: EsignProps) => {
     navigation.goBack();
   };
 
-  // Function to handle the primary button
+  // ===== NEW: GET kyc/esign/verify (Bearer access_token) → navigate to kyc-complete =====
   async function _handlePrimaryButton() {
     setApiLoading(true);
-    setTimeout(() => {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = true;
+    const api = 'kyc/esign/verify';
+    const token = accessToken; // Authorization: Bearer {access_token}
+    const params = {};
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(token, response));
+      if (response.status_code == 200) {
+        navigation.navigate('kyc-complete', {
+          is_kycComplaint: isKyc,
+        });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
       setApiLoading(false);
-      navigation.navigate('kyc-complete', {
-        is_kycComplaint: isKyc,
-      });
-    }, 300);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+    // ===== ORIGINAL CODE (commented out) =====
+    // setTimeout(() => {
+    //   setApiLoading(false);
+    //   navigation.navigate('kyc-complete', { is_kycComplaint: isKyc });
+    // }, 300);
   }
 
   return (

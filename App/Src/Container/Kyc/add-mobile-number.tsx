@@ -28,6 +28,9 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { KycOtpModal } from '../../Components/Modals';
 import { CustomTextInput } from '../../Components/TextInputs';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 // define types
 type RootStackParamList = Record<string, object | undefined>;
@@ -72,8 +75,38 @@ const AddMobileNumber: React.FC = () => {
     if (!_validation()) {
       return;
     }
-    setOtpInputTextStatus(true);
+    _getVerificationOtp();
+    // ===== ORIGINAL CODE (commented out) =====
+    // setOtpInputTextStatus(true);
   };
+
+  // ===== NEW: backend call — POST kyc/get-verification-otp (no token required) =====
+  async function _getVerificationOtp() {
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    setApiLoading(true);
+    const get = false;
+    const api = 'kyc/get-verification-otp';
+    const token = accessToken; // no token required for this request
+    const params = {
+      type: 'mobile', // "mobile" or "email"
+      country_code: '+91',
+      phone_number: mobileNumber,
+      email: null,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(true); // open the OTP modal once the OTP is sent
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   // Auto-dismiss keyboard once 10 digits are entered
   const _onChangeMobile = (val: string | number) => {
@@ -90,14 +123,45 @@ const AddMobileNumber: React.FC = () => {
   };
 
   // Handle OTP submit
-  const _onOtpSubmit = () => {
-    setOtpInputTextStatus(false);
-    setApiLoading(true);
-    setTimeout(() => {
-      setApiLoading(false);
-      navigation.navigate('kyc-steps', { current_step: 2 });
-    }, 300);
+  const _onOtpSubmit = (otp: string) => {
+    _verifyVerificationOtp(otp);
+    // ===== ORIGINAL CODE (commented out) =====
+    // setOtpInputTextStatus(false);
+    // setApiLoading(true);
+    // setTimeout(() => {
+    //   setApiLoading(false);
+    //   navigation.navigate('kyc-steps', { current_step: 2 });
+    // }, 300);
   };
+
+  // ===== NEW: backend call — POST kyc/verify-verification-otp =====
+  async function _verifyVerificationOtp(otp: string) {
+    setApiLoading(true);
+    const accessToken = await EncryptedStorage.getItem('@ACCESS_TOKEN');
+    const get = false;
+    const api = 'kyc/verify-verification-otp';
+    const token = accessToken;
+    const params = {
+      type: 'mobile', // "mobile" or "email"
+      phone_number: mobileNumber,
+      email: null,
+      otp: otp,
+    };
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params, token);
+      if (response.status_code == 200) {
+        setOtpInputTextStatus(false); // close OTP modal
+        navigation.navigate('kyc-steps', { current_step: 2 });
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+      }
+      setApiLoading(false);
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+      setApiLoading(false);
+    }
+  }
 
   const _validation = () => {
     const mobileRegex = /^[6-9]\d{9}$/;

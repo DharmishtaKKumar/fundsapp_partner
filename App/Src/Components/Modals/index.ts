@@ -24,6 +24,10 @@ import ImageSelectModal from './image-selector';
 import OtpModal from './otp-modal';
 import KycOtpModal from './kyc-otp-modal';
 import ArnAttachmentModal from './arn-attachment-modal';
+import LogoutModal from './logout-modal';
+import ClientActionsModal from './client-actions-modal';
+import EditInvestorTypeModal from './edit-investor-type-modal';
+import ArchiveClientModal from './archive-client-modal';
 import BankMandateModal from './bank-mandate-modal';
 import ModifySwpModal from './modify-swp';
 import PauseSwpModal from './pause-swp';
@@ -53,6 +57,10 @@ export {
   OtpModal,
   KycOtpModal,
   ArnAttachmentModal,
+  LogoutModal,
+  ClientActionsModal,
+  EditInvestorTypeModal,
+  ArchiveClientModal,
   BankMandateModal,
   ModifySwpModal,
   PauseSwpModal,

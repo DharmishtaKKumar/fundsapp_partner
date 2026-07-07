@@ -120,20 +120,31 @@ export default function NeedHelp(): React.JSX.Element {
   };
 
   // Function - handle accordion scroll
-  const _handleAccordion = (type: number, index: number, is_active: boolean) => {
-    if (is_active == false) {
-      if (type == 1) {
-        setActiveSections([index]);
-      }
+  // const _handleAccordion = (type: number, index: number, is_active: boolean) => {
+  //   if (is_active == false) {
+  //     if (type == 1) {
+  //       setActiveSections([index]);
+  //     }
+  //
+  //     const height = Dimensions.get('window').height;
+  //     const scroll_height = height * 2;
+  //     // programmatically scrolling the scroll view to avoid flickering
+  //     scrollRef.current.scrollTo({ y: scroll_height, animated: true });
+  //   } else {
+  //     if (type == 1) {
+  //       setActiveSections([]);
+  //     }
+  //   }
+  // };
 
-      const height = Dimensions.get('window').height;
-      const scroll_height = height * 2;
+  const _handleAccordion = (index: number, is_active: boolean) => {
+    if (!is_active) {
+      setActiveSections([index]);
+      const scroll_height = Dimensions.get('window').height * 2;
       // programmatically scrolling the scroll view to avoid flickering
-      scrollRef.current.scrollTo({ y: scroll_height, animated: true });
+      scrollRef.current?.scrollTo({ y: scroll_height, animated: true });
     } else {
-      if (type == 1) {
-        setActiveSections([]);
-      }
+      setActiveSections([]);
     }
   };
 
@@ -291,7 +302,7 @@ export default function NeedHelp(): React.JSX.Element {
                 </Text>
               </View>
 
-              <View style={[Styles.marginBottom24]}>
+              <View style={[Styles.marginBottom8]}>
                 <Accordion
                   activeSections={activeSections}
                   sections={FAQs}
@@ -301,6 +312,24 @@ export default function NeedHelp(): React.JSX.Element {
                   renderContent={_renderContent}
                 />
               </View>
+
+              <TouchableOpacity
+                activeOpacity={CONSTANTS.activeOpacity}
+                onPress={() => navigation.navigate('view-training-resources')}
+                style={[Styles.center, Styles.marginHorizontal16, Styles.marginVertical10]}
+              >
+                <View
+                  style={{
+                    borderBottomWidth: 1,
+                    borderStyle: 'dotted',
+                    borderColor: COLORS.PRIMARY_COLOR,
+                  }}
+                >
+                  <Text style={[Styles.rubicMedium, Styles.colorPrimary, Styles.fontSize12]}>
+                    View previous risk profile
+                  </Text>
+                </View>
+              </TouchableOpacity>
 
               <View
                 style={[

@@ -386,7 +386,7 @@ export default function RevenueReports(): React.JSX.Element {
           </ScrollView>
           <View
             style={[
-              Styles.padding16,
+              Styles.padding12,
               Styles.borderTopLeftRadius12,
               Styles.borderTopRightRadius12,
               Styles.backgroundColorWhiteOpacity66,

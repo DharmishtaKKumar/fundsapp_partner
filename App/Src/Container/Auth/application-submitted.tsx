@@ -55,7 +55,7 @@ const ApplicationSubmitted: React.FC<ApplicationRouteProps> = (props: Applicatio
     if (loginType == 'pan') {
       signIn(true);
     } else {
-      signIn();
+      signIn(true);
     }
     // signIn();
   };

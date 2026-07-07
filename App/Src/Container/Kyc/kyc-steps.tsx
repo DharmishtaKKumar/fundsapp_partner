@@ -56,13 +56,29 @@ const STEPS = [
   },
 ];
 
-const KycSteps: React.FC = (props: KycStepsProps) => {
+const KycSteps: React.FC<any> = (props: any) => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
 
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [isKycComplaint, setIsKycComplaint] = useState<boolean>(true);
   const [currentStep, setCurrentStep] = useState<number>(props?.route?.params.current_step);
+
+  // ===== NEW: progress data passed from the previous page (kyc/signup-progress) =====
+  const progress = props?.route?.params?.progress;
+  // verified status per step id, from the signup-progress flags
+  const verifiedMap: Record<number, boolean> = {
+    1: !!progress?.mobile_verified,
+    2: !!progress?.email_verified,
+    3: !!progress?.pan_verified,
+    4: !!progress?.arn_verified,
+    5: !!progress?.bank_verified,
+  };
+  // values pulled from onboarding_data where available
+  const valueMap: Record<number, string> = {
+    3: progress?.onboarding_data?.kyc_data?.pan_number ?? '',
+    5: progress?.onboarding_data?.bank_details?.account_number ?? '',
+  };
 
   useEffect(() => {
     setIsKycComplaint(true);
@@ -195,6 +211,9 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
 
               <View style={[Styles.paddingTop16]}>
                 {STEPS.map((item, index) => {
+                  // verified comes from the progress flags when available, else fall back to step order
+                  const isVerified = progress ? verifiedMap[item.id] : item.id < currentStep;
+                  const stepValue = valueMap[item.id] ?? item.value;
                   return (
                     <View
                       key={index}
@@ -217,7 +236,7 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
                           style={[
                             Styles.fontSize14,
                             Styles.lineHeight16,
-                            currentStep >= item.id
+                            isVerified || currentStep >= item.id
                               ? [Styles.rubikSemibold, Styles.colorCynder]
                               : [Styles.rubikRegular, Styles.colorIronSideGrey],
                           ]}
@@ -225,7 +244,7 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
                           {item.name}
                         </Text>
 
-                        {item.id <= currentStep && item.value.length > 0 && (
+                        {(isVerified || item.id <= currentStep) && stepValue.length > 0 && (
                           <Text
                             style={[
                               Styles.fontSize12,
@@ -235,12 +254,12 @@ const KycSteps: React.FC = (props: KycStepsProps) => {
                               Styles.marginTop4,
                             ]}
                           >
-                            {item.value}
+                            {stepValue}
                           </Text>
                         )}
                       </View>
                       <View style={[Styles.paddingHorizontal16]}>
-                        {item.id < currentStep ? (
+                        {isVerified ? (
                           <Icon
                             name={'tick-circle-green'}
                             size={CONSTANTS.Width24}
