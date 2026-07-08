@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React, { useRef, useCallback } from 'react';
+import React, { useRef } from 'react';
 import { View, StatusBar, ScrollView, ImageBackground, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Styles, COLORS, CONSTANTS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { _formatToRupees } from '../../../Helper/converter';
 import { TouchableOpacity } from 'react-native';
 import Icon from '../../../Assets/icon';

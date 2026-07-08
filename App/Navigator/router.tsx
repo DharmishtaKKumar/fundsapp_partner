@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
-import { Image, LogBox, Platform, TouchableOpacity, View, Text } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { Image, LogBox, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Orientation from 'react-native-orientation-locker';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -294,7 +293,6 @@ export const toastConfig = {
 
 // INLINE - bottom tab component
 function Tabs() {
-  const navigation = useNavigation<any>();
   return (
     <View style={{ flex: 1 }}>
       <Tab.Navigator

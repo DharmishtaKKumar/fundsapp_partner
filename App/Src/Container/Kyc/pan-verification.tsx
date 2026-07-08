@@ -113,6 +113,7 @@ export default function PanVerification(): React.JSX.Element {
   // configure-pin API
   async function _handlePrimaryButton() {
     const is_valid = _validation();
+    console.log('is_valid', is_valid);
     if (!_validation()) {
       return;
     }

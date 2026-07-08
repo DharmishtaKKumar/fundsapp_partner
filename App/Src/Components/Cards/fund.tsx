@@ -34,6 +34,18 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
     props.onPress();
   };
 
+  // `returns` can arrive as a plain number (mock data) or as an object
+  // { returns_percentage, returns_percentage_text } from the API. Normalise
+  // both into a numeric value (for colour/arrow logic) and a display label.
+  const returnsIsObject = data?.returns != null && typeof data?.returns === 'object';
+  const returnsValue = returnsIsObject ? data?.returns?.returns_percentage : data?.returns;
+  const returnsLabel = `${Number(returnsValue ?? 0).toFixed(2)}%`;
+
+  // `image` is a remote URL string from the API, but a bundled asset (number)
+  // in the mock data. RN's <Image> needs { uri } for the former and the raw
+  // value for the latter, so normalise it here.
+  const imageSource = typeof data?.image === 'string' ? { uri: data?.image } : data?.image;
+
   return (
     <View>
       {props?.type == 3 ? (
@@ -46,7 +58,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
             <View style={[Styles.rowSpaceCenter, Styles.flexOne, Styles.marginBottom8]}>
               <View style={[Styles.rowCenter, Styles.flexOne]}>
                 <Image
-                  source={data?.image}
+                  source={{ uri: data?.image }}
                   resizeMode={'contain'}
                   style={[Styles.heightWidth32, Styles.marginRight6]}
                 />
@@ -59,7 +71,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                     Styles.flexOne,
                   ]}
                 >
-                  {data?.name}
+                  {data?.scheme_name ? data?.scheme_name : data?.name}
                 </Text>
               </View>
               <TouchableOpacity style={[Styles.height16]} onPress={() => _handlePress()}>
@@ -99,15 +111,15 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                     Styles.rubicMedium,
                     Styles.fontSize12,
                     Styles.lineHeight20,
-                    data?.returns > 0
+                    returnsValue > 0
                       ? Styles.colorSeaGreen
-                      : data?.returns < 0
+                      : returnsValue < 0
                       ? Styles.colorLavaRed
                       : Styles.colorBlack,
                     Styles.flexOne,
                   ]}
                 >
-                  {data?.returns}%
+                  {returnsLabel}
                 </Text>
               </View>
               <View style={[Styles.alignItemsFlexStart]}>
@@ -205,7 +217,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
               </View>
             )}
 
-            <Image source={data?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
+            <Image source={imageSource} resizeMode={'contain'} style={[Styles.heightWidth32]} />
             <View style={[Styles.rowCenter, Styles.spaceBetween, Styles.marginTop8]}>
               <View style={[props?.type == 1 && Styles.fullWidth70]}>
                 <Text
@@ -217,7 +229,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                     Styles.flexOne,
                   ]}
                 >
-                  {data?.name}
+                  {data?.scheme_name ? data?.scheme_name : data?.name}
                 </Text>
                 {props?.type == 1 ? (
                   <View style={[Styles.rowCenter]}>
@@ -229,7 +241,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                         Styles.colorIronSideGrey,
                       ]}
                     >
-                      {data?.category}
+                      {data?.scheme_category ? data?.scheme_category : data?.category}
                     </Text>
 
                     <View
@@ -335,18 +347,18 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                         Styles.rubicMedium,
                         Styles.fontSize14,
                         Styles.lineHeight20,
-                        data?.returns >= 0 ? [Styles.colorSeaGreen] : [Styles.colorRed],
+                        returnsValue >= 0 ? [Styles.colorSeaGreen] : [Styles.colorRed],
                       ]}
                     >
-                      {data?.returns}%
+                      {returnsLabel}
                     </Text>
                     {data?.ai_choice == true && (
                       <View style={[Styles.heightWidth16, Styles.paddingBottom2]}>
                         <Icon
                           name="arrow-right"
                           size={CONSTANTS.Width16}
-                          color={data?.returns > 0 ? COLORS.SEA_GREEN : COLORS.RED}
-                          style={[data?.returns > 0 ? [Styles.transForm270] : [Styles.transForm90]]}
+                          color={returnsValue > 0 ? COLORS.SEA_GREEN : COLORS.RED}
+                          style={[returnsValue > 0 ? [Styles.transForm270] : [Styles.transForm90]]}
                         />
                       </View>
                     )}

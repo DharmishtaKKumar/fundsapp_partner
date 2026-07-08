@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   StatusBar,
@@ -27,26 +27,12 @@ import { HeaderTab, Tabs } from '../../Components/Tabs';
 import Icon from '../../../Assets/icon';
 import LineAreaChart from '../../Components/Charts/line-chart';
 import Accordion from 'react-native-collapsible/Accordion';
-import { SliderComponent } from '../../Components/Other';
-import { _formatToRupees } from '../../../Helper/converter';
+import { ScreenLoader, SliderComponent } from '../../Components/Other';
+import { _formatAmount, _formatToRupees } from '../../../Helper/converter';
 import { PrimaryButton } from '../../Components/Buttons';
 import { FundDetailModal } from '../../Components/Modals';
 import { scaleWidth } from '../../../Helper/responsive';
-
-const FUNDS_LIST = [
-  {
-    id: 1,
-    image: Images.icici,
-    name: 'ICICI Prudential Large Cap Fund Direct Growth',
-    returns: 38.22,
-    category: 'Equity',
-    cap: 'Large Cap',
-    returns_tenure: '3Y',
-    increase_symbol: true,
-    rating: 5,
-    returns_percentage: 2.1,
-  },
-];
+import { Service } from '../../../Service';
 
 const CHART_DATA = [
   { value: 12 },
@@ -124,39 +110,6 @@ const TABS = [
   },
 ];
 
-const HOLDING_DATA = [
-  {
-    id: 1,
-    title: 'Larsen & Toubro Ltd.',
-    allocation: '25%',
-    sector: 'Equity',
-  },
-  {
-    id: 2,
-    title: 'Dixon Technologies Ltd.',
-    allocation: '65%',
-    sector: 'Debt',
-  },
-  {
-    id: 3,
-    title: 'Tata Consultancy Services',
-    allocation: '35%',
-    sector: 'Others',
-  },
-  {
-    id: 4,
-    title: 'Infosys Ltd',
-    allocation: '15%',
-    sector: 'Debt',
-  },
-  {
-    id: 5,
-    title: 'Reliance Industries Ltd.',
-    allocation: '8%',
-    sector: 'Equity',
-  },
-];
-
 const CALCULATOR_TABS = [
   {
     id: 1,
@@ -165,34 +118,6 @@ const CALCULATOR_TABS = [
   {
     id: 2,
     name: 'Lumpsum',
-  },
-];
-
-const CALCULATE_YEAR = [
-  {
-    id: 1,
-    name: '1 Year',
-  },
-  {
-    id: 2,
-    name: '3 Years',
-  },
-  {
-    id: 3,
-    name: '5 Years',
-  },
-];
-
-const FUND_MANAGEMENT = [
-  {
-    id: 1,
-    name: 'Jyothish',
-    duration: 'June 2025- Present',
-  },
-  {
-    id: 2,
-    name: 'Parag',
-    duration: 'June 2025- Present',
   },
 ];
 
@@ -205,8 +130,8 @@ export default function MfDetail(): React.JSX.Element {
   const route = useRoute();
   const { id } = route.params as { id: number };
 
-  const fund = FUNDS_LIST.find((f) => f.id === id);
-
+  const [fundData, setFundData] = useState<any>(null);
+  const [screenLoading, setScreenLoading] = useState<boolean>(true);
   const [absolutereturn, setAbsoluteReturn] = useState<boolean>(false);
   const [selectedYear, setSelectedYear] = useState<string>('1');
   const [activeSections, setActiveSections] = useState<any>([]);
@@ -215,6 +140,7 @@ export default function MfDetail(): React.JSX.Element {
   const [selectedReturnsId, setSelectedReturnsId] = useState<number>(1);
 
   const [isAllocation, setIsAllocation] = useState<boolean>(true);
+  const [showAll, setShowAll] = useState<boolean>(false);
   const [calculatorActiveSections, setCalculatorActiveSections] = useState<any>([]);
   const [sliderValue, setSliderValue] = useState<number>(1000);
   const [calculateYearId, setCalculateYearId] = useState<number>(1);
@@ -233,6 +159,18 @@ export default function MfDetail(): React.JSX.Element {
       setFundHouseActiveSections([0]);
     }, []),
   );
+  // Fetch fund detail on mount
+  useEffect(() => {
+    _getFundDetail(id);
+  }, []);
+
+  // default the calculator year to the first available period once data loads
+  useEffect(() => {
+    const firstPeriod = fundData?.returns_for_calculation?.[0]?.period_number;
+    if (firstPeriod != null) {
+      setCalculateYearId(Number(firstPeriod));
+    }
+  }, [fundData]);
 
   // Function - handle tab
   function _handleTabs(type: number, id: number) {
@@ -318,6 +256,32 @@ export default function MfDetail(): React.JSX.Element {
     }
   };
 
+  // Function - api to get the fund detail
+  async function _getFundDetail(mf_id: number) {
+    const get = false;
+    const api = 'product/mf/detail';
+    const params = {
+      mf_id: mf_id,
+      isin: '',
+      filter_type: null,
+    };
+
+    try {
+      const response = await Service(get, api, params, null);
+      console.log(api, 'response', JSON.stringify(response), JSON.stringify(params));
+
+      if (response.status_code == 200) {
+        setFundData(response.data);
+      } else if (response.status_code == 400) {
+        // handle not-found / bad request
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching dashboard data. ', err);
+    } finally {
+      setScreenLoading(false);
+    }
+  }
+
   //Inline component
   const OverViewDetail = (props: GoalDetailsProps) => {
     return (
@@ -381,21 +345,28 @@ export default function MfDetail(): React.JSX.Element {
 
   // render content
   const _renderOverViewContent = (content: any) => {
+    console.log('content', content);
     return (
       <View style={[Styles.flexOne, Styles.rowSpaceCenter]}>
         <View style={[Styles.flexOne]}>
-          <OverViewDetail title={'NAV (03 Jul 2025)'} value={content.context[0].nav_value} />
-          <OverViewDetail title={'Min. SIP'} value={content.context[2].min_sip} />
+          <OverViewDetail
+            title={`NAV (${fundData?.nav_date ?? ''})`}
+            value={`₹${Number(fundData?.nav ?? 0).toFixed(2)}`}
+          />
+          <OverViewDetail
+            title={'Min. SIP'}
+            value={`₹${fundData?.min_investment?.min_invest_sip ?? ''}`}
+          />
         </View>
         <View style={[Styles.alignItemsFlexEnd, Styles.marginTop16]}>
           <OverViewDetail
             title={'Fund Size'}
-            value={content.context[1].fund_size}
+            value={`₹${fundData?.fund_size ?? ''}`}
             is_right={true}
           />
           <OverViewDetail
             title={'Min. Lumpsum'}
-            value={content.context[3].min_lumpsum}
+            value={`₹${fundData?.min_lumpsum ?? ''}`}
             is_right={true}
           />
         </View>
@@ -478,7 +449,7 @@ export default function MfDetail(): React.JSX.Element {
               >
                 ₹{_formatToRupees(sliderValue)}{' '}
               </Text>
-              per month
+              {selectedReturnsId == 1 ? 'per month' : 'One time'}
             </Text>
           </View>
           <SliderComponent
@@ -502,7 +473,7 @@ export default function MfDetail(): React.JSX.Element {
                 Styles.colorIronSideGrey,
               ]}
             >
-              Min. SIP amount:{' '}
+              {selectedReturnsId == 1 ? 'Min. SIP amount: ' : 'Min.Lumpsum amount: '}
               <Text
                 style={[
                   Styles.fontSize10,
@@ -511,7 +482,10 @@ export default function MfDetail(): React.JSX.Element {
                   Styles.colorIronSideGrey,
                 ]}
               >
-                ₹500
+                ₹
+                {selectedReturnsId == 1
+                  ? _formatToRupees(fundData?.min_investment?.min_invest_sip)
+                  : _formatToRupees(fundData?.min_lumpsum)}
               </Text>
             </Text>
           </View>
@@ -537,8 +511,8 @@ export default function MfDetail(): React.JSX.Element {
               </Text>
             </View>
             <View style={[Styles.rowCenter, Styles.flexWrap]}>
-              {CALCULATE_YEAR.map((item, index) => {
-                const is_selected = item.id == calculateYearId;
+              {fundData?.returns_for_calculation?.map((item: any, index: number) => {
+                const is_selected = Number(item.period_number) == calculateYearId;
                 return (
                   <TouchableOpacity
                     activeOpacity={CONSTANTS.activeOpacity}
@@ -547,7 +521,8 @@ export default function MfDetail(): React.JSX.Element {
                       Styles.paddingHorizontal12,
                       Styles.paddingVertical2,
                       Styles.marginBottom8,
-                      index != CALCULATE_YEAR.length - 1 && Styles.marginRight8, // adding marginRight except for last item
+                      index != (fundData?.returns_for_calculation?.length ?? 0) - 1 &&
+                        Styles.marginRight8, // adding marginRight except for last item
                       is_selected
                         ? [
                             Styles.borderWidth1,
@@ -562,7 +537,7 @@ export default function MfDetail(): React.JSX.Element {
                             Styles.backgroundColorWhiteOpacity10,
                           ],
                     ]}
-                    onPress={() => _handleSelectCalculateYear(item.id)}
+                    onPress={() => _handleSelectCalculateYear(Number(item.period_number))}
                   >
                     <Text
                       style={[
@@ -573,7 +548,7 @@ export default function MfDetail(): React.JSX.Element {
                         { letterSpacing: 0.1 },
                       ]}
                     >
-                      {item.name}
+                      {item.period}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -591,57 +566,89 @@ export default function MfDetail(): React.JSX.Element {
               Styles.padding12,
             ]}
           >
-            <Text
-              style={[
-                Styles.fontSize10,
-                Styles.lineHeight16,
-                Styles.rubikRegular,
-                Styles.colorIronSideGrey,
-              ]}
-            >
-              Total Investment of{' '}
-              <Text
-                style={[
-                  Styles.fontSize10,
-                  Styles.lineHeight16,
-                  Styles.rubikMedium,
-                  Styles.colorIronSideGrey,
-                ]}
-              >
-                ₹1,15,000
-              </Text>
-            </Text>
+            {(() => {
+              // selected period return (annual %) from the API, e.g. 14.2967
+              const selected = fundData?.returns_for_calculation?.find(
+                (r: any) => Number(r.period_number) === calculateYearId,
+              );
+              const annualReturn = selected?.fund != null ? Number(selected.fund) / 100 : 0.1;
+              const months = calculateYearId; // period_number is in months (12 / 36 / 60)
+              const years = months / 12;
+              const p = sliderValue;
 
-            <Text
-              style={[
-                Styles.fontSize12,
-                Styles.lineHeight16,
-                Styles.rubikRegular,
-                Styles.colorSeaGreen,
-              ]}
-            >
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight24,
-                  Styles.rubikMedium,
-                  Styles.colorPrimary,
-                ]}
-              >
-                <Text
-                  style={[
-                    Styles.fontSize16,
-                    Styles.lineHeight24,
-                    Styles.rubikRegular,
-                    Styles.colorCynder,
-                  ]}
-                >
-                  Would have become{' '}
-                </Text>
-                ₹11,15,000{' '}
-              </Text>
-              (100%)
-            </Text>
+              let totalInvested = 0;
+              let futureValue = 0;
+              if (selectedReturnsId === 1) {
+                // SIP - future value of a monthly investment
+                const monthlyRate = annualReturn / 12;
+                futureValue =
+                  p * (((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate));
+                totalInvested = p * months;
+              } else {
+                // Lumpsum - future value of a one-time investment
+                futureValue = p * Math.pow(1 + annualReturn, years);
+                totalInvested = p;
+              }
+              const pctGain =
+                totalInvested > 0 ? ((futureValue - totalInvested) / totalInvested) * 100 : 0;
+
+              return (
+                <>
+                  <Text
+                    style={[
+                      Styles.fontSize10,
+                      Styles.lineHeight16,
+                      Styles.rubikRegular,
+                      Styles.colorIronSideGrey,
+                    ]}
+                  >
+                    Total Investment of{' '}
+                    <Text
+                      style={[
+                        Styles.fontSize10,
+                        Styles.lineHeight16,
+                        Styles.rubikMedium,
+                        Styles.colorIronSideGrey,
+                      ]}
+                    >
+                      ₹{_formatToRupees(Math.round(totalInvested))}
+                    </Text>
+                  </Text>
+
+                  <Text
+                    style={[
+                      Styles.fontSize12,
+                      Styles.lineHeight16,
+                      Styles.rubikRegular,
+                      Styles.colorSeaGreen,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        Styles.fontSize16,
+                        Styles.lineHeight24,
+                        Styles.rubikMedium,
+                        Styles.colorPrimary,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          Styles.fontSize16,
+                          Styles.lineHeight24,
+                          Styles.rubikRegular,
+                          Styles.colorCynder,
+                        ]}
+                      >
+                        Would have become{' '}
+                      </Text>
+                      ₹{_formatToRupees(Math.round(futureValue))}{' '}
+                    </Text>
+                    ({pctGain >= 0 ? '+' : ''}
+                    {pctGain.toFixed(0)}%)
+                  </Text>
+                </>
+              );
+            })()}
           </View>
         </View>
       </View>
@@ -702,7 +709,7 @@ export default function MfDetail(): React.JSX.Element {
               Styles.colorCynder,
             ]}
           >
-            1.14%
+            {fundData?.expense_ratio ?? '-'}
           </Text>
         </>
 
@@ -733,7 +740,7 @@ export default function MfDetail(): React.JSX.Element {
                 Styles.colorCynder,
               ]}
             >
-              0.06%{' '}
+              {fundData?.stamp_duty}{' '}
             </Text>
             (from 1 July 2020)
           </Text>
@@ -758,7 +765,7 @@ export default function MfDetail(): React.JSX.Element {
               Styles.colorCynder,
             ]}
           >
-            Exit load of 1% if redeemed within 15 days
+            {fundData?.exit_load}
           </Text>
         </View>
       </View>
@@ -799,7 +806,7 @@ export default function MfDetail(): React.JSX.Element {
   const _renderFundMangContent = () => {
     return (
       <>
-        {FUND_MANAGEMENT.map((item, index) => {
+        {fundData?.fund_manager?.map((item: any, index: number) => {
           return (
             <View
               key={index}
@@ -830,12 +837,12 @@ export default function MfDetail(): React.JSX.Element {
                     Styles.marginTop4,
                   ]}
                 >
-                  {item.duration}
+                  {item.designation}
                 </Text>
               </View>
               <TouchableOpacity
                 activeOpacity={CONSTANTS.activeOpacity}
-                onPress={() => _handleFundMangDetail(item.id)}
+                onPress={() => _handleFundMangDetail(item.person_id)}
               >
                 <Text
                   style={[
@@ -888,6 +895,7 @@ export default function MfDetail(): React.JSX.Element {
 
   // render content. fund management
   const _renderFundHouseContent = () => {
+    console.log('risk value =>', fundData?.risk, '| risk_image =>', fundData?.risk_image);
     return (
       <>
         <View style={[Styles.paddingTop16]}>
@@ -917,9 +925,8 @@ export default function MfDetail(): React.JSX.Element {
                 Styles.colorCynder,
               ]}
             >
-              0.06%{' '}
+              {fundData?.date_of_inc}
             </Text>
-            (from 1 July 2020)
           </Text>
         </View>
         <View style={[Styles.paddingTop16]}>
@@ -931,7 +938,7 @@ export default function MfDetail(): React.JSX.Element {
               Styles.colorIronSideGrey,
             ]}
           >
-            About
+            About {fundData?.fund_house_name}
           </Text>
 
           <Text
@@ -942,11 +949,7 @@ export default function MfDetail(): React.JSX.Element {
               Styles.colorCynder,
             ]}
           >
-            ICICI Prudential Mutual Fund is one of India’s leading asset management companies, known
-            for its strong research-driven investment approach. It is a joint venture between ICICI
-            Bank and Prudential Plc, combining local expertise with global experience. The fund
-            house offers a wide range of mutual fund schemes across equity, debt, and hybrid
-            categories to cater to diverse investor needs.
+            {fundData?.fund_house_description}
           </Text>
         </View>
 
@@ -968,14 +971,20 @@ export default function MfDetail(): React.JSX.Element {
 
           <View style={[Styles.alignItemsCenter, Styles.marginVertical8]}>
             <Image
-              source={Images.high_risk}
+              source={{ uri: fundData?.risk_image }}
               resizeMode={'contain'}
               style={[Styles.Width56, Styles.height28, Styles.marginBottom4]}
             />
             <Text
-              style={[Styles.fontSize10, Styles.lineHeight12, Styles.rubikRegular, Styles.colorRed]}
+              style={[
+                Styles.fontSize10,
+                Styles.lineHeight12,
+                Styles.rubikRegular,
+                Styles.colorRed,
+                Styles.textAlignCenter,
+              ]}
             >
-              Very High Risk
+              {fundData?.risk} Risk
             </Text>
           </View>
 
@@ -1010,464 +1019,542 @@ export default function MfDetail(): React.JSX.Element {
             />
           </View>
 
-          <ScrollView
-            ref={scrollRef}
-            style={[Styles.flexOne]}
-            keyboardShouldPersistTaps={'always'}
-            bounces={false}
-            showsVerticalScrollIndicator={false}
-            overScrollMode={'never'}
-          >
-            <View style={[Styles.flexOne, Styles.paddingHorizontal16]}>
-              <View
-                style={[
-                  Styles.marginTop16,
-                  Styles.backgroundColorWhiteOpacity50,
-                  Styles.borderWidth1,
-                  Styles.borderColorWhite,
-                  Styles.borderRadius20,
-                  Styles.padding16,
-                  Styles.marginBottom24,
-                ]}
+          {screenLoading ? (
+            <View style={[Styles.flexOne, Styles.center]}>
+              <ScreenLoader type={2} />
+            </View>
+          ) : (
+            <>
+              <ScrollView
+                ref={scrollRef}
+                style={[Styles.flexOne]}
+                keyboardShouldPersistTaps={'always'}
+                bounces={false}
+                showsVerticalScrollIndicator={false}
+                overScrollMode={'never'}
               >
-                <Image source={fund?.image} resizeMode={'contain'} style={[Styles.heightWidth32]} />
-                <View style={[Styles.rowCenter, Styles.spaceBetween, Styles.marginTop8]}>
-                  <View>
-                    <Text
-                      style={[
-                        Styles.rubicMedium,
-                        Styles.fontSize12,
-                        Styles.lineHeight16,
-                        Styles.colorCynder,
-                      ]}
-                    >
-                      {fund?.name}
-                    </Text>
-                    <View style={[Styles.rowCenter]}>
-                      <Text
-                        style={[
-                          Styles.rubicRegualr,
-                          Styles.fontSize12,
-                          Styles.lineHeight16,
-                          Styles.colorIronSideGrey,
-                        ]}
-                      >
-                        {fund?.category}
-                      </Text>
-
-                      <View
-                        style={[
-                          Styles.heightWidth6,
-                          Styles.borderRadius20,
-                          Styles.backgroundColorGainsboro,
-                          Styles.marginLeft5,
-                          Styles.marginRight5,
-                        ]}
-                      />
-
-                      <Text
-                        style={[
-                          Styles.rubicRegualr,
-                          Styles.fontSize12,
-                          Styles.lineHeight16,
-                          Styles.colorIronSideGrey,
-                        ]}
-                      >
-                        {fund?.cap}
-                      </Text>
-
-                      <View
-                        style={[
-                          Styles.heightWidth6,
-                          Styles.borderRadius20,
-                          Styles.backgroundColorGainsboro,
-                          Styles.marginLeft5,
-                          Styles.marginRight5,
-                        ]}
-                      />
-
-                      <View style={[Styles.rowCenter]}>
+                <View style={[Styles.flexOne, Styles.paddingHorizontal16]}>
+                  <View
+                    style={[
+                      Styles.marginTop16,
+                      Styles.backgroundColorWhiteOpacity50,
+                      Styles.borderWidth1,
+                      Styles.borderColorWhite,
+                      Styles.borderRadius20,
+                      Styles.padding16,
+                      Styles.marginBottom24,
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: fundData?.image }}
+                      resizeMode={'contain'}
+                      style={[Styles.heightWidth32]}
+                    />
+                    <View style={[Styles.rowCenter, Styles.spaceBetween, Styles.marginTop8]}>
+                      <View>
                         <Text
                           style={[
-                            Styles.rubicRegualr,
+                            Styles.rubicMedium,
                             Styles.fontSize12,
                             Styles.lineHeight16,
-                            Styles.colorIronSideGrey,
+                            Styles.colorCynder,
                           ]}
                         >
-                          {fund?.rating}
+                          {fundData?.scheme_name}
                         </Text>
+                        <View style={[Styles.rowCenter]}>
+                          <Text
+                            style={[
+                              Styles.rubicRegualr,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            {
+                              fundData?.properties?.find((p: any) => p.key === 'asset_category')
+                                ?.value
+                            }
+                          </Text>
 
-                        <Icon
-                          name="star"
-                          size={CONSTANTS.Width10}
-                          color={COLORS.PRIMARY_COLOR}
-                          style={[Styles.marginLeft1]}
-                        />
+                          <View
+                            style={[
+                              Styles.heightWidth6,
+                              Styles.borderRadius20,
+                              Styles.backgroundColorGainsboro,
+                              Styles.marginLeft5,
+                              Styles.marginRight5,
+                            ]}
+                          />
+
+                          <Text
+                            style={[
+                              Styles.rubicRegualr,
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.colorIronSideGrey,
+                            ]}
+                          >
+                            {
+                              fundData?.properties?.find((p: any) => p.key === 'asset_sub_category')
+                                ?.value
+                            }
+                          </Text>
+
+                          <View
+                            style={[
+                              Styles.heightWidth6,
+                              Styles.borderRadius20,
+                              Styles.backgroundColorGainsboro,
+                              Styles.marginLeft5,
+                              Styles.marginRight5,
+                            ]}
+                          />
+                          {fundData?.rating != '-' && (
+                            <View style={[Styles.rowCenter]}>
+                              <Text
+                                style={[
+                                  Styles.rubicRegualr,
+                                  Styles.fontSize12,
+                                  Styles.lineHeight16,
+                                  Styles.colorIronSideGrey,
+                                ]}
+                              >
+                                {fundData?.rating}
+                              </Text>
+
+                              <Icon
+                                name="star"
+                                size={CONSTANTS.Width10}
+                                color={COLORS.PRIMARY_COLOR}
+                                style={[Styles.marginLeft1]}
+                              />
+                            </View>
+                          )}
+
+                          <View
+                            style={[
+                              Styles.heightWidth6,
+                              Styles.borderRadius20,
+                              Styles.backgroundColorGainsboro,
+                              Styles.marginLeft5,
+                              Styles.marginRight5,
+                            ]}
+                          />
+
+                          <Image
+                            source={
+                              fundData?.risk_indicator
+                                ? { uri: fundData?.risk_indicator }
+                                : Images.risk
+                            }
+                            resizeMode={'contain'}
+                            style={[Styles.heightWidth16]}
+                          />
+                        </View>
                       </View>
-
-                      <View
-                        style={[
-                          Styles.heightWidth6,
-                          Styles.borderRadius20,
-                          Styles.backgroundColorGainsboro,
-                          Styles.marginLeft5,
-                          Styles.marginRight5,
-                        ]}
-                      />
-
-                      <Image
-                        source={Images.risk}
-                        resizeMode={'contain'}
-                        style={[Styles.heightWidth16]}
-                      />
                     </View>
-                  </View>
-                </View>
 
-                <View
-                  style={[
-                    Styles.marginTop24,
-                    Styles.rowCenter,
-                    Styles.spaceBetween,
-                    Styles.marginBottom8,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      Styles.fontSize16,
-                      Styles.lineHeight24,
-                      Styles.rubikRegular,
-                      Styles.colorCynder,
-                    ]}
-                  >
-                    Performance
-                  </Text>
-
-                  <View style={[Styles.rowCenter]}>
-                    <TouchableOpacity
-                      activeOpacity={CONSTANTS.activeOpacity}
-                      onPress={() => setAbsoluteReturn(!absolutereturn)}
+                    <View
+                      style={[
+                        Styles.marginTop24,
+                        Styles.rowCenter,
+                        Styles.spaceBetween,
+                        Styles.marginBottom8,
+                      ]}
                     >
-                      <Icon
-                        name={absolutereturn ? 'selected-square-2' : 'unselect-square'}
-                        size={CONSTANTS.Width16}
-                        color={absolutereturn ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
-                        style={[Styles.marginRight4]}
-                      />
-                    </TouchableOpacity>
+                      <Text
+                        style={[
+                          Styles.fontSize16,
+                          Styles.lineHeight24,
+                          Styles.rubikRegular,
+                          Styles.colorCynder,
+                        ]}
+                      >
+                        Performance
+                      </Text>
+
+                      <View style={[Styles.rowCenter]}>
+                        <TouchableOpacity
+                          activeOpacity={CONSTANTS.activeOpacity}
+                          onPress={() => setAbsoluteReturn(!absolutereturn)}
+                        >
+                          <Icon
+                            name={absolutereturn ? 'selected-square-2' : 'unselect-square'}
+                            size={CONSTANTS.Width16}
+                            color={absolutereturn ? COLORS.PRIMARY_COLOR : COLORS.BLACK}
+                            style={[Styles.marginRight4]}
+                          />
+                        </TouchableOpacity>
+                        <Text
+                          style={[
+                            Styles.fontSize10,
+                            Styles.lineHeight24,
+                            Styles.rubikRegular,
+                            Styles.colorCynder,
+                          ]}
+                        >
+                          Absolute returns
+                        </Text>
+                      </View>
+                    </View>
                     <Text
                       style={[
-                        Styles.fontSize10,
-                        Styles.lineHeight24,
-                        Styles.rubikRegular,
+                        Styles.fontSize24,
+                        Styles.lineHeight32,
+                        Styles.rubikMedium,
                         Styles.colorCynder,
                       ]}
                     >
-                      Absolute returns
+                      {fundData?.returns_percentage}%
                     </Text>
-                  </View>
-                </View>
-                <Text
-                  style={[
-                    Styles.fontSize24,
-                    Styles.lineHeight32,
-                    Styles.rubikMedium,
-                    Styles.colorCynder,
-                  ]}
-                >
-                  +36.83%
-                </Text>
-                <View style={[Styles.rowCenter, Styles.marginTop8]}>
-                  <Text
-                    style={[
-                      Styles.fontSize16,
-                      Styles.lineHeight24,
-                      Styles.rubikRegular,
-                      Styles.colorIronSideGrey,
-                    ]}
-                  >
-                    1D{' '}
-                  </Text>
-                  <Text
-                    style={[
-                      Styles.fontSize16,
-                      Styles.lineHeight24,
-                      Styles.rubikMedium,
-                      fund?.returns_percentage >= 0 ? Styles.colorSeaGreen : Styles.colorLavaRed,
-                    ]}
-                  >
-                    <Text
+                    <View style={[Styles.rowCenter, Styles.marginTop8]}>
+                      <Text
+                        style={[
+                          Styles.fontSize16,
+                          Styles.lineHeight24,
+                          Styles.rubikRegular,
+                          Styles.colorIronSideGrey,
+                        ]}
+                      >
+                        1D{' '}
+                      </Text>
+                      <Text
+                        style={[
+                          Styles.fontSize16,
+                          Styles.lineHeight24,
+                          Styles.rubikMedium,
+                          fundData?.one_day_return_percentage >= 0
+                            ? Styles.colorSeaGreen
+                            : Styles.colorLavaRed,
+                        ]}
+                      >
+                        {/* <Text
                       style={[
                         Styles.fontSize16,
                         Styles.lineHeight24,
                         Styles.rubikMedium,
-                        fund?.returns_percentage >= 0 ? Styles.colorSeaGreen : Styles.colorLavaRed,
+                        fund?.one_day_return_percentage >= 0 ? Styles.colorSeaGreen : Styles.colorLavaRed,
                       ]}
                     >
-                      {fund?.returns_percentage >= 0 ? '+' : '-'}
-                    </Text>
-                    2.1%
-                  </Text>
-                </View>
+                      {fund?.one_day_return_percentage >= 0 ? '+' : '-'}
+                    </Text> */}
+                        {fundData?.one_day_return_percentage}%
+                      </Text>
+                    </View>
 
-                <View style={[]}>
-                  <LineAreaChart
-                    data={CHART_DATA}
-                    lineColor="#1877F2"
-                    width={scaleWidth(290)}
-                    pointer_value_clr="2E8E63"
-                    type={2}
-                  />
-                </View>
+                    <View style={[]}>
+                      <LineAreaChart
+                        data={CHART_DATA}
+                        lineColor="#1877F2"
+                        width={scaleWidth(290)}
+                        pointer_value_clr="2E8E63"
+                        type={2}
+                      />
+                    </View>
 
-                <View
-                  style={[
-                    Styles.width288,
-                    Styles.backgroundColorWhiteOpacity30,
-                    Styles.paddingHorizontal16,
-                    Styles.paddingVertical4,
-                    Styles.borderWidth1,
-                    Styles.row,
-                    Styles.borderColorWhite,
-                    Styles.borderRadius8,
-                  ]}
-                >
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={[Styles.rowCenter]}
-                    style={[
-                      Styles.backgroundColorWhiteOpacity43,
-                      Styles.borderRadius8,
-                      Styles.padding4,
-                      Styles.borderWidth1,
-                      Styles.borderColorWhite,
-                    ]}
-                  >
-                    {CHART_YEAR.map((item, index) => {
-                      const is_selected = item.id == selectedYear;
-                      return (
-                        <TouchableOpacity
-                          activeOpacity={CONSTANTS.activeOpacity}
-                          key={index}
-                          style={[
-                            Styles.paddingHorizontal14,
-                            Styles.paddingVertical4,
-                            is_selected && [
-                              Styles.borderWidth1,
-                              Styles.borderColorPrimary,
-                              Styles.borderRadius4,
-                            ],
-                          ]}
-                          onPress={() => _handleSelectYear(item.id)}
-                        >
-                          <Text
-                            style={[
-                              Styles.fontSize10,
-                              Styles.lineHeight16,
-                              Styles.rubikRegular,
-                              Styles.colorCynder,
-                            ]}
-                          >
-                            {item.name}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
-                </View>
-              </View>
-
-              <View style={[Styles.marginBottom24]}>
-                <Accordion
-                  activeSections={activeSections}
-                  sections={OVERVIEW}
-                  touchableProps={{ activeOpacity: 0.8 }}
-                  renderHeader={_renderOverviewHeader}
-                  renderContent={_renderOverViewContent}
-                />
-              </View>
-
-              <View style={[Styles.height1, Styles.backgroundColorPureWhite]} />
-
-              <View style={[Styles.marginTop24]}>
-                <Tabs
-                  type={3}
-                  data={TABS}
-                  selectedId={selectedTabId}
-                  onSelect={(id) => _handleTabs(2, id)}
-                />
-              </View>
-
-              {selectedTabId == 1 ? (
-                <View>
-                  <View style={[Styles.marginTop12, Styles.row, Styles.spaceBetween]}>
-                    <Text
+                    <View
                       style={[
-                        Styles.fontSize12,
-                        Styles.lineHeight16,
-                        Styles.rubikRegular,
-                        Styles.colorIronSideGrey,
+                        Styles.width288,
+                        Styles.backgroundColorWhiteOpacity30,
+                        Styles.paddingHorizontal16,
+                        Styles.paddingVertical4,
+                        Styles.borderWidth1,
+                        Styles.row,
+                        Styles.borderColorWhite,
+                        Styles.borderRadius8,
                       ]}
                     >
-                      Holdings
-                    </Text>
-                    <View style={[Styles.row]}>
-                      <Text
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={[Styles.rowCenter]}
                         style={[
-                          Styles.fontSize12,
-                          Styles.lineHeight16,
-                          Styles.rubikRegular,
-                          Styles.colorPrimary,
+                          Styles.backgroundColorWhiteOpacity43,
+                          Styles.borderRadius8,
+                          Styles.padding4,
+                          Styles.borderWidth1,
+                          Styles.borderColorWhite,
                         ]}
                       >
-                        {isAllocation == true ? 'Allocation' : 'Sector'}
-                      </Text>
-                      <TouchableOpacity
-                        activeOpacity={CONSTANTS.activeOpacity}
-                        onPress={() => setIsAllocation(!isAllocation)}
-                      >
-                        <Icon
-                          name="upside-down"
-                          size={CONSTANTS.Width16}
-                          color={COLORS.PRIMARY_COLOR}
-                          style={[Styles.marginLeft6]}
-                        />
-                      </TouchableOpacity>
+                        {CHART_YEAR.map((item, index) => {
+                          const is_selected = item.id == selectedYear;
+                          return (
+                            <TouchableOpacity
+                              activeOpacity={CONSTANTS.activeOpacity}
+                              key={index}
+                              style={[
+                                Styles.paddingHorizontal14,
+                                Styles.paddingVertical4,
+                                is_selected && [
+                                  Styles.borderWidth1,
+                                  Styles.borderColorPrimary,
+                                  Styles.borderRadius4,
+                                ],
+                              ]}
+                              onPress={() => _handleSelectYear(item.id)}
+                            >
+                              <Text
+                                style={[
+                                  Styles.fontSize10,
+                                  Styles.lineHeight16,
+                                  Styles.rubikRegular,
+                                  Styles.colorCynder,
+                                ]}
+                              >
+                                {item.name}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </ScrollView>
                     </View>
                   </View>
-                  <View style={[Styles.paddingTop16]}>
-                    {HOLDING_DATA.map((item, index) => {
-                      return (
-                        <View
-                          style={[Styles.row, Styles.spaceBetween, Styles.paddingBottom16]}
-                          key={index}
+
+                  <View style={[Styles.marginBottom24]}>
+                    <Accordion
+                      activeSections={activeSections}
+                      sections={OVERVIEW}
+                      touchableProps={{ activeOpacity: 0.8 }}
+                      renderHeader={_renderOverviewHeader}
+                      renderContent={_renderOverViewContent}
+                    />
+                  </View>
+
+                  <View style={[Styles.height1, Styles.backgroundColorPureWhite]} />
+
+                  <View style={[Styles.marginTop24]}>
+                    <Tabs
+                      type={3}
+                      data={TABS}
+                      selectedId={selectedTabId}
+                      onSelect={(id) => _handleTabs(2, id)}
+                    />
+                  </View>
+
+                  {selectedTabId == 1 ? (
+                    <View>
+                      <View style={[Styles.marginTop12, Styles.row, Styles.spaceBetween]}>
+                        <Text
+                          style={[
+                            Styles.fontSize12,
+                            Styles.lineHeight16,
+                            Styles.rubikRegular,
+                            Styles.colorIronSideGrey,
+                          ]}
                         >
-                          <View style={[Styles.width174]}>
-                            <Text
-                              style={[
-                                Styles.fontSize12,
-                                Styles.lineHeight16,
-                                Styles.rubikRegular,
-                                Styles.colorCynder,
-                              ]}
-                            >
-                              {item.title}
-                            </Text>
-                          </View>
-                          <View style={[]}>
-                            <Text
-                              style={[
-                                Styles.fontSize12,
-                                Styles.lineHeight16,
-                                Styles.rubikRegular,
-                                Styles.colorCynder,
-                              ]}
-                            >
-                              {isAllocation == true ? item.allocation : item.sector}
-                            </Text>
-                          </View>
+                          Holdings
+                        </Text>
+                        <View style={[Styles.row]}>
+                          <Text
+                            style={[
+                              Styles.fontSize12,
+                              Styles.lineHeight16,
+                              Styles.rubikRegular,
+                              Styles.colorPrimary,
+                            ]}
+                          >
+                            {isAllocation == true ? 'Allocation' : 'Sector'}
+                          </Text>
+                          <TouchableOpacity
+                            activeOpacity={CONSTANTS.activeOpacity}
+                            onPress={() => setIsAllocation(!isAllocation)}
+                          >
+                            <Icon
+                              name="upside-down"
+                              size={CONSTANTS.Width16}
+                              color={COLORS.PRIMARY_COLOR}
+                              style={[Styles.marginLeft6]}
+                            />
+                          </TouchableOpacity>
                         </View>
-                      );
-                    })}
+                      </View>
+                      <View style={[Styles.paddingTop16]}>
+                        {fundData?.holdings
+                          ?.filter((item: any) => item.asset_category === 'Equity')
+                          .slice(0, showAll ? undefined : 10)
+                          .map((item: any, index: number) => {
+                            return (
+                              <View
+                                style={[Styles.row, Styles.spaceBetween, Styles.paddingBottom16]}
+                                key={index}
+                              >
+                                <View style={[Styles.width174]}>
+                                  <Text
+                                    style={[
+                                      Styles.fontSize12,
+                                      Styles.lineHeight16,
+                                      Styles.rubikRegular,
+                                      Styles.colorCynder,
+                                    ]}
+                                  >
+                                    {item.name}
+                                  </Text>
+                                </View>
+                                <View style={[]}>
+                                  <Text
+                                    style={[
+                                      Styles.fontSize12,
+                                      Styles.lineHeight16,
+                                      Styles.rubikRegular,
+                                      Styles.colorCynder,
+                                    ]}
+                                  >
+                                    {isAllocation == true
+                                      ? `${Number(item.asset_percentage ?? 0).toFixed(2)}%`
+                                      : item.asset_category}
+                                  </Text>
+                                </View>
+                              </View>
+                            );
+                          })}
+                        {(fundData?.holdings?.filter(
+                          (item: any) => item.asset_category === 'Equity',
+                        ).length ?? 0) > 10 && (
+                          <TouchableOpacity
+                            onPress={() => setShowAll(!showAll)}
+                            style={[Styles.alignItemsFlexEnd, Styles.marginTop10]}
+                          >
+                            <Text
+                              style={[
+                                Styles.fontSize12,
+                                Styles.lineHeight16,
+                                Styles.rubikRegular,
+                                Styles.colorPrimary,
+                              ]}
+                            >
+                              {showAll ? 'Show Less' : 'Show More'}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </View>
+                  ) : (
+                    <View style={[Styles.paddingTop16]}>
+                      {fundData?.holdings
+                        ?.filter((item: any) => item.asset_category !== 'Equity')
+                        .map((item: any, index: number) => {
+                          return (
+                            <View
+                              style={[Styles.row, Styles.spaceBetween, Styles.paddingBottom16]}
+                              key={index}
+                            >
+                              <View style={[Styles.width174]}>
+                                <Text
+                                  style={[
+                                    Styles.fontSize12,
+                                    Styles.lineHeight16,
+                                    Styles.rubikRegular,
+                                    Styles.colorCynder,
+                                  ]}
+                                >
+                                  {item.name}
+                                </Text>
+                              </View>
+                              <View style={[]}>
+                                <Text
+                                  style={[
+                                    Styles.fontSize12,
+                                    Styles.lineHeight16,
+                                    Styles.rubikRegular,
+                                    Styles.colorCynder,
+                                  ]}
+                                >
+                                  {isAllocation == true
+                                    ? `${Number(item.asset_percentage ?? 0).toFixed(2)}%`
+                                    : item.asset_category}
+                                </Text>
+                              </View>
+                            </View>
+                          );
+                        })}
+                    </View>
+                  )}
+
+                  <View
+                    style={[
+                      Styles.height1,
+                      Styles.backgroundColorPureWhite,
+                      Styles.marginBottom24,
+                      Styles.marginTop12,
+                    ]}
+                  />
+
+                  <View style={[Styles.marginBottom24]}>
+                    <Accordion
+                      activeSections={calculatorActiveSections}
+                      sections={CALCULATOR_SECTIONS}
+                      touchableProps={{ activeOpacity: 0.8 }}
+                      renderHeader={_renderCalculatorHeader}
+                      renderContent={_renderCalculatorContent}
+                    />
+                  </View>
+                  <View
+                    style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
+                  />
+
+                  <View style={[Styles.marginBottom24]}>
+                    <Accordion
+                      activeSections={fundChargeActiveSections}
+                      sections={FUND_CHARGE_SECTIONS}
+                      touchableProps={{ activeOpacity: 0.8 }}
+                      renderHeader={_renderFundChargeHeader}
+                      renderContent={_renderFundChargeContent}
+                    />
+                  </View>
+
+                  <View
+                    style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
+                  />
+
+                  <View style={[Styles.marginBottom24]}>
+                    <Accordion
+                      activeSections={fundMangActiveSections}
+                      sections={FUND_MANAGEMENT_SECTIONS}
+                      touchableProps={{ activeOpacity: 0.8 }}
+                      renderHeader={_renderFundMangHeader}
+                      renderContent={_renderFundMangContent}
+                    />
+                  </View>
+
+                  <View
+                    style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
+                  />
+
+                  <View style={[Styles.marginBottom24, Styles.marginBottom32]}>
+                    <Accordion
+                      activeSections={fundHouseActiveSections}
+                      sections={FUND_HOUSE_SECTIONS}
+                      touchableProps={{ activeOpacity: 0.8 }}
+                      renderHeader={_renderFundHouseHeader}
+                      renderContent={_renderFundHouseContent}
+                    />
                   </View>
                 </View>
-              ) : (
-                <View
-                  style={[
-                    Styles.marginTop30,
-                    Styles.marginBottom14,
-                    Styles.rowCenter,
-                    Styles.flexThree,
-                  ]}
-                >
-                  <Text>Debt and cash</Text>
-                </View>
-              )}
+              </ScrollView>
 
               <View
                 style={[
-                  Styles.height1,
+                  Styles.paddingTop10,
+                  Styles.paddingBottom16,
+                  Styles.borderTopLeftRadius12,
+                  Styles.borderTopRightRadius12,
+                  Styles.paddingHorizontal16,
                   Styles.backgroundColorPureWhite,
-                  Styles.marginBottom24,
-                  Styles.marginTop12,
                 ]}
-              />
-
-              <View style={[Styles.marginBottom24]}>
-                <Accordion
-                  activeSections={calculatorActiveSections}
-                  sections={CALCULATOR_SECTIONS}
-                  touchableProps={{ activeOpacity: 0.8 }}
-                  renderHeader={_renderCalculatorHeader}
-                  renderContent={_renderCalculatorContent}
+              >
+                <PrimaryButton
+                  disabled={false}
+                  is_both={true}
+                  is_regular={true}
+                  onPressSec={() => _handleLumpsum()}
+                  onPress={() => _handleSip()}
+                  secLabel={'Lumpsum'}
+                  primaryLabel={'SIP'}
                 />
               </View>
-              <View
-                style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
-              />
-
-              <View style={[Styles.marginBottom24]}>
-                <Accordion
-                  activeSections={fundChargeActiveSections}
-                  sections={FUND_CHARGE_SECTIONS}
-                  touchableProps={{ activeOpacity: 0.8 }}
-                  renderHeader={_renderFundChargeHeader}
-                  renderContent={_renderFundChargeContent}
-                />
-              </View>
-
-              <View
-                style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
-              />
-
-              <View style={[Styles.marginBottom24]}>
-                <Accordion
-                  activeSections={fundMangActiveSections}
-                  sections={FUND_MANAGEMENT_SECTIONS}
-                  touchableProps={{ activeOpacity: 0.8 }}
-                  renderHeader={_renderFundMangHeader}
-                  renderContent={_renderFundMangContent}
-                />
-              </View>
-
-              <View
-                style={[Styles.height1, Styles.backgroundColorPureWhite, Styles.marginBottom24]}
-              />
-
-              <View style={[Styles.marginBottom24, Styles.marginBottom32]}>
-                <Accordion
-                  activeSections={fundHouseActiveSections}
-                  sections={FUND_HOUSE_SECTIONS}
-                  touchableProps={{ activeOpacity: 0.8 }}
-                  renderHeader={_renderFundHouseHeader}
-                  renderContent={_renderFundHouseContent}
-                />
-              </View>
-            </View>
-          </ScrollView>
-
-          <View
-            style={[
-              Styles.paddingTop10,
-              Styles.paddingBottom16,
-              Styles.borderTopLeftRadius12,
-              Styles.borderTopRightRadius12,
-              Styles.paddingHorizontal16,
-              Styles.backgroundColorPureWhite,
-            ]}
-          >
-            <PrimaryButton
-              disabled={false}
-              is_both={true}
-              is_regular={true}
-              onPressSec={() => _handleLumpsum()}
-              onPress={() => _handleSip()}
-              secLabel={'Lumpsum'}
-              primaryLabel={'SIP'}
-            />
-          </View>
+            </>
+          )}
         </ImageBackground>
       </View>
       {fundDetailModalStatus && (
@@ -1479,5 +1566,3 @@ export default function MfDetail(): React.JSX.Element {
     </SafeAreaView>
   );
 }
-
-// export default MfDetail;

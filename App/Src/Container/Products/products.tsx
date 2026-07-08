@@ -6,20 +6,21 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, StatusBar, ImageBackground, Text, FlatList } from 'react-native';
+import { View, StatusBar, ActivityIndicator, ImageBackground, Text, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // manual import
 import { Styles, COLORS } from '../../../Theme';
 import { myEdges } from '../../../Helper/type-models';
 import Images from '../../../Assets/Images';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Tabs } from '../../Components/Tabs';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { SearchInput } from '../../Components/TextInputs';
 import { FundCard } from '../../Components/Cards';
 import { ScreenLoader } from '../../Components/Other';
 import { FundFiltersModal } from '../../Components/Modals';
+import { Service } from '../../../Service';
 
 // Define the parameter types for each screen in the stack
 type RootStackParamList = {
@@ -41,132 +42,6 @@ const TABS = [
   {
     id: 3,
     name: 'Model portfolios',
-  },
-];
-
-const MF_DATA = [
-  {
-    id: 1,
-    ai_choice: true,
-    image: Images.icici,
-    name: 'ICICI Prudential Large Cap Fund Direct Growth',
-    category: 'Equity',
-    cap: 'Large Cap',
-    rating: 5,
-    returns: 38.27,
-    returns_tenure: '3Y',
-  },
-  {
-    id: 2,
-    ai_choice: false,
-    image: Images.bandhan,
-    name: 'Bandhan Small Cap Fund Direct Growth',
-    category: 'Equity',
-    cap: 'Large Cap',
-    rating: 5,
-    returns: 38.27,
-    returns_tenure: '3Y',
-  },
-  {
-    id: 3,
-    ai_choice: false,
-    image: Images.parag,
-    name: 'Parag Parikh Flexi Cap Fund Direct Growth',
-    category: 'Equity',
-    cap: 'Large Cap',
-    rating: 5,
-    returns: 38.27,
-    returns_tenure: '3Y',
-  },
-  {
-    id: 4,
-    ai_choice: false,
-    image: Images.bandhan,
-    name: 'Bandhan Small Cap Fund Direct Growth',
-    category: 'Equity',
-    cap: 'Large Cap',
-    rating: 5,
-    returns: 38.27,
-    returns_tenure: '3Y',
-  },
-  {
-    id: 5,
-    ai_choice: false,
-    image: Images.parag,
-    name: 'Parag Parikh Flexi Cap Fund Direct Growth',
-    category: 'Equity',
-    cap: 'Large Cap',
-    rating: 5,
-    returns: 38.27,
-    returns_tenure: '3Y',
-  },
-];
-
-const NFO = [
-  {
-    id: 1,
-    image: Images.icici,
-    name: 'Kotak Active Momentum Fund Direct Growth',
-    launch_date: '29 Jul 2025',
-    closing_date: '12 Aug 2025',
-  },
-  {
-    id: 2,
-    image: Images.bandhan,
-    name: 'Aditya Birla Sun Life BSE 500 Momentum 50 Index Fund Direct Growth',
-    launch_date: '29 Jul 2025',
-    closing_date: '12 Aug 2025',
-  },
-  {
-    id: 3,
-    image: Images.parag,
-    name: 'Motilal Oswal Sepcial Opportunities Fundh',
-    launch_date: '29 Jul 2025',
-    closing_date: '12 Aug 2025',
-  },
-  {
-    id: 4,
-    image: Images.bandhan,
-    name: '360 ONE Multi Asset Allocation Fund Direct Growth',
-    launch_date: '29 Jul 2025',
-    closing_date: '12 Aug 2025',
-  },
-  {
-    id: 5,
-    image: Images.parag,
-    name: 'Parag Parikh Flexi Cap Fund Direct Growth',
-    launch_date: '29 Jul 2025',
-    closing_date: '12 Aug 2025',
-  },
-];
-
-const MODEL_PORTFOLIO = [
-  {
-    id: 1,
-    image: Images.investing,
-    name: 'Balanced Investing',
-    risk: 'Medium',
-    return_year: '5Y',
-    returns: 17.1,
-    years: '9',
-  },
-  {
-    id: 2,
-    image: Images.investing,
-    name: 'Balanced Investing',
-    risk: 'Medium',
-    return_year: '5Y',
-    returns: 17.1,
-    years: '9',
-  },
-  {
-    id: 3,
-    image: Images.investing,
-    name: 'Balanced Investing',
-    risk: 'Medium',
-    return_year: '5Y',
-    returns: 17.1,
-    years: '9',
   },
 ];
 
@@ -265,44 +140,90 @@ const default_filters = {
   amc: [],
 };
 export default function Products(): React.JSX.Element {
+  const isFocused = useIsFocused();
   // navigation variable
   const navigation = useNavigation<NavigationType>();
 
+  const [screenLoading, setScreenLoading] = useState<boolean>(true);
   const [selectedTab, setSelectedTab] = useState<number>(1);
-  const [data, setData] = useState<any>(MF_DATA);
-  const [screenLoader, setScreenLoader] = useState<boolean>(true);
+  const [fundListData, setFundListData] = useState<any[]>([]);
   const [fundFilterModalStatus, setFundFilterModalStatus] = useState<boolean>(false);
   const [appliedFilters, setAppliedFilters] = useState(default_filters);
+  const [pageNum, setPageNum] = useState<number>(1);
+  const [footerLoader, setFooterLoader] = useState<boolean>(false);
+  const [endReached, setEndReached] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>('');
+  const [listLoading, setListLoading] = useState<boolean>(false);
 
   useEffect(() => {
-    setTimeout(() => {
-      setScreenLoader(false);
-    }, 500);
-  }, []);
+    if (isFocused) {
+      setScreenLoading(true);
+
+      (async () => {
+        setPageNum(1);
+        setEndReached(false);
+        setFundListData([]);
+
+        // _getFundList(1);
+      })();
+    }
+  }, [isFocused]);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    setScreenLoading(true);
+    setPageNum(1);
+    setEndReached(false);
+    setFundListData([]);
+    _getFundList(1);
+  }, [isFocused, appliedFilters, selectedTab]);
+
+  // debounce the search input, then refetch the fund list filtered by scheme_name
+  useEffect(() => {
+    if (!isFocused) return;
+    const handler = setTimeout(() => {
+      setListLoading(true);
+      setPageNum(1);
+      setEndReached(false);
+      setFundListData([]);
+      _getFundList(1);
+    }, 400);
+    return () => clearTimeout(handler);
+  }, [searchText]);
+
+  // handling the pagination
+  const _handlePagination = (page_num: number) => {
+    console.log('handle pagination page_num', page_num);
+    if (footerLoader || endReached) return;
+    const nextPage = pageNum + 1;
+    setFooterLoader(true);
+    setPageNum(nextPage);
+    _getFundList(nextPage);
+  };
 
   // Function - handle tab select
   const _handleTabs = (id: number) => {
-    setScreenLoader(true);
+    setScreenLoading(true);
     setSelectedTab(id);
 
-    const type = id === 1 ? 'MF' : id === 2 ? 'NFO' : 'MODEL_PORTFOLIO';
+    // const type = id === 1 ? 'MF' : id === 2 ? 'NFO' : 'MODEL_PORTFOLIO';
 
-    const updatedFilters = {
-      ...appliedFilters,
-      type,
-    };
+    // const updatedFilters = {
+    //   ...appliedFilters,
+    //   type,
+    // };
 
-    console.log('Updated Filters After Tab Change:', JSON.stringify(updatedFilters));
+    // console.log('Updated Filters After Tab Change:', JSON.stringify(updatedFilters));
 
-    setAppliedFilters(updatedFilters);
+    // setAppliedFilters(updatedFilters);
 
-    setTimeout(() => {
-      if (id === 1) setData(MF_DATA);
-      else if (id === 2) setData(NFO);
-      else setData(MODEL_PORTFOLIO);
+    // setTimeout(() => {
+    //   if (id === 1) setData(MF_DATA);
+    //   else if (id === 2) setData(NFO);
+    //   else setData(MODEL_PORTFOLIO);
 
-      setScreenLoader(false);
-    }, 0);
+    //   setScreenLoading(false);
+    // }, 0);
   };
 
   //Function to handle the clear filter
@@ -327,15 +248,70 @@ export default function Products(): React.JSX.Element {
   };
 
   // Function - handle details
-  const _handleDetails = () => {
+  const _handleDetails = (mf_id?: number) => {
     if (selectedTab == 1) {
-      navigation.navigate('mf-detail', { id: 1 });
+      navigation.navigate('mf-detail', { id: mf_id });
     } else if (selectedTab == 2) {
       navigation.navigate('nfo-details');
     } else {
       navigation.navigate('basket-details');
     }
   };
+
+  // Function - api to get the fund list
+  async function _getFundList(page_no: number) {
+    console.log('323');
+    const get = false;
+    const api = 'product/mf/list';
+    const params = {
+      page_num: page_no,
+      page_size: 10,
+      amc_id: [],
+      scheme_name: searchText.trim(),
+      scheme_category: selectedTab != null ? [selectedTab] : [],
+      sort_by_returns: null,
+      risk: [],
+      daily_sip: true,
+    };
+
+    try {
+      const response = await Service(get, api, params, null);
+      console.log(api, 'response', JSON.stringify(response), JSON.stringify(params));
+
+      if (response.status_code == 200) {
+        const data = response?.data;
+        const newFunds = data?.funds || [];
+        if (data?.total_count == 0) {
+          setEndReached(true);
+          setFundListData([]);
+        } else {
+          if (page_no >= data.total_pages || newFunds.length === 0) {
+            setEndReached(true);
+          }
+          if (page_no === 1) {
+            setFundListData(newFunds);
+          } else {
+            setFundListData((prev) => [...prev, ...newFunds]);
+          }
+        }
+      } else if (response.status_code == 400) {
+        setEndReached(true);
+        if (page_no == 1) {
+          setFundListData([]);
+        }
+      } else {
+        setEndReached(true);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching dashboard data. ', err);
+    } finally {
+      // always clear every loader, regardless of status code or error,
+      // otherwise the spinner stays on screen forever on a non-200 response
+      setScreenLoading(false);
+      setListLoading(false);
+      setFooterLoader(false);
+    }
+  }
 
   return (
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
@@ -344,52 +320,52 @@ export default function Products(): React.JSX.Element {
 
       <View style={[Styles.flexOne, Styles.paddingBottom50]}>
         <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
-          {screenLoader == true ? (
-            <View style={[Styles.flexOne, Styles.center]}>
-              <ScreenLoader type={2} />
+          <View style={[Styles.padding16, Styles.flexOne]}>
+            <Text
+              style={[
+                Styles.fontSize16,
+                Styles.lineHeight24,
+                Styles.rubikRegular,
+                Styles.colorCynder,
+              ]}
+            >
+              Products Catalogue
+            </Text>
+
+            <Text
+              style={[
+                Styles.fontSize14,
+                Styles.lineHeight20,
+                Styles.rubicLight,
+                Styles.colorCynder,
+                Styles.marginTop2,
+                Styles.marginBottom16,
+              ]}
+            >
+              Explore investment products for your clients
+            </Text>
+
+            <Tabs type={4} data={TABS} selectedId={selectedTab} onSelect={_handleTabs} />
+
+            <View style={[Styles.marginVertical16, Styles.height40]}>
+              <SearchInput
+                type={1}
+                placeholder={'Search Here'}
+                placeholderTextColor={'#B5B5B7'}
+                editable={true}
+                autoFocus={false}
+                value={searchText}
+                onPressItem={(val) => setSearchText(val)}
+                onPressFilter={() => _handleFundFilter()}
+              />
             </View>
-          ) : (
-            <View style={[Styles.padding16, Styles.flexOne]}>
-              <Text
-                style={[
-                  Styles.fontSize16,
-                  Styles.lineHeight24,
-                  Styles.rubikRegular,
-                  Styles.colorCynder,
-                ]}
-              >
-                Products Catalogue
-              </Text>
-
-              <Text
-                style={[
-                  Styles.fontSize14,
-                  Styles.lineHeight20,
-                  Styles.rubicLight,
-                  Styles.colorCynder,
-                  Styles.marginTop2,
-                  Styles.marginBottom16,
-                ]}
-              >
-                Explore investment products for your clients
-              </Text>
-
-              <Tabs type={4} data={TABS} selectedId={selectedTab} onSelect={_handleTabs} />
-
-              <View style={[Styles.marginVertical16, Styles.height40]}>
-                <SearchInput
-                  type={1}
-                  placeholder={'Search Here'}
-                  placeholderTextColor={'#B5B5B7'}
-                  editable={true}
-                  autoFocus={false}
-                  onPressItem={(val) => console.log(val)}
-                  onPressFilter={() => _handleFundFilter()}
-                />
+            {screenLoading || listLoading ? (
+              <View style={[Styles.flexOne, Styles.center]}>
+                <ScreenLoader type={2} />
               </View>
-
+            ) : (
               <FlatList
-                data={data}
+                data={fundListData}
                 bounces={false}
                 overScrollMode="never"
                 keyboardShouldPersistTaps="always"
@@ -400,13 +376,37 @@ export default function Products(): React.JSX.Element {
                 renderItem={({ item }) => {
                   return (
                     <View style={[Styles.marginBottom8]}>
-                      <FundCard data={item} type={selectedTab} onPress={_handleDetails} />
+                      <FundCard
+                        data={item}
+                        type={selectedTab}
+                        onPress={() => _handleDetails(item.mf_id)}
+                      />
                     </View>
                   );
                 }}
+                onEndReachedThreshold={0.6}
+                onEndReached={() => {
+                  _handlePagination(pageNum);
+                }}
+                ListFooterComponent={() => {
+                  return (
+                    <>
+                      {footerLoader == true && (
+                        <View style={[Styles.flexOne, Styles.center, Styles.marginVertical24]}>
+                          <ActivityIndicator size={'small'} color={COLORS.PRIMARY_COLOR} />
+                        </View>
+                      )}
+                    </>
+                  );
+                }}
+                ListEmptyComponent={
+                  <View style={[Styles.center, Styles.paddingTop40]}>
+                    <Text>No data found</Text>
+                  </View>
+                }
               />
-            </View>
-          )}
+            )}
+          </View>
         </ImageBackground>
       </View>
       {fundFilterModalStatus && (

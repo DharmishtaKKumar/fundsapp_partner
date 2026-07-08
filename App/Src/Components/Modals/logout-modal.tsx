@@ -90,7 +90,7 @@ const LogoutModal: React.FC<LogoutModalProps> = (props: LogoutModalProps) => {
                 Styles.marginTop8,
               ]}
             >
-              Logging out will end your session. You'll need to sign in again to view your
+              Logging out will end your session. You will need to sign in again to view your
               investments and goals.
             </Text>
 

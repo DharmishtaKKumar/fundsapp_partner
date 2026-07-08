@@ -21,10 +21,6 @@ import { _formatDate } from '../../../Helper/converter';
 type RootStackParamList = Record<string, object | undefined>;
 // type RootStackParamList = Record<string, undefined>;
 
-// Define the type for component props
-type KycStepsProps = {
-  current_step?: number;
-};
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
 

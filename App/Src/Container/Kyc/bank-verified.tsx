@@ -45,7 +45,6 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
 
   // ===== NEW: bank details passed from the kyc/save-bank response =====
   const bankData = route?.params?.bank_data ?? {};
-
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [isKycComplaint, setIsKycComplaint] = useState<boolean>(true);
 
@@ -53,6 +52,7 @@ const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => 
   const _goBack = () => {
     navigation.goBack();
   };
+  console.log('setIsKycComplaint', setIsKycComplaint, props?.type);
 
   // ===== NEW: GET kyc/esign/initiate (Bearer access_token) → navigate to e-sign =====
   async function _handlePrimaryButton() {

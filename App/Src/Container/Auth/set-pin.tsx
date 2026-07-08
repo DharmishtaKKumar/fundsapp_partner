@@ -45,7 +45,7 @@ const SetPin: React.FC<SetPinRouteProps> = (props: SetPinRouteProps) => {
   const confirmPinInputRef = useRef<TextInput>(null);
 
   // useStates declarations
-  const [loginType] = useState<string>(props?.route?.params?.loginType);
+  // const [loginType] = useState<string>(props?.route?.params?.loginType);
   const [apiLoading, setApiLoading] = useState<boolean>(false);
   const [newPin, setNewPin] = useState<string>('');
   const [confirmPin, setConfirmPin] = useState<string>('');

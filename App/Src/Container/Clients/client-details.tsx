@@ -23,7 +23,6 @@ import { myEdges } from '../../../Helper/type-models';
 import { scaleWidth } from '../../../Helper/responsive';
 import Images from '../../../Assets/Images';
 import Icon from '../../../Assets/icon';
-import { Icon as IcoMoonIcon } from '../../../Navigator/router';
 import { ClientCard } from '../../Components/Cards';
 import type { ClientCardData } from '../../Components/Cards/client-card';
 import {
