@@ -106,43 +106,41 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                 >
                   {data?.return_year} CAGR
                 </Text>
-                {
-                  props.type ==1 ?
+                {props.type == 1 ? (
                   <>
-                     <Text
-                  style={[
-                    Styles.rubicMedium,
-                    Styles.fontSize12,
-                    Styles.lineHeight20,
-                    returnsValue > 0
-                      ? Styles.colorSeaGreen
-                      : returnsValue < 0
-                      ? Styles.colorLavaRed
-                      : Styles.colorBlack,
-                    Styles.flexOne,
-                  ]}
-                >
-                  {returnsLabel}
-                </Text></>
-                :
-                   <Text
-                  style={[
-                    Styles.rubicMedium,
-                    Styles.fontSize12,
-                    Styles.lineHeight20,
-                    data?.return_percentage > 0
-                      ? Styles.colorSeaGreen
-                      : data?.return_percentage < 0
-                      ? Styles.colorLavaRed
-                      : Styles.colorBlack,
-                    Styles.flexOne,
-                  ]}
-                >
-                  {data?.return_percentage}%
-                </Text>
-
-                }
-             
+                    <Text
+                      style={[
+                        Styles.rubicMedium,
+                        Styles.fontSize12,
+                        Styles.lineHeight20,
+                        returnsValue > 0
+                          ? Styles.colorSeaGreen
+                          : returnsValue < 0
+                          ? Styles.colorLavaRed
+                          : Styles.colorBlack,
+                        Styles.flexOne,
+                      ]}
+                    >
+                      {returnsLabel}
+                    </Text>
+                  </>
+                ) : (
+                  <Text
+                    style={[
+                      Styles.rubicMedium,
+                      Styles.fontSize12,
+                      Styles.lineHeight20,
+                      data?.return_percentage > 0
+                        ? Styles.colorSeaGreen
+                        : data?.return_percentage < 0
+                        ? Styles.colorLavaRed
+                        : Styles.colorBlack,
+                      Styles.flexOne,
+                    ]}
+                  >
+                    {data?.return_percentage}%
+                  </Text>
+                )}
               </View>
               <View style={[Styles.alignItemsFlexStart]}>
                 <Text
@@ -165,7 +163,7 @@ export default function FundCard(props: FundCardProps): React.JSX.Element {
                     Styles.flexOne,
                   ]}
                 >
-                  {props.type ==1 ?data?.years: data?.best_for} {props.type ==1 && 'Year'}
+                  {props.type == 1 ? data?.years : data?.best_for} {props.type == 1 && 'Year'}
                 </Text>
               </View>
               <View style={[Styles.alignItemsFlexStart]}>

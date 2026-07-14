@@ -405,9 +405,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                   </View>
                 )}
                 <FlatList
-                  data={
-                    (activeGroup?.key !== 'amc' ? activeGroup?.filters : filteredList) || []
-                  }
+                  data={(activeGroup?.key !== 'amc' ? activeGroup?.filters : filteredList) || []}
                   extraData={selectedFilters}
                   showsVerticalScrollIndicator={false}
                   bounces={false}
@@ -472,8 +470,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                           </View>
 
                           <View style={[]}>
-                            {activeGroup?.key === 'categories' &&
-                              (item.types?.length ?? 0) > 0 && (
+                            {activeGroup?.key === 'categories' && (item.types?.length ?? 0) > 0 && (
                               <Icon
                                 name={'arrow'}
                                 size={CONSTANTS.Width12}

@@ -45,93 +45,6 @@ const TABS = [
   },
 ];
 
-const FILTER_ITEMS = [
-  {
-    id: 1,
-    key: 'sort_by',
-    title: 'Sort by',
-    filterType: 'radio',
-    filters: [
-      { id: 1, name: 'Popularity' },
-      { id: 2, name: 'Ratings - High to Low' },
-      { id: 3, name: '3Y Returns - High to Low' },
-      { id: 4, name: '3Y Returns - Low to High' },
-    ],
-  },
-  {
-    id: 2,
-    key: 'categories',
-    title: 'Categories',
-    filterType: 'checkbox',
-    filters: [
-      {
-        id: 1,
-        name: 'Equity',
-        types: [
-          { id: 101, name: 'Large Cap' },
-          { id: 102, name: 'Mid Cap' },
-          { id: 103, name: 'Small Cap' },
-          { id: 104, name: 'Tech' },
-          { id: 105, name: 'Infra' },
-        ],
-      },
-      {
-        id: 2,
-        name: 'Debt',
-        types: [
-          { id: 201, name: 'Corporate Bond' },
-          { id: 202, name: 'Liquid' },
-          { id: 203, name: 'Short Duration' },
-          { id: 204, name: 'Ultra Short' },
-        ],
-      },
-      {
-        id: 3,
-        name: 'Hybrid',
-        types: [
-          { id: 301, name: 'Aggressive Hybrid' },
-          { id: 302, name: 'Balanced Advantage' },
-          { id: 303, name: 'Multi Asset' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 3,
-    key: 'risk',
-    title: 'Risk',
-    filterType: 'checkbox',
-    filters: [
-      { id: 1, name: 'High' },
-      { id: 2, name: 'Low' },
-      { id: 3, name: 'Low to Moderate' },
-      { id: 4, name: 'Moderate' },
-      { id: 5, name: 'Very High' },
-    ],
-  },
-  {
-    id: 4,
-    key: 'amc',
-    title: 'AMC',
-    filterType: 'checkbox',
-    filters: [
-      { id: 33, name: '360 ONE Mutual Fund' },
-      { id: 59, name: 'Abakkus Mutual Fund' },
-      { id: 23, name: 'Aditya Birla Sun Life Mutual Fund' },
-      { id: 55, name: 'Angel One Mutual Fund' },
-      { id: 52, name: 'Helios Mutual Fund' },
-      { id: 32, name: 'HSBC Mutual Fund' },
-      { id: 17, name: 'ICICI Prudential Mutual Fund' },
-      { id: 48, name: 'TRUST Mutual Fund' },
-      { id: 56, name: 'Unifi Mutual Fund' },
-      { id: 39, name: 'Union Mutual Fund' },
-      { id: 37, name: 'UTI Mutual Fund' },
-      { id: 47, name: 'WhiteOak Capital Mutual Fund' },
-      { id: 53, name: 'Zerodha Mutual Fund' },
-    ],
-  },
-];
-
 const default_filters = {
   type: 'MF',
   sort_by: null,
@@ -242,7 +155,7 @@ export default function Products(): React.JSX.Element {
     setSelectedTab(id);
     // clear any applied filters when switching tabs
     setAppliedFilters(default_filters);
-    _getProductFilter(id)
+    _getProductFilter(id);
 
     // const type = id === 1 ? 'MF' : id === 2 ? 'NFO' : 'MODEL_PORTFOLIO';
 
@@ -296,7 +209,7 @@ export default function Products(): React.JSX.Element {
     }
   };
 
-    // Function - api to get the fund list
+  // Function - api to get the fund list
   async function _getProductFilter(filter_id: number) {
     const get = false;
     const api = 'product/filters';
@@ -314,8 +227,6 @@ export default function Products(): React.JSX.Element {
       }
     } catch (err) {
       console.log('Something went wrong while fetching dashboard data. ', err);
-    } finally {
-   
     }
   }
 
@@ -369,7 +280,7 @@ export default function Products(): React.JSX.Element {
     }
   }
 
-    // Function - api to get the nfo fund list
+  // Function - api to get the nfo fund list
   async function _getNfoList(page_no: number) {
     const get = false;
     const api = 'product/nfo/list';
@@ -419,7 +330,7 @@ export default function Products(): React.JSX.Element {
     }
   }
 
-     // Function - api to get the portfolio fund list
+  // Function - api to get the portfolio fund list
   async function _getPortfolioList(page_no: number) {
     const get = false;
     const api = 'product/basket/list';
@@ -521,7 +432,13 @@ export default function Products(): React.JSX.Element {
               </View>
             ) : (
               <FlatList
-                data={selectedTab == 1 ?mfFundListData: selectedTab == 2 ?nfoFundListData: portfolioFundListData}
+                data={
+                  selectedTab == 1
+                    ? mfFundListData
+                    : selectedTab == 2
+                    ? nfoFundListData
+                    : portfolioFundListData
+                }
                 bounces={false}
                 overScrollMode="never"
                 keyboardShouldPersistTaps="always"

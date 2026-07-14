@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React, { useState ,useRef,  useEffect} from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Service } from '../../../Service';
 import Toast from 'react-native-toast-message';
+import { ScreenLoader } from '../../Components/Other';
 
 // Define the parameter types for each screen in the stack
 type RootStackParamList = {
@@ -102,7 +103,7 @@ export default function Home(): React.JSX.Element {
   const [homeData, setHomeData] = useState([]);
   const [selectedFund, setSelectedFund] = useState(null);
 
-   useEffect(() => {
+  useEffect(() => {
     if (isFocused == true) {
       if (isInitialLoad.current) {
         setApiLoading(true);
@@ -133,21 +134,20 @@ export default function Home(): React.JSX.Element {
   async function _getHomeApi() {
     const get = true;
     const api = 'home/get';
-    const token ="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoicGFydG5lciIsInRva2VuX3R5cGUiOiJhY2Nlc3NfdG9rZW4iLCJpZCI6NDAsImNyZWF0ZWQiOiIyMDI2LTA3LTE0IDA0OjQ1OjU3LjgyNzA2MyswMDowMCIsImV4cCI6MTc4NDA5MDc1N30.bEEEUIsIG00N5E3gam0p3Tdx45xx8v9WB3hc9Ps0dRM";
+    const token =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoicGFydG5lciIsInRva2VuX3R5cGUiOiJhY2Nlc3NfdG9rZW4iLCJpZCI6NDAsImNyZWF0ZWQiOiIyMDI2LTA3LTE0IDA0OjQ1OjU3LjgyNzA2MyswMDowMCIsImV4cCI6MTc4NDA5MDc1N30.bEEEUIsIG00N5E3gam0p3Tdx45xx8v9WB3hc9Ps0dRM';
     const params = null;
     try {
       const response = await Service(get, api, params, token);
       console.log(api, '===>', JSON.stringify(response), params);
       if (response?.status_code == 200) {
-setHomeData(response?.data);
-  setApiLoading(false);
+        setHomeData(response?.data);
+        setApiLoading(false);
       } else {
         Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
-
       }
     } catch (err) {
       console.log('Something went wrong while fetching data. ', err);
-
     }
   }
 
@@ -156,70 +156,64 @@ setHomeData(response?.data);
       {/* status bar */}
       <StatusBar barStyle={'dark-content'} backgroundColor={COLORS.PURE_WHITE} />
 
-      <ScrollView
-        style={[Styles.flexOne]}
-        keyboardShouldPersistTaps={'always'}
-        bounces={false}
-        showsVerticalScrollIndicator={false}
-        overScrollMode={'never'}
-      >
-        <View style={[Styles.flexOne]}>
-          <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
-            <View
-              style={[
-                Styles.rowCenter,
-                Styles.spaceBetween,
-                Styles.marginTop16,
-                Styles.paddingHorizontal16,
-              ]}
-            >
-              <Image
-                source={Images.logo_with_name}
-                resizeMode={'contain'}
-                style={[Styles.width118, Styles.height24]}
-              />
-
+      {apiLoading == true ? (
+        <View style={[Styles.flexOne, Styles.center]}>
+          <ScreenLoader type={2} />
+        </View>
+      ) : (
+        <ScrollView
+          style={[Styles.flexOne]}
+          keyboardShouldPersistTaps={'always'}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          overScrollMode={'never'}
+        >
+          <View style={[Styles.flexOne]}>
+            <ImageBackground source={Images.bg} style={[Styles.fullWidth, Styles.fullHeight]}>
               <View
                 style={[
                   Styles.rowCenter,
-                  Styles.padding4,
-                  Styles.borderRadius100,
-                  Styles.backgroundColorPureWhite,
+                  Styles.spaceBetween,
+                  Styles.marginTop16,
+                  Styles.paddingHorizontal16,
                 ]}
               >
-                <TouchableOpacity
-                  activeOpacity={CONSTANTS.activeOpacity}
-                  onPress={() => _handleNotification()}
-                >
-                  <Icon
-                    name={'notification'}
-                    size={CONSTANTS.Width24}
-                    color={COLORS.BLACK}
-                    style={[Styles.padding8, Styles.marginRight8]}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity activeOpacity={0.8} onPress={() => _handleProfile()}>
-                  <Image
-                    source={Images.profile_picture}
-                    resizeMode={'contain'}
-                    style={[Styles.heightWidth40]}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
+                <Image
+                  source={Images.logo_with_name}
+                  resizeMode={'contain'}
+                  style={[Styles.width118, Styles.height24]}
+                />
 
-            <View style={[Styles.marginTop16, Styles.paddingHorizontal16, Styles.rowCenter]}>
-              <Text
-                style={[
-                  Styles.rubicRegualr,
-                  Styles.fontSize16,
-                  Styles.lineHeight32,
-                  Styles.colorCynder,
-                ]}
-              >
-                Welcome, Aarav!{' '}
-              </Text>
-              <View style={{ transform: [{ scaleX: -1 }] }}>
+                <View
+                  style={[
+                    Styles.rowCenter,
+                    Styles.padding4,
+                    Styles.borderRadius100,
+                    Styles.backgroundColorPureWhite,
+                  ]}
+                >
+                  <TouchableOpacity
+                    activeOpacity={CONSTANTS.activeOpacity}
+                    onPress={() => _handleNotification()}
+                  >
+                    <Icon
+                      name={'notification'}
+                      size={CONSTANTS.Width24}
+                      color={COLORS.BLACK}
+                      style={[Styles.padding8, Styles.marginRight8]}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity activeOpacity={0.8} onPress={() => _handleProfile()}>
+                    <Image
+                      source={Images.profile_picture}
+                      resizeMode={'contain'}
+                      style={[Styles.heightWidth40]}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={[Styles.marginTop16, Styles.paddingHorizontal16, Styles.rowCenter]}>
                 <Text
                   style={[
                     Styles.rubicRegualr,
@@ -228,114 +222,126 @@ setHomeData(response?.data);
                     Styles.colorCynder,
                   ]}
                 >
-                  👋
+                  Welcome, Aarav!{' '}
+                </Text>
+                <View style={{ transform: [{ scaleX: -1 }] }}>
+                  <Text
+                    style={[
+                      Styles.rubicRegualr,
+                      Styles.fontSize16,
+                      Styles.lineHeight32,
+                      Styles.colorCynder,
+                    ]}
+                  >
+                    👋
+                  </Text>
+                </View>
+              </View>
+
+              <DashboardCard data={homeData.overview} />
+
+              <View style={[Styles.marginTop24, Styles.paddingHorizontal16]}>
+                <Text
+                  style={[
+                    Styles.rubicRegualr,
+                    Styles.fontSize14,
+                    Styles.lineHeight20,
+                    Styles.colorCynder,
+                  ]}
+                >
+                  Performance Insights
                 </Text>
               </View>
-            </View>
 
-            <DashboardCard data={homeData.overview}/>
-
-            <View style={[Styles.marginTop24, Styles.paddingHorizontal16]}>
-              <Text
-                style={[
-                  Styles.rubicRegualr,
-                  Styles.fontSize14,
-                  Styles.lineHeight20,
-                  Styles.colorCynder,
-                ]}
+              <ScrollView
+                keyboardShouldPersistTaps={'always'}
+                bounces={false}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                overScrollMode={'never'}
               >
-                Performance Insights
-              </Text>
-            </View>
-
-            <ScrollView
-              keyboardShouldPersistTaps={'always'}
-              bounces={false}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              overScrollMode={'never'}
-            >
-              <View style={[Styles.margin16, Styles.rowCenter]}>
-                {FUNDS_CATEGORY.map((item, index) => {
-                  const is_selected = item.id == selectedFund;
-                  return (
-                    <TouchableOpacity
-                      activeOpacity={CONSTANTS.activeOpacity}
-                      key={index}
-                      onPress={() => _handleFundCategory(item.id)}
-                      style={[
-                        Styles.paddingHorizontal16,
-                        Styles.paddingVertical8,
-                        Styles.borderRadius32,
-                        Styles.borderWidth2,
-                        index != FUNDS_CATEGORY.length - 1 && [Styles.marginRight8],
-                        is_selected
-                          ? [Styles.borderColorPrimary, { backgroundColor: '#DFEDFF6E' }]
-                          : [Styles.borderColorWhite, { backgroundColor: '#FFFFFF6E' }],
-                      ]}
-                    >
-                      <Text
+                <View style={[Styles.margin16, Styles.rowCenter]}>
+                  {FUNDS_CATEGORY.map((item, index) => {
+                    const is_selected = item.id == selectedFund;
+                    return (
+                      <TouchableOpacity
+                        activeOpacity={CONSTANTS.activeOpacity}
+                        key={index}
+                        onPress={() => _handleFundCategory(item.id)}
                         style={[
-                          Styles.rubicRegualr,
-                          Styles.fontSize12,
-                          Styles.colorChineseBlack,
-                          Styles.borderBottomColorPrimary,
+                          Styles.paddingHorizontal16,
+                          Styles.paddingVertical8,
+                          Styles.borderRadius32,
+                          Styles.borderWidth2,
+                          index != FUNDS_CATEGORY.length - 1 && [Styles.marginRight8],
+                          is_selected
+                            ? [Styles.borderColorPrimary, { backgroundColor: '#DFEDFF6E' }]
+                            : [Styles.borderColorWhite, { backgroundColor: '#FFFFFF6E' }],
                         ]}
                       >
-                        {item.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </ScrollView>
+                        <Text
+                          style={[
+                            Styles.rubicRegualr,
+                            Styles.fontSize12,
+                            Styles.colorChineseBlack,
+                            Styles.borderBottomColorPrimary,
+                          ]}
+                        >
+                          {item.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </ScrollView>
 
-            {selectedFund === null && (
-              <LineChartSummaryCard
-                title="AUM Growth Trend"
-                data={CHART_DATA}
-                summarySegments={[
-                  { text: 'Your AUM grew by ' },
-                  { text: '₹80L', bold: true },
-                  { text: ' in July, driven by equity inflows.' },
-                ]}
-              />
-            )}
-            {selectedFund === 1 && (
-              <PerformanceChartCard
-                title="Client Acquisition"
-                summarySegments={[
-                  { text: '70%', bold: true },
-                  { text: ' of new clients from referrals.' },
-                ]}
-              />
-            )}
-            {selectedFund === 2 && (
-              <PerformanceChartCard
-                title="SIP Book Performance"
-                summarySegments={[
-                  { text: 'SIP book increased by ' },
-                  { text: '₹12.4L', bold: true },
-                  { text: ' this month, ' },
-                  { text: '70%', bold: true },
-                  { text: ' from equity funds.' },
-                ]}
-              />
-            )}
-            {selectedFund === 3 && (
-              <LineChartSummaryCard
-                title="Revenue Summary"
-                data={CHART_DATA}
-                summarySegments={[
-                  { text: '16%', bold: true },
-                  { text: ' increase in YTD revenue' },
-                ]}
-              />
-            )}
-            <View style={{ marginTop: 100 }} />
-          </ImageBackground>
-        </View>
-      </ScrollView>
+              {selectedFund === null && (
+                <LineChartSummaryCard
+                  title="AUM Growth Trend"
+                  data={CHART_DATA}
+                  summarySegments={[
+                    { text: 'Your AUM grew by ' },
+                    { text: '₹80L', bold: true },
+                    { text: ' in July, driven by equity inflows.' },
+                  ]}
+                />
+              )}
+              {selectedFund === 1 && (
+                <PerformanceChartCard
+                  title="Client Acquisition"
+                  summarySegments={[
+                    { text: '70%', bold: true },
+                    { text: ' of new clients from referrals.' },
+                  ]}
+                />
+              )}
+              {selectedFund === 2 && (
+                <PerformanceChartCard
+                  title="SIP Book Performance"
+                  summarySegments={[
+                    { text: 'SIP book increased by ' },
+                    { text: '₹12.4L', bold: true },
+                    { text: ' this month, ' },
+                    { text: '70%', bold: true },
+                    { text: ' from equity funds.' },
+                  ]}
+                />
+              )}
+              {selectedFund === 3 && (
+                <LineChartSummaryCard
+                  title="Revenue Summary"
+                  data={CHART_DATA}
+                  summarySegments={[
+                    { text: '16%', bold: true },
+                    { text: ' increase in YTD revenue' },
+                  ]}
+                />
+              )}
+              <View style={{ marginTop: 100 }} />
+            </ImageBackground>
+          </View>
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
