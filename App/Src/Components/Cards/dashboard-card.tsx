@@ -15,6 +15,7 @@ import Images from '../../../Assets/Images';
 const CARD_CONTAINER = [
   Styles.padding12,
   Styles.marginTop12,
+  Styles.marginRight12,
   Styles.overFlow,
   Styles.borderRadius16,
   Styles.flexOne,
@@ -23,65 +24,49 @@ const CARD_CONTAINER = [
 ];
 
 export type StatCardItemProps = {
-  icon: string;
-  label: string;
-  value: string;
-  valueFontSize?: '14' | '16';
-  suffix?: string;
+  data?: any;
 };
 
-function StatCard(props: StatCardItemProps): React.JSX.Element {
-  const { icon, label, value, valueFontSize = '16', suffix } = props;
-  const valueStyle = valueFontSize === '14' ? Styles.fontSize14 : Styles.fontSize16;
-  return (
-    <ImageBackground source={Images.blur_bg} style={CARD_CONTAINER}>
-      <View style={[Styles.row]}>
-        <Icon name={icon} size={CONSTANTS.Width20} color={COLORS.CYNDER} />
-        <Text
-          style={[
-            Styles.rubikRegular,
-            Styles.fontSize12,
-            Styles.lineHeight16,
-            Styles.colorCynder,
-            Styles.marginLeft8,
-          ]}
-        >
-          {label}
-        </Text>
-      </View>
-      <View>
-        <Text style={[Styles.rubikMedium, valueStyle, Styles.colorCynder]}>
-          {value}
+type DashboardCardProps = {
+  statCards?: StatCardItemProps[][];
+  data?: any;
+};
+
+export default function DashboardCard(props: DashboardCardProps): React.JSX.Element {
+  const { data } = props;
+
+  function StatCard({ icon, label ,value, suffix}: { icon: string; label: string; value: string; suffix: string }): React.JSX.Element {
+    return (
+      <ImageBackground source={Images.blur_bg} style={CARD_CONTAINER}>
+        <View style={[Styles.row]}>
+          <Icon name={icon} size={CONSTANTS.Width16} color={COLORS.PRIMARY_COLOR} />
+          <Text
+            style={[
+              Styles.rubikRegular,
+              Styles.fontSize12,
+              Styles.lineHeight16,
+              Styles.colorCynder,
+              Styles.marginLeft8,
+            ]}
+          >
+            {label}
+          </Text>
+        </View>
+        <View style={[Styles.rowCenter]}>
+          <Text style={[Styles.rubikMedium, Styles.fontSize12, Styles.colorCynder]}>
+            {value}
+          </Text>
+        
           {suffix != null && suffix !== '' && (
             <Text style={[Styles.rubikMedium, Styles.fontSize10, Styles.colorHookerGreen]}>
               {' '}
               {suffix}
             </Text>
           )}
-        </Text>
-      </View>
-    </ImageBackground>
-  );
-}
-
-type DashboardCardProps = {
-  statCards?: StatCardItemProps[][];
-};
-
-const DEFAULT_STAT_CARDS: StatCardItemProps[][] = [
-  [
-    { icon: 'flash', label: 'Total AUM', value: '₹12.4 Cr', suffix: '+4.5%' },
-    { icon: 'portfolio', label: 'Clients', value: '328', valueFontSize: '14' },
-  ],
-  [
-    { icon: 'flash', label: 'SIP Book', value: '₹28.6 L' },
-    { icon: 'portfolio', label: 'Revenue', value: '₹12.4 Cr', suffix: '+4.5%' },
-  ],
-];
-
-export default function DashboardCard(props: DashboardCardProps): React.JSX.Element {
-  const { statCards = DEFAULT_STAT_CARDS } = props;
-
+        </View>
+      </ImageBackground>
+    );
+  }
   return (
     <ImageBackground
       source={Images.blur_bg}
@@ -102,15 +87,15 @@ export default function DashboardCard(props: DashboardCardProps): React.JSX.Elem
           Overview
         </Text>
       </View>
-      {statCards.map((row, rowIndex) => (
-        <View key={rowIndex} style={[Styles.row, Styles.spaceBetween]}>
-          {row.map((item, itemIndex) => (
-            <View key={item.label} style={[Styles.flexOne, itemIndex === 1 && Styles.marginLeft16]}>
-              <StatCard {...item} />
-            </View>
-          ))}
-        </View>
-      ))}
+
+      <View style={[Styles.row, Styles.spaceBetween]}>
+        <StatCard icon={'aum_group'} label={'Total AUM csdnckdsn'} value={data?.total_aum_text} suffix={data?.aum_growth} />
+         <StatCard icon={'flash'} label={'Clients'} value={data?.clients} />
+     </View>
+           <View style={[Styles.row, Styles.spaceBetween]}>
+        <StatCard icon={'sip_book'} label={'SIP Book'} value={data?.sip_book_text} />
+         <StatCard icon={'flash'} label={'Revenue'} value={data?.revenue_text} />
+     </View>
     </ImageBackground>
   );
 }

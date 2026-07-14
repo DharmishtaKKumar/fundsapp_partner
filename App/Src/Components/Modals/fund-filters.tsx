@@ -6,7 +6,7 @@
  *   Version : v1.1
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Modal, TouchableOpacity, FlatList } from 'react-native';
 import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 
@@ -20,19 +20,39 @@ interface SubFilter {
   name: string;
 }
 
-interface FilterOption {
+// Raw filter option as it arrives from the API — AMC options use `label`, others use `name`.
+interface RawFilterOption {
   id: number;
-  name: string;
+  name?: string;
+  label?: string;
   equity_types?: SubFilter[];
   types?: SubFilter[];
 }
 
+// Raw filter group as it arrives from the API.
+interface RawFilterGroup {
+  id: number;
+  name: string;
+  filterType: 'radio' | 'checkbox';
+  filters: RawFilterOption[];
+}
+
+// Normalized option used internally (label folded into name).
+type FilterOption = {
+  id: number;
+  name: string;
+  types?: SubFilter[];
+};
+
+// Normalized group used internally (name -> title, derived selection key).
 type FilterGroup = {
   id: number;
-  key: keyof SelectedFilters; // 👈 added
+  key: keyof SelectedFilters;
   title: string;
+  filterType: 'radio' | 'checkbox';
   filters: FilterOption[];
 };
+
 type CategoryFilter = {
   name: string;
   types: number[];
@@ -47,15 +67,39 @@ type SelectedFilters = {
 
 type FundFiltersProps = {
   show: boolean;
-  filters: FilterGroup[];
+  filters: RawFilterGroup[];
+  selectedFilters?: SelectedFilters;
   onClose: () => void;
   onSubmit: (selectedFilters: SelectedFilters) => void;
 };
 
+// Maps an API group name to the corresponding key in SelectedFilters.
+const KEY_BY_TITLE: Record<string, keyof SelectedFilters> = {
+  'sort by': 'sort_by',
+  category: 'categories',
+  categories: 'categories',
+  'risk profile': 'risk',
+  risk: 'risk',
+  amc: 'amc',
+};
+
+// Normalizes raw API filter groups into the shape the modal renders with.
+const normalizeFilters = (groups: RawFilterGroup[] = []): FilterGroup[] =>
+  groups.map((group) => ({
+    id: group.id,
+    key: KEY_BY_TITLE[group.name?.trim().toLowerCase()] ?? 'amc',
+    title: group.name,
+    filterType: group.filterType,
+    filters: (group.filters || []).map((option) => ({
+      ...option,
+      name: option.name ?? option.label ?? '',
+    })),
+  }));
+
 const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) => {
-  const [activeGroup, setActiveGroup] = useState<FilterGroup>(
-    props.filters?.[0] ?? { id: 0, title: '', filterType: '', filters: [] },
-  );
+  const filterGroups = useMemo(() => normalizeFilters(props.filters), [props.filters]);
+
+  const [activeGroup, setActiveGroup] = useState<FilterGroup | undefined>(filterGroups[0]);
 
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>({
     sort_by: null,
@@ -78,9 +122,19 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
     }
   }, [props.selectedFilters, props.show]);
 
+  // Keep the active group pointing at the latest normalized group data.
+  useEffect(() => {
+    if (!filterGroups.length) return;
+    setActiveGroup((prev) => filterGroups.find((g) => g.id === prev?.id) ?? filterGroups[0]);
+  }, [filterGroups]);
+
   useEffect(() => {
     setFilteredList(activeGroup?.filters || []);
   }, [activeGroup]);
+
+  useEffect(() => {
+    console.log('filters:', JSON.stringify(props.filters));
+  }, [props.filters]);
 
   // handle onClose
   const _onClose = () => {
@@ -89,12 +143,6 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
 
   //Function to clear all the filters
   const _handleClearAll = () => {
-    // setSelectedFilters({
-    //   sort_by: null,
-    //   categories: null,
-    //   risk: null,
-    //   amc: null,
-    // });
     setSelectedFilters({
       sort_by: null,
       categories: [],
@@ -105,15 +153,14 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
 
   // Function - handle search
   const _handleSearch = (text: string) => {
-    if (!text.trim()) {
-      setFilteredList(activeGroup?.filters || []);
+    const query = text.trim().toLowerCase();
+    const source = activeGroup?.filters || [];
+
+    if (!query) {
+      setFilteredList(source);
       return;
     }
-    const filtered = (activeGroup?.filters || []).filter((item: any) => {
-      const label = typeof item.name === 'string' ? item.name : item?.name?.label || '';
-      return label.toLowerCase().includes(text.toLowerCase());
-    });
-    setFilteredList(filtered);
+    setFilteredList(source.filter((item) => item.name.toLowerCase().includes(query)));
   };
 
   //Function to handle the selected filters
@@ -306,12 +353,12 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 ]}
               >
                 <FlatList
-                  data={props.filters}
+                  data={filterGroups}
                   extraData={activeGroup}
                   showsVerticalScrollIndicator={false}
                   keyExtractor={(item) => item.id.toString()}
                   renderItem={({ item }) => {
-                    const isActive = item.id === activeGroup.id;
+                    const isActive = item.id === activeGroup?.id;
                     return (
                       <TouchableOpacity
                         activeOpacity={CONSTANTS.activeOpacity}
@@ -338,7 +385,7 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                 />
               </View>
               <View style={[Styles.width220]}>
-                {activeGroup.title == 'AMC' && (
+                {activeGroup?.key === 'amc' && (
                   <View
                     style={[
                       Styles.marginBottom12,
@@ -358,7 +405,9 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                   </View>
                 )}
                 <FlatList
-                  data={activeGroup.key != 'amc' ? activeGroup.filters : filteredList}
+                  data={
+                    (activeGroup?.key !== 'amc' ? activeGroup?.filters : filteredList) || []
+                  }
                   extraData={selectedFilters}
                   showsVerticalScrollIndicator={false}
                   bounces={false}
@@ -366,17 +415,19 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                   keyboardShouldPersistTaps="always"
                   keyExtractor={(item) => item.id.toString()}
                   contentContainerStyle={[
-                    activeGroup.filters?.length > 8 && Styles.paddingBottom220,
+                    (activeGroup?.filters?.length ?? 0) > 8 && Styles.paddingBottom220,
                   ]}
                   renderItem={({ item, index }) => {
+                    const groupKey = activeGroup?.key;
                     const isSelected =
-                      activeGroup.key === 'categories'
+                      groupKey === 'categories'
                         ? selectedFilters.categories?.some((c) => c.name === item.name)
-                        : activeGroup.key === 'sort_by'
+                        : groupKey === 'sort_by'
                         ? selectedFilters.sort_by === item.id
-                        : selectedFilters[activeGroup.key]?.includes(item.id);
+                        : groupKey
+                        ? (selectedFilters[groupKey] as number[])?.includes(item.id)
+                        : false;
                     const isFirstItem = index === 0;
-                    console.log('item,', item);
                     return (
                       <View>
                         <TouchableOpacity
@@ -390,10 +441,10 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                             !isFirstItem && Styles.borderColorLightishSilver,
                           ]}
                           // onPress={() => setSelectedFilter(item, activeGroup)}
-                          onPress={() => _handleSelectedFilter(item, activeGroup)}
+                          onPress={() => activeGroup && _handleSelectedFilter(item, activeGroup)}
                         >
                           <View style={[Styles.rowCenter]}>
-                            {activeGroup.filterType == 'radio' ? (
+                            {activeGroup?.filterType === 'radio' ? (
                               <Icon
                                 name={isSelected ? 'selected-circle' : 'unselected-radio'}
                                 size={CONSTANTS.Width20}
@@ -421,7 +472,8 @@ const FundFiltersModal: React.FC<FundFiltersProps> = (props: FundFiltersProps) =
                           </View>
 
                           <View style={[]}>
-                            {activeGroup.title == 'Categories' && (
+                            {activeGroup?.key === 'categories' &&
+                              (item.types?.length ?? 0) > 0 && (
                               <Icon
                                 name={'arrow'}
                                 size={CONSTANTS.Width12}

@@ -20,7 +20,7 @@ import { COLORS, CONSTANTS, Styles } from '../../../Theme';
 import Images from '../../../Assets/Images';
 import { myEdges } from '../../../Helper/type-models';
 import Icon from '../../../Assets/icon';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { PrimaryButton } from '../../Components/Buttons';
 import { _formatDate } from '../../../Helper/converter';
@@ -35,13 +35,25 @@ type BankVerifiedProps = {
   type?: number;
 };
 
+// Shape of the bank details passed via navigation params
+type BankData = {
+  icon?: string;
+  bank_name?: string;
+  masked_account_number?: string;
+  account_number?: string;
+  account_holder_name?: string;
+  ifsc?: string;
+};
+
+type BankVerifiedRouteProp = RouteProp<{ params: { bank_data?: BankData } }, 'params'>;
+
 // Define the navigation prop type
 type NavigationType = StackNavigationProp<RootStackParamList>;
 
 const BankVerified: React.FC<BankVerifiedProps> = (props: BankVerifiedProps) => {
   // navigation declarations
   const navigation = useNavigation<NavigationType>();
-  const route = useRoute<any>();
+  const route = useRoute<BankVerifiedRouteProp>();
 
   // ===== NEW: bank details passed from the kyc/save-bank response =====
   const bankData = route?.params?.bank_data ?? {};

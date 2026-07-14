@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React, { useState } from 'react';
+import React, { useState ,useRef,  useEffect} from 'react';
 import {
   View,
   Text,
@@ -23,8 +23,10 @@ import { myEdges } from '../../../Helper/type-models';
 import { Icon } from '../../../Navigator/router';
 import { DashboardCard, PerformanceChartCard, LineChartSummaryCard } from '../../Components/Cards';
 import Images from '../../../Assets/Images';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { Service } from '../../../Service';
+import Toast from 'react-native-toast-message';
 
 // Define the parameter types for each screen in the stack
 type RootStackParamList = {
@@ -90,11 +92,25 @@ const CHART_DATA = [
 export default function Home(): React.JSX.Element {
   // navigation declaration
   const navigation = useNavigation<NavigationType>();
-  // const isFocused = useIsFocused();
+  const isFocused = useIsFocused();
+
+  const isInitialLoad = useRef<boolean>(true);
 
   // useState variable
-  // const [screenLoading, setScreenLoading] = useState<boolean>(true);
+
+  const [apiLoading, setApiLoading] = useState<boolean>(true);
+  const [homeData, setHomeData] = useState([]);
   const [selectedFund, setSelectedFund] = useState(null);
+
+   useEffect(() => {
+    if (isFocused == true) {
+      if (isInitialLoad.current) {
+        setApiLoading(true);
+        isInitialLoad.current = false;
+      }
+      _getHomeApi();
+    }
+  }, [isFocused]);
 
   // handling fund category
   const _handleFundCategory = (id: number | null) => {
@@ -112,6 +128,28 @@ export default function Home(): React.JSX.Element {
   const _handleNotification = () => {
     navigation.navigate('notification');
   };
+
+  //Function to get the home api
+  async function _getHomeApi() {
+    const get = true;
+    const api = 'home/get';
+    const token ="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0eXBlIjoicGFydG5lciIsInRva2VuX3R5cGUiOiJhY2Nlc3NfdG9rZW4iLCJpZCI6NDAsImNyZWF0ZWQiOiIyMDI2LTA3LTE0IDA0OjQ1OjU3LjgyNzA2MyswMDowMCIsImV4cCI6MTc4NDA5MDc1N30.bEEEUIsIG00N5E3gam0p3Tdx45xx8v9WB3hc9Ps0dRM";
+    const params = null;
+    try {
+      const response = await Service(get, api, params, token);
+      console.log(api, '===>', JSON.stringify(response), params);
+      if (response?.status_code == 200) {
+setHomeData(response?.data);
+  setApiLoading(false);
+      } else {
+        Toast.show({ type: 'failure', text1: response?.message ?? 'Something went wrong' });
+
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching data. ', err);
+
+    }
+  }
 
   return (
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
@@ -195,7 +233,7 @@ export default function Home(): React.JSX.Element {
               </View>
             </View>
 
-            <DashboardCard />
+            <DashboardCard data={homeData.overview}/>
 
             <View style={[Styles.marginTop24, Styles.paddingHorizontal16]}>
               <Text

@@ -136,7 +136,7 @@ const Unlock: React.FC = () => {
         } else {
           // KYC pending → enter the KYC stack; initial-kyc-step resumes at the right step
           // (can't navigate to 'kyc-steps' directly — it's in the SignInStack, switched by state)
-          signIn(true);
+          signIn();
         }
         // ===== ORIGINAL CODE (commented out) — failed: cross-stack navigate from UnlockStack =====
         // if (response?.data?.kyc_completed) {

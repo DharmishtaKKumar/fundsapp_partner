@@ -5,7 +5,7 @@
  * Version : v1.1
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, StatusBar, ActivityIndicator, ImageBackground, Text, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -146,25 +146,61 @@ export default function Products(): React.JSX.Element {
 
   const [screenLoading, setScreenLoading] = useState<boolean>(true);
   const [selectedTab, setSelectedTab] = useState<number>(1);
-  const [fundListData, setFundListData] = useState<any[]>([]);
+  const [mfFundListData, setMfFundListData] = useState<any[]>([]);
+
+  const [nfoFundListData, setNfoFundListData] = useState<any[]>([]);
+  const [portfolioFundListData, setPortfolioFundListData] = useState<any[]>([]);
   const [fundFilterModalStatus, setFundFilterModalStatus] = useState<boolean>(false);
+  const [filterList, setFilterList] = useState(1);
   const [appliedFilters, setAppliedFilters] = useState(default_filters);
   const [pageNum, setPageNum] = useState<number>(1);
   const [footerLoader, setFooterLoader] = useState<boolean>(false);
   const [endReached, setEndReached] = useState<boolean>(false);
   const [searchText, setSearchText] = useState<string>('');
   const [listLoading, setListLoading] = useState<boolean>(false);
+  // synchronous guard so onEndReached can't fire another fetch while one is in flight
+  const isFetchingRef = useRef<boolean>(false);
+  // tracks the currently active tab so a stale fetch can't hide the loader for another tab
+  const activeTabRef = useRef<number>(selectedTab);
+
+  useEffect(() => {
+    activeTabRef.current = selectedTab;
+  }, [selectedTab]);
+
+  // route the list fetch to the API matching the selected tab
+  const _getFundListByTab = (page: number) => {
+    if (selectedTab === 2) {
+      _getNfoList(page);
+    } else if (selectedTab === 3) {
+      _getPortfolioList(page);
+    } else {
+      _getMfList(page);
+    }
+  };
+
+  // only the fetch belonging to the active tab may clear the full-screen loader
+  const _finishLoading = (tab: number) => {
+    setFooterLoader(false);
+    isFetchingRef.current = false;
+    if (activeTabRef.current === tab) {
+      setScreenLoading(false);
+      setListLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (isFocused) {
       setScreenLoading(true);
-
+      // when returning to Products, always focus the MF tab and reset filters
+      setSelectedTab(1);
+      setAppliedFilters(default_filters);
+      _getProductFilter(1);
       (async () => {
         setPageNum(1);
         setEndReached(false);
-        setFundListData([]);
-
-        // _getFundList(1);
+        setMfFundListData([]);
+        setNfoFundListData([]);
+        setPortfolioFundListData([]);
       })();
     }
   }, [isFocused]);
@@ -174,8 +210,7 @@ export default function Products(): React.JSX.Element {
     setScreenLoading(true);
     setPageNum(1);
     setEndReached(false);
-    setFundListData([]);
-    _getFundList(1);
+    _getFundListByTab(1);
   }, [isFocused, appliedFilters, selectedTab]);
 
   // debounce the search input, then refetch the fund list filtered by scheme_name
@@ -185,8 +220,7 @@ export default function Products(): React.JSX.Element {
       setListLoading(true);
       setPageNum(1);
       setEndReached(false);
-      setFundListData([]);
-      _getFundList(1);
+      _getFundListByTab(1);
     }, 400);
     return () => clearTimeout(handler);
   }, [searchText]);
@@ -194,17 +228,21 @@ export default function Products(): React.JSX.Element {
   // handling the pagination
   const _handlePagination = (page_num: number) => {
     console.log('handle pagination page_num', page_num);
-    if (footerLoader || endReached) return;
+    if (isFetchingRef.current || footerLoader || endReached) return;
     const nextPage = pageNum + 1;
+    isFetchingRef.current = true;
     setFooterLoader(true);
     setPageNum(nextPage);
-    _getFundList(nextPage);
+    _getFundListByTab(nextPage);
   };
 
   // Function - handle tab select
   const _handleTabs = (id: number) => {
     setScreenLoading(true);
     setSelectedTab(id);
+    // clear any applied filters when switching tabs
+    setAppliedFilters(default_filters);
+    _getProductFilter(id)
 
     // const type = id === 1 ? 'MF' : id === 2 ? 'NFO' : 'MODEL_PORTFOLIO';
 
@@ -258,19 +296,41 @@ export default function Products(): React.JSX.Element {
     }
   };
 
+    // Function - api to get the fund list
+  async function _getProductFilter(filter_id: number) {
+    const get = false;
+    const api = 'product/filters';
+    const params = {
+      type: filter_id,
+    };
+
+    try {
+      const response = await Service(get, api, params, null);
+      console.log(api, 'response', JSON.stringify(response), JSON.stringify(params));
+      if (response.status_code == 200) {
+        setFilterList(response.data);
+      } else if (response.status_code == 400) {
+        setFilterList([]);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching dashboard data. ', err);
+    } finally {
+   
+    }
+  }
+
   // Function - api to get the fund list
-  async function _getFundList(page_no: number) {
-    console.log('323');
+  async function _getMfList(page_no: number) {
     const get = false;
     const api = 'product/mf/list';
     const params = {
       page_num: page_no,
       page_size: 10,
-      amc_id: [],
+      amc_id: appliedFilters.amc ?? [],
       scheme_name: searchText.trim(),
       scheme_category: selectedTab != null ? [selectedTab] : [],
       sort_by_returns: null,
-      risk: [],
+      risk: appliedFilters.risk ?? [],
       daily_sip: true,
     };
 
@@ -283,21 +343,21 @@ export default function Products(): React.JSX.Element {
         const newFunds = data?.funds || [];
         if (data?.total_count == 0) {
           setEndReached(true);
-          setFundListData([]);
+          setMfFundListData([]);
         } else {
           if (page_no >= data.total_pages || newFunds.length === 0) {
             setEndReached(true);
           }
           if (page_no === 1) {
-            setFundListData(newFunds);
+            setMfFundListData(newFunds);
           } else {
-            setFundListData((prev) => [...prev, ...newFunds]);
+            setMfFundListData((prev) => [...prev, ...newFunds]);
           }
         }
       } else if (response.status_code == 400) {
         setEndReached(true);
         if (page_no == 1) {
-          setFundListData([]);
+          setMfFundListData([]);
         }
       } else {
         setEndReached(true);
@@ -305,14 +365,110 @@ export default function Products(): React.JSX.Element {
     } catch (err) {
       console.log('Something went wrong while fetching dashboard data. ', err);
     } finally {
-      // always clear every loader, regardless of status code or error,
-      // otherwise the spinner stays on screen forever on a non-200 response
-      setScreenLoading(false);
-      setListLoading(false);
-      setFooterLoader(false);
+      _finishLoading(1);
     }
   }
 
+    // Function - api to get the nfo fund list
+  async function _getNfoList(page_no: number) {
+    const get = false;
+    const api = 'product/nfo/list';
+    const params = {
+      page_num: page_no,
+      page_size: 10,
+      amc_id: appliedFilters.amc ?? [],
+      scheme_name: searchText.trim(),
+      scheme_category: selectedTab != null ? [selectedTab] : [],
+      sort_by_returns: null,
+      risk: appliedFilters.risk ?? [],
+      daily_sip: true,
+    };
+
+    try {
+      const response = await Service(get, api, params, null);
+      console.log(api, 'response', JSON.stringify(response), JSON.stringify(params));
+
+      if (response.status_code == 200) {
+        const data = response?.data;
+        const newFunds = data?.funds || [];
+        if (data?.total_count == 0) {
+          setEndReached(true);
+          setNfoFundListData([]);
+        } else {
+          if (page_no >= data.total_pages || newFunds.length === 0) {
+            setEndReached(true);
+          }
+          if (page_no === 1) {
+            setNfoFundListData(newFunds);
+          } else {
+            setNfoFundListData((prev) => [...prev, ...newFunds]);
+          }
+        }
+      } else if (response.status_code == 400) {
+        setEndReached(true);
+        if (page_no == 1) {
+          setNfoFundListData([]);
+        }
+      } else {
+        setEndReached(true);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching dashboard data. ', err);
+    } finally {
+      _finishLoading(2);
+    }
+  }
+
+     // Function - api to get the portfolio fund list
+  async function _getPortfolioList(page_no: number) {
+    const get = false;
+    const api = 'product/basket/list';
+    const params = {
+      page_num: page_no,
+      page_size: 10,
+      amc_id: appliedFilters.amc ?? [],
+      scheme_name: searchText.trim(),
+      scheme_category: selectedTab != null ? [selectedTab] : [],
+      sort_by_returns: null,
+      risk: appliedFilters.risk ?? [],
+      daily_sip: true,
+    };
+
+    try {
+      const response = await Service(get, api, params, null);
+      console.log(api, 'response', JSON.stringify(response), JSON.stringify(params));
+
+      if (response.status_code == 200) {
+        const data = response?.data;
+        const newFunds = data?.portfolios || [];
+        const totalPages = data?.total_pages ?? 0;
+        if (data?.total_items == 0) {
+          setEndReached(true);
+          setPortfolioFundListData([]);
+        } else {
+          if (page_no >= totalPages || newFunds.length === 0) {
+            setEndReached(true);
+          }
+          if (page_no === 1) {
+            setPortfolioFundListData(newFunds);
+          } else if (newFunds.length > 0) {
+            setPortfolioFundListData((prev) => [...prev, ...newFunds]);
+          }
+        }
+      } else if (response.status_code == 400) {
+        setEndReached(true);
+        if (page_no == 1) {
+          setPortfolioFundListData([]);
+        }
+      } else {
+        setEndReached(true);
+      }
+    } catch (err) {
+      console.log('Something went wrong while fetching dashboard data. ', err);
+    } finally {
+      _finishLoading(3);
+    }
+  }
   return (
     <SafeAreaView style={[Styles.flexOne, Styles.backgroundColorPureWhite]} edges={myEdges}>
       {/* status bar */}
@@ -365,7 +521,7 @@ export default function Products(): React.JSX.Element {
               </View>
             ) : (
               <FlatList
-                data={fundListData}
+                data={selectedTab == 1 ?mfFundListData: selectedTab == 2 ?nfoFundListData: portfolioFundListData}
                 bounces={false}
                 overScrollMode="never"
                 keyboardShouldPersistTaps="always"
@@ -412,7 +568,7 @@ export default function Products(): React.JSX.Element {
       {fundFilterModalStatus && (
         <FundFiltersModal
           show={fundFilterModalStatus}
-          filters={FILTER_ITEMS}
+          filters={filterList}
           selectedFilters={appliedFilters}
           onClose={() => setFundFilterModalStatus(false)}
           onSubmit={_handleModalPrimary}
